@@ -91,7 +91,7 @@ export default function AccountNamePage() {
         title="Your name"
         lede="Your name appears on the records you work on, so colleagues and auditors can see who did what. Add it once and you’re in."
       >
-        <section className="border-t-2 border-rule-strong pt-4">{body}</section>
+        <section className="panel">{body}</section>
       </OnboardingFrame>
     );
   }

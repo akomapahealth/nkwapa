@@ -318,10 +318,7 @@ export default function MyAssignedPage() {
         />
 
         {!view.isInitialLoading ? (
-          <section
-            aria-labelledby="assignment-needs"
-            className="border-t-2 border-rule-strong pt-4"
-          >
+          <section aria-labelledby="assignment-needs" className="panel">
             <h2 id="assignment-needs" className="type-section-title">
               Needs you now
             </h2>
@@ -435,7 +432,7 @@ export default function MyAssignedPage() {
             <section
               id="assigned-patients"
               aria-labelledby="assigned-patients-title"
-              className="min-w-0 scroll-mt-24 space-y-4"
+              className="panel scroll-mt-24 space-y-4"
             >
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
@@ -491,7 +488,6 @@ export default function MyAssignedPage() {
             </section>
             <div className="min-w-0 space-y-6">
               <ShiftControlCard
-                ruled
                 currentShift={shiftControls.currentShift}
                 selectedRole={shiftControls.selectedRole}
                 availableRoles={eligibleShiftRoles}

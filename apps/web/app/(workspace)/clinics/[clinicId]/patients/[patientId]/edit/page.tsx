@@ -279,12 +279,13 @@ function EditPatientForm() {
 
   return (
     <div className="space-y-6">
-      <Button asChild variant="ghost" className="w-fit">
-        <Link href={`/clinics/${clinicId}/patients/${patientId}`}>
-          <ArrowLeft className="h-4 w-4" />
-          Back to patient
-        </Link>
-      </Button>
+      <Link
+        href={`/clinics/${clinicId}/patients/${patientId}`}
+        className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+      >
+        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+        Back to patient
+      </Link>
 
       <AppPageHeader
         title={`Edit patient ${patient.patientCode}`}
@@ -416,7 +417,7 @@ function EditPatientForm() {
           </FormSectionCard>
         ) : null}
 
-        <div className="flex flex-wrap gap-2 border-t-2 border-rule-strong py-4">
+        <div className="flex flex-wrap gap-2 py-4">
           <Button onClick={handleSave} disabled={saving}>
             {saving ? 'Saving...' : 'Save changes'}
           </Button>

@@ -516,7 +516,7 @@ export default function EncounterDetailPage() {
             </div>
             <Button
               variant="outline"
-              className="border-warning text-warning-ink"
+              className="border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface"
               onClick={async () => {
                 // Finalizing locks the record for good, so it takes one deliberate confirmation.
                 if (
@@ -718,7 +718,11 @@ export default function EncounterDetailPage() {
         {/* On a phone, submitting waits below the work it sends on, not above it. */}
         {canSubmit ? (
           <div role="group" aria-label="Encounter actions" className={styles.phoneSubmit}>
-            <Button onClick={() => doTransition('submit')} disabled={transitioning}>
+            <Button
+              className="h-auto max-w-full whitespace-normal"
+              onClick={() => doTransition('submit')}
+              disabled={transitioning}
+            >
               Submit for review
             </Button>
           </div>

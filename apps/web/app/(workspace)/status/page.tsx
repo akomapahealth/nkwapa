@@ -58,7 +58,7 @@ export default function StatusDetailsPage() {
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
         Home
       </Link>
-      <h1 id="status-title" className="mt-4 border-t-2 border-rule-strong pt-5 type-page-title">
+      <h1 id="status-title" className="mt-4 type-page-title">
         System status details
       </h1>
       <p role="status" className="mt-3 type-body text-muted-foreground">
@@ -73,9 +73,9 @@ export default function StatusDetailsPage() {
         </Link>
       ) : null}
       {details ? (
-        <ul className="mt-8 border-t-2 border-rule-strong">
+        <ul className="panel mt-8 divide-y divide-rule py-0 compact:py-0">
           {details.map((item) => (
-            <li key={item.name} className="border-b border-rule py-5">
+            <li key={item.name} className="py-5">
               <h2 className="type-section-title capitalize">
                 {item.name}: {item.state}
               </h2>

@@ -416,7 +416,7 @@ function TodayBoardPage() {
                 Reassign
               </Button>
             ) : null}
-            <Button asChild size="sm" variant="ghost">
+            <Button asChild size="sm" variant="outline">
               {checkIn.encounterId ? (
                 <Link href={`/encounters/${checkIn.encounterId}`}>
                   View encounter
@@ -489,7 +489,7 @@ function TodayBoardPage() {
 
         {/* Only real waiting work earns this row; a zero is already in the counts below. */}
         {!board.isInitialLoading && waiting > 0 && canManageAssignments ? (
-          <section aria-labelledby="today-needs" className="border-t-2 border-rule-strong pt-4">
+          <section aria-labelledby="today-needs" className="panel">
             <h2 id="today-needs" className="type-section-title">
               Needs you now
             </h2>
@@ -596,7 +596,7 @@ function TodayBoardPage() {
                       // Finished rows are history; on a long day they would push the live work away.
                       if ((status === 'COMPLETED' || status === 'CANCELLED') && items.length > 0) {
                         return (
-                          <details key={status} className={styles.group}>
+                          <details key={status} className={cn(styles.group, 'panel')}>
                             <summary className={cn('type-label', styles.summary)}>
                               <ChevronRight aria-hidden="true" className={styles.chevron} />
                               <span id={headingId}>{STATUS_HEADINGS[status]}</span>
@@ -613,7 +613,7 @@ function TodayBoardPage() {
                           key={status}
                           id={status === 'WAITING' ? 'today-waiting' : undefined}
                           aria-labelledby={headingId}
-                          className={cn(styles.group, 'scroll-mt-24')}
+                          className={cn(styles.group, 'panel scroll-mt-24')}
                         >
                           <h3 id={headingId} className={cn('type-label', styles.groupHeading)}>
                             {STATUS_HEADINGS[status]}
@@ -638,7 +638,6 @@ function TodayBoardPage() {
 
             <div className="min-w-0 space-y-6">
               <ShiftControlCard
-                ruled
                 currentShift={shiftControls.currentShift}
                 selectedRole={shiftControls.selectedRole}
                 availableRoles={eligibleShiftRoles}

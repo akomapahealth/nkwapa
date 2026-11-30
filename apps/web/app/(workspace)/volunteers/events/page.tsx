@@ -87,19 +87,20 @@ function EventsContent() {
         className="border-b-0 pb-0 md:pb-0"
         title="Screening days"
         description={`Screening days and who helps at each. Times in ${timezone}.`}
+        breadcrumbs={
+          <Link
+            href="/volunteers"
+            className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
+            Directory
+          </Link>
+        }
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/volunteers">
-                <ArrowLeft aria-hidden="true" />
-                Directory
-              </Link>
-            </Button>
-            <Button onClick={() => setCreating(true)} disabled={!events.isOnline}>
-              <CalendarPlus aria-hidden="true" />
-              New screening day
-            </Button>
-          </div>
+          <Button onClick={() => setCreating(true)} disabled={!events.isOnline}>
+            <CalendarPlus aria-hidden="true" />
+            New screening day
+          </Button>
         }
       />
 

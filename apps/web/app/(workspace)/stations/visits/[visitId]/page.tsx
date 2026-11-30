@@ -479,9 +479,9 @@ export default function StationVisitPage() {
                   </Badge>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="text-muted-foreground"
+
                     onClick={() =>
                       openReportProblem({ kind: visit.station.kind, name: visit.station.name })
                     }
@@ -493,7 +493,7 @@ export default function StationVisitPage() {
               }
             />
 
-            <section aria-labelledby="visit-needs" className="border-t-2 border-rule-strong pt-4">
+            <section aria-labelledby="visit-needs" className="panel">
               <StationGuidePanel
                 kind={visit.station.kind}
                 stationName={visit.station.name}
@@ -947,7 +947,6 @@ function StationForm({
       return (
         <div className="space-y-6">
           <MedicalHistoryPanel
-            ruled
             clinicId={clinicId}
             patientId={visit.patient.id}
             userId={userId}
@@ -999,19 +998,12 @@ function StationForm({
       );
     case 'EYE':
       return (
-        <EyeScreeningForm
-          ruled
-          clinicId={clinicId}
-          encounterId={encounterId}
-          canEdit
-          onSaved={onSaved}
-        />
+        <EyeScreeningForm clinicId={clinicId} encounterId={encounterId} canEdit onSaved={onSaved} />
       );
     case 'REVIEW':
       return (
         <div className="space-y-6">
           <StationResultsSummary
-            ruled
             timeline={visit.timeline}
             vitals={readings.vitals}
             diabetes={readings.diabetes}
@@ -1019,7 +1011,7 @@ function StationForm({
             timezone={timezone}
             addedAt={addedAt}
           />
-          <CounsellingForm ruled clinicId={clinicId} encounterId={encounterId} canEdit />
+          <CounsellingForm clinicId={clinicId} encounterId={encounterId} canEdit />
           <ClinicalNotePanel
             clinicId={clinicId}
             encounterId={encounterId}
@@ -1190,7 +1182,7 @@ function HandOff({
           <div
             role="group"
             aria-labelledby="nothing-recorded-title"
-            className="space-y-3 rounded-md border border-warning/25 bg-warning/10 p-4"
+            className="space-y-3 rounded-md border border-warning/25 bg-warning-surface p-4"
           >
             <p
               id="nothing-recorded-title"

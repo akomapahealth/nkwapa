@@ -182,8 +182,8 @@ export default function ClaimRecordPage() {
           checking={bootstrapCtx?.isRefreshing}
         />
       ) : (
-        <section aria-labelledby="claim-invites-title" className="border-t-2 border-rule-strong">
-          <h2 id="claim-invites-title" className="type-section-title pb-1 pt-4">
+        <section aria-labelledby="claim-invites-title" className="panel">
+          <h2 id="claim-invites-title" className="type-section-title pb-2">
             {pendingInvites.length > 1 ? 'Choose your invitation' : 'Your invitation'}
           </h2>
           <fieldset>
@@ -250,7 +250,7 @@ export default function ClaimRecordPage() {
       )}
 
       {selectedInvite ? (
-        <section aria-labelledby="claim-verify-title" className="border-t-2 border-rule-strong">
+        <section aria-labelledby="claim-verify-title" className="panel">
           <div className="space-y-1 pb-3 pt-4">
             <h2 id="claim-verify-title" className="type-section-title">
               Verify your record
