@@ -26,8 +26,12 @@ boot. The workflow file explains the free-hours budget behind that schedule.
 1. **Migrate.** `npm run db:migrate:deploy` against that environment's `DATABASE_URL`. Prisma runs
    each migration on its own, not as one transaction, so a failed deploy can leave earlier DDL
    committed.
-2. **Deploy web, API and auth** in parallel once migrations pass.
-3. **Verify** the live deployment (`npm run deploy:verify`, below).
+2. **Deploy web, API and auth** in parallel once migrations pass. On `main` a missing Render hook
+   secret (`RENDER_API_PRODUCTION_DEPLOY_HOOK_URL`, `RENDER_AUTH_PRODUCTION_DEPLOY_HOOK_URL`, in the
+   `production` environment) fails the job. Until 2026-11-29 it passed quietly, and a misspelled name
+   left production on an old sign-in page. Copy the value from Render, service Settings, Deploy Hook.
+3. **Verify** the live deployment (`npm run deploy:verify`, below), including that Keycloak serves this
+   commit's sign-in stylesheet.
 4. **Tag the release** (production only), after verification passes. A pull request into `main`
    needs exactly one `release:major`, `release:minor` or `release:patch` label
    (`release-label.yml`); the tag job reads it to pick the next version.

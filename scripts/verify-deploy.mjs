@@ -1,9 +1,13 @@
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { appendFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 
 const require = createRequire(import.meta.url);
 const COMPONENTS = ['database', 'redis', 'queues', 'email', 'auth', 'web'];
+const THEME_CSS = new URL(
+  '../infra/nkwapa/keycloak/themes/nkwapa/login/resources/css/styles.css',
+  import.meta.url,
+);
 const RETRY_MS = 15_000;
 const MAX_MS = 10 * 60_000;
 
@@ -65,6 +69,18 @@ export async function verifyOnce(env, { fetcher = fetch, fixtureCheck = checkFix
       const document = await getJson(fetcher, `${authIssuer}/.well-known/openid-configuration`);
       if (document.issuer !== authIssuer)
         throw new Error(`issuer ${document.issuer ?? 'missing'} differs from target`);
+    }),
+    attempt('sign-in theme', async () => {
+      // Keycloak has no version endpoint, so the served stylesheet stands in for one. Any version
+      // segment works: it redirects an unknown one to the current one.
+      const url = `${new URL(authIssuer).origin}/resources/verify/login/nkwapa/css/styles.css`;
+      const response = await fetcher(url, {
+        signal: AbortSignal.timeout(8_000),
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if ((await response.text()) !== (await readFile(THEME_CSS, 'utf8')))
+        throw new Error('the live stylesheet differs from this commit; redeploy Keycloak');
     }),
     attempt('CORS', async () => {
       const response = await fetcher(`${apiUrl}/status`, {
