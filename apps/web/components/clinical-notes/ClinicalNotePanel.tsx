@@ -293,10 +293,7 @@ export function ClinicalNotePanel({
     return (
       <div className="space-y-4">
         {error ? <InlineNotice tone="error">{error}</InlineNotice> : null}
-        <section
-          aria-labelledby="clinical-note-empty"
-          className="border-t-2 border-rule-strong pt-4"
-        >
+        <section aria-labelledby="clinical-note-empty" className="panel">
           <h2 id="clinical-note-empty" className="type-section-title text-foreground">
             No HAP note for this encounter
           </h2>
@@ -357,7 +354,7 @@ export function ClinicalNotePanel({
             variant="outline"
             onClick={() => setConfirmAction('cosign')}
             disabled={busy}
-            className="border-warning text-warning-ink"
+            className="border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             Cosign note
@@ -366,7 +363,7 @@ export function ClinicalNotePanel({
       ) : null}
 
       {/* No region label: "History, Assessment, and Plan" would also answer getByLabel('History'). */}
-      <div className="border-t-2 border-rule-strong pt-4">
+      <div className="panel">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h2 id="clinical-note-title" className="type-section-title text-foreground">
             History, Assessment, and Plan
@@ -481,7 +478,7 @@ export function ClinicalNotePanel({
               variant="outline"
               onClick={() => setConfirmAction('submit')}
               disabled={busy}
-              className="border-warning text-warning-ink"
+              className="border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface"
             >
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
               {note.authorRole === 'DOCTOR' ? 'Sign note' : 'Submit for cosign'}
@@ -498,10 +495,7 @@ export function ClinicalNotePanel({
       </div>
 
       {note.addenda.length ? (
-        <section
-          aria-labelledby="clinical-note-addenda"
-          className="border-t-2 border-rule-strong pt-4"
-        >
+        <section aria-labelledby="clinical-note-addenda" className="panel">
           <h2 id="clinical-note-addenda" className="type-section-title text-foreground">
             Addenda
           </h2>

@@ -101,7 +101,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <NavBadgesProvider>
       <div
         data-app-shell=""
-        className="min-h-screen bg-background px-safe [--workspace-bottom-nav-height:3.75rem] compact:[--workspace-bottom-nav-height:0px] [:root[data-keyboard]_&]:[--workspace-bottom-nav-height:var(--keyboard-inset)]"
+        className="min-h-screen bg-sidebar px-safe [--workspace-bottom-nav-height:3.75rem] compact:[--workspace-bottom-nav-height:0px] [:root[data-keyboard]_&]:[--workspace-bottom-nav-height:var(--keyboard-inset)]"
       >
         <div className="contents print:hidden">
           <NavigationProgress />
@@ -130,7 +130,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               animate={animateSidebar}
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col bg-card compact:my-2 compact:mr-2 compact:rounded-xl compact:border compact:border-border print:m-0 print:border-0 print:bg-transparent">
+          <div className="flex min-w-0 flex-1 flex-col bg-background compact:my-2 compact:mr-2 compact:rounded-xl compact:border compact:border-border print:m-0 print:border-0 print:bg-transparent">
             <div className="contents print:hidden">
               <Header
                 sidebarCollapsed={sidebarCollapsed}

@@ -85,9 +85,10 @@
     /* app/layout.tsx loads each family as two faces; latin-ext only covers its unicode-range. */
     --font-body: var(--font-body-ext), var(--font-body-latin);
     --font-heading: var(--font-heading-ext), var(--font-heading-latin);
-    /* Layered Clinical Workspace (docs/design-system/ui-refresh/R0-AUDIT.md section 4): a
-       teal-tinted canvas (#F2F7F7) with one white sheet (#FFF) on it, ink #19282E. */
-    --background: 180 23.8% 95.9%;
+    /* Cards on a tinted page (owner decision 2026-11-29, MASTER section 3): the page is #E8F1F2,
+       every section is a white card on it, and the rail, header and bottom nav are white chrome.
+       93% is the floor: below it --primary and --destructive drop under 4.5:1 as text here. */
+    --background: 184 28% 93%;
     --foreground: 197.1 29.6% 13.9%;
     --card: 0 0% 100%;
     --card-foreground: 197.1 29.6% 13.9%;
@@ -96,7 +97,7 @@
     /* Derived from the logo teal hsl(188 100% 32%) by the rule in docs/design-system/MASTER.md
        section 2: keep hue and saturation exactly, move lightness only, by the minimum needed to
        clear AA. The logo colour itself measures 3.91:1 with white and cannot be used as a fill.
-       At 27% it measures 5.22:1 with white, 5.04:1 as text on the canvas, and 4.58:1 as text on
+       At 27% it measures 5.22:1 with white, 4.57:1 as text on the page, and 4.98:1 as text on
        --muted, which is where MUI DataGrid column headers live. 28% would fail that last case
        at 4.31:1. Previously 191 98% 30%, which was 9.7 deltaE from the logo. */
     --primary: 188 100% 27%;
@@ -107,6 +108,12 @@
        needed. Previously 43 84% 55%, which was 6.5 deltaE from the logo. */
     --secondary: 47 100% 55%;
     --secondary-foreground: 197.1 29.6% 13.9%;
+    /* Secondary buttons (2026-11-29): a soft teal fill, so a button never shares its ground with
+       the card or the page behind it. Ink 5.83:1 on the fill, 5.40:1 on its hover. */
+    --button-soft: 187 46% 89%;
+    --button-soft-hover: 187 44% 85.5%;
+    --button-soft-ink: 188 100% 22%;
+    --button-soft-line: 188 40% 72%;
     /* #F7FAFA, the recessed fill inside the sheet. */
     --muted: 180 23.1% 97.5%;
     /* #55666D: clears 4.5:1 on the canvas, the sheet and the muted fill. */
@@ -125,6 +132,8 @@
     --gold-surface: 46.7 100% 92.9%;
     --gold-ink: 37.8 89.5% 26.1%;
     --deep: 190.2 74.7% 17.1%;
+    /* A card's edge on the page: one soft contact shadow, never a float. */
+    --elevation-card: 0 1px 2px hsl(var(--deep) / 0.06);
     --elevation-raised: 0 2px 8px hsl(var(--deep) / 0.06), inset 0 1px 0 hsl(var(--card) / 0.85);
     /* #8A9BA1: placeholder and disabled text only; below 4.5:1 by design. */
     --faint: 195.7 10.9% 58.6%;
@@ -149,20 +158,20 @@
     --success-ink: 152 65% 26%;
     --warning-ink: 32 90% 28%;
     --info-ink: 200 60% 26%;
-    /* 49% rather than 51%: on the teal canvas 51% fell to 4.44:1 as text; 49% measures 4.68:1. */
-    --destructive: 0 72% 49%;
+    /* 48%: as text on the page 49% fell to 4.42:1 when the page deepened to 93%. */
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
     /* The fourth ink, and the one that was missing while the rule above already forbade its
        absence. --destructive is fine as text on a neutral surface (4.64:1 on the card) and fails
        on every tint of itself: 4.29:1 at /5, 3.99:1 at /10, 3.13:1 at /25, 2.66:1 at /35. Same
        hue and saturation, lightness moved only; measures 6.20:1 on a 10% tint over the card. */
     --destructive-ink: 0 72% 38%;
-    /* --border stays soft at 1.26:1 on the canvas. WCAG 1.4.11 requires 3:1 only for boundaries
+    /* --border stays soft (1.40:1 on a card). Darkened from 88% on 2026-11-29 so a card edge shows. WCAG 1.4.11 requires 3:1 only for boundaries
        needed to identify a control; card edges and decorative dividers are exempt. Do not
        "fix" this value. --input is NOT exempt, which is why it is now split away from --border:
        previously both were 45 20% 87%, so every text input, select, and textarea in the product
        had an effectively invisible boundary. At 200 15% 52% it measures 3.47:1. */
-    --border: 190.9 18% 88%;
+    --border: 190.9 18% 84%;
     --rule: var(--border);
     /* A calm teal-grey group rule: still >= 3:1 non-text, no longer the loudest thing on a page (W3 polish). */
     --rule-strong: 192 16% 50%;
@@ -181,10 +190,10 @@
     --severe-surface: 20 86% 89%;
     --input: 200 15% 52%;
     --ring: 188 100% 27%;
-    /* The nav rail sits on the canvas; the white sheet beside it is what separates the panels
-       (issue #66). --sidebar-border is a decorative divider and is exempt from 1.4.11. */
-    --sidebar: 180 23.8% 95.9%;
-    --sidebar-border: 190.9 18% 88%;
+    /* The rail and the gutter around the page are white chrome; the tinted page beside them is what
+       separates the panels (issue #66). --sidebar-border is decorative and exempt from 1.4.11. */
+    --sidebar: 0 0% 100%;
+    --sidebar-border: 190.9 18% 84%;
     --sidebar-muted-foreground: 197.5 12.4% 38%;
     /* 0.75rem gives the radius scale (2026-11-20): 2xl 20, xl 16, lg 12, md 8, sm 6. No squircles. */
     --radius: 0.75rem;
@@ -277,9 +286,9 @@
   .dark {
     --background: 192 29.4% 6.7%;
     --foreground: 188.6 17.1% 92%;
-    --card: 195 23.1% 10.2%;
+    --card: 195 22% 11.2%;
     --card-foreground: 188.6 17.1% 92%;
-    --popover: 195 23.1% 10.2%;
+    --popover: 195 22% 11.2%;
     --popover-foreground: 188.6 17.1% 92%;
     /* Dark mode keeps the fills bright so they read against the background, which means their
        text has to be dark rather than white: white measured 2.66:1 on primary and 2.22:1 on
@@ -291,13 +300,17 @@
     --primary-hover: 188 80% 56%;
     --secondary: 47 85% 52%;
     --secondary-foreground: 192 29.4% 6.7%;
-    --muted: 192.9 21.9% 12.5%;
+    --button-soft: 188 42% 18%;
+    --button-soft-hover: 188 42% 22%;
+    --button-soft-ink: 188 70% 72%;
+    --button-soft-line: 188 36% 30%;
+    --muted: 192.9 21.9% 14%;
     /* R7.6: 65% (was 63.9%), because a warning notice's description measured 4.48:1 on
        --warning-surface. Now 4.63:1 there, 5.25:1 on --selected, 7.27:1 on the card. */
     --muted-foreground: 190 9.8% 65%;
     --accent: 188.1 42.5% 17.1%;
     --accent-foreground: 188.6 17.1% 92%;
-    --surface-2: 192.9 21.9% 12.5%;
+    --surface-2: 192.9 21.9% 14%;
     --selected: 188.1 42.5% 17.1%;
     --mint: 182.6 35.4% 12.7%;
     --mint-line: 178.1 32% 19%;
@@ -306,6 +319,7 @@
     --gold-ink: 47.1 84.6% 72%;
     /* Dark has no deeper teal to step down to; the band uses the selected tint instead. */
     --deep: 188.1 42.5% 17.1%;
+    --elevation-card: 0 1px 0 hsl(var(--background) / 0.6);
     --elevation-raised:
       0 1px 0 hsl(var(--border) / 0.5), inset 0 1px 0 hsl(var(--foreground) / 0.07);
     --faint: 192.5 9.8% 48.2%;
@@ -352,7 +366,7 @@
     --destructive-foreground: 192 29.4% 6.7%;
     /* Same split as light mode: --border stays a soft decorative divider, --input carries the
        3:1 control boundary and measures 4.74:1 against the dark canvas. */
-    --border: 198 20.8% 18.8%;
+    --border: 198 20% 21.5%;
     /* Hairlines are decorative, never control boundaries. */
     --rule: var(--border);
     --rule-strong: 190 12% 42%;
@@ -368,8 +382,8 @@
     --severe-surface: 18 38% 22%;
     --input: 192.4 11.8% 48%;
     --ring: 188 80% 47%;
-    --sidebar: 192 29.4% 6.7%;
-    --sidebar-border: 198 20.8% 18.8%;
+    --sidebar: 195 23.1% 9.6%;
+    --sidebar-border: 198 20% 21.5%;
     --sidebar-muted-foreground: 190 9.8% 65%;
     /* Re-stepped for the dark card, not flipped from light: the band is narrower here
        (OKLCH L 0.48-0.67) and every slot clears 3:1 on this surface. */
@@ -489,6 +503,17 @@ html:not(.dark) .theme-dark-only {
     border-radius: 2px;
     outline: none;
   }
+  /* iOS draws a native date field at its own height and centres the value, ignoring the field
+     height beside it (QA 2026-11-29). Without the native appearance it follows our box. */
+  input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input::-webkit-date-and-time-value {
+    min-height: 1.5em;
+    margin: 0;
+    text-align: left;
+  }
   input:focus-within:not(:focus)::-webkit-calendar-picker-indicator {
     background-color: hsl(var(--ring) / 0.16);
     box-shadow: 0 0 0 2px hsl(var(--ring));
@@ -504,6 +529,41 @@ html:not(.dark) .theme-dark-only {
   @media (min-width: 600px) {
     html:has(#main-content) {
       scroll-padding-bottom: 5rem;
+    }
+  }
+}
+
+@layer components {
+  /*
+    The one section card (2026-11-29). Every titled section of a page is a .panel on the tinted
+    page. A panel inside another panel, a dialog, a sheet or a popover is already on a card, so it
+    flattens to a hairline: there is never a box in a box.
+  */
+  .panel,
+  .panel-flush {
+    @apply min-w-0 rounded-lg border border-border bg-card text-card-foreground;
+    box-shadow: var(--elevation-card);
+  }
+  .panel {
+    /* 16px at 320px, 20px from 400px; the vw cap keeps it from growing with enlarged text on a phone. */
+    padding: min(1.25rem, 5vw);
+  }
+  /* .panel-flush brings no padding: its header, body or table pads itself. */
+  :is(.panel, .panel-flush, [role='dialog'], [role='alertdialog']) :is(.panel, .panel-flush) {
+    @apply rounded-none border-0 border-t border-rule bg-transparent;
+    box-shadow: none;
+  }
+  :is(.panel, .panel-flush, [role='dialog'], [role='alertdialog']) .panel {
+    @apply px-0 pb-0 pt-4;
+  }
+  :is(.panel, .panel-flush, [role='dialog'], [role='alertdialog']) .panel-card > * {
+    padding-inline: 0;
+  }
+  @media print {
+    .panel,
+    .panel-flush {
+      @apply rounded-none border-0 bg-transparent p-0;
+      box-shadow: none;
     }
   }
 }
@@ -785,7 +845,7 @@ html:has([data-landing]) {
   margin-inline: -1.5rem;
   padding: 0.75rem 1.5rem 1.5rem;
   border-top: 1px solid hsl(var(--rule));
-  background-color: hsl(var(--background));
+  background-color: hsl(var(--card));
 }
 
 /* Below 600px a form dialog is a bottom sheet (MASTER 5.4): full width, flush with the bottom edge
@@ -936,6 +996,16 @@ html:has([data-landing]) {
   bottom: auto;
   width: auto;
   height: 2px;
+}
+
+/* On a phone a pinned save bar takes the full width, so the chat launcher moves above it. */
+@media (max-width: 599px) {
+  body:has([data-lift-chat]) [data-chat-launcher] {
+    bottom: calc(
+      0.75rem + var(--sticky-actions-height, 4.5rem) + var(--workspace-bottom-nav-height, 0px) +
+        env(safe-area-inset-bottom)
+    );
+  }
 }
 
 /* A docked workspace panel (WorkspacePanel, 30rem at 8px from the edge) takes room from the page

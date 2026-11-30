@@ -56,8 +56,10 @@ export function AppPageHeader({
       )}
     >
       {breadcrumbs ? <div className="mb-2">{breadcrumbs}</div> : null}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-3xl">
+      {/* A short action (an icon, one button) sits on the title's row even on a phone; a longer row
+          does not fit beside the title's 55% and wraps below it. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3 lg:flex-nowrap lg:items-end">
+        <div className="min-w-0 max-w-3xl flex-[1_1_55%]">
           {context ? <p className="text-sm text-muted-foreground">{context}</p> : null}
           {/*
             The title and its help flow as one line of text. The trigger is inline and
@@ -96,7 +98,7 @@ export function AppPageHeader({
             </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2 compact:gap-3 lg:justify-end">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 compact:gap-3 [&:has([role=group])]:basis-full compact:[&:has([role=group])]:basis-auto lg:justify-end">
           {/* Own row: in the phone column a bare tag stretched to the full width like a bar. */}
           {badges ? (
             <div className="flex basis-full flex-wrap items-center gap-2 lg:basis-auto">

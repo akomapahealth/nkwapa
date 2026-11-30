@@ -169,13 +169,13 @@ function EventContent() {
       <DataTableActions>
         <Button
           size="sm"
-          variant="ghost"
+          variant="outline"
           disabled={!writable || busy === row.id}
           onClick={() => resend(row)}
         >
           {row.delivery ? 'Resend' : 'Send'}
         </Button>
-        <Button size="sm" variant="ghost" disabled={!writable} onClick={() => setRemoving(row)}>
+        <Button size="sm" variant="outline" disabled={!writable} onClick={() => setRemoving(row)}>
           Remove
         </Button>
       </DataTableActions>
@@ -237,14 +237,17 @@ function EventContent() {
             title={event.title}
             description={`${formatEventWhen(event, timezone)} · ${event.siteName}`}
             badges={<EventStatusBadge status={event.status} />}
+            breadcrumbs={
+              <Link
+                href="/volunteers/events"
+                className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Screening days
+              </Link>
+            }
             actions={
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" asChild>
-                  <Link href="/volunteers/events">
-                    <ArrowLeft aria-hidden="true" />
-                    Screening days
-                  </Link>
-                </Button>
                 {event.status === 'SCHEDULED' ? (
                   <>
                     <Button variant="outline" disabled={!writable} onClick={() => setEditing(true)}>
@@ -253,7 +256,7 @@ function EventContent() {
                     <Button
                       variant="outline"
                       disabled={!writable}
-                      className="border-warning text-warning-ink"
+                      className="border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface"
                       onClick={() => setCancelling(true)}
                     >
                       Cancel day
@@ -286,7 +289,7 @@ function EventContent() {
             </InlineNotice>
           ) : null}
 
-          <section className="border-t-2 border-rule-strong pt-5">
+          <section className="panel">
             <div className="space-y-3 text-sm">
               <p>
                 <span className="text-muted-foreground">Where: </span>
@@ -302,7 +305,7 @@ function EventContent() {
             </div>
           </section>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-rule-strong pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 panel">
             <div className="min-w-0">
               <h2 className="type-section-title">Roster</h2>
               <p className="text-sm text-muted-foreground">
@@ -677,7 +680,7 @@ function CancelDialog({
         </DialogHeader>
         <form
           noValidate
-          className="space-y-4 border-t-2 border-rule-strong pt-5"
+          className="space-y-4 panel"
           onSubmit={(event) => {
             event.preventDefault();
             if (!reason.trim()) {

@@ -212,7 +212,7 @@ export function CrossClinicInvestigationScreen() {
         enableSorting: false,
         meta: { align: 'right' },
         cell: ({ row: params }) => (
-          <Button variant="ghost" size="sm" onClick={() => setSelected(params.original)}>
+          <Button variant="outline" size="sm" onClick={() => setSelected(params.original)}>
             Compare
           </Button>
         ),
@@ -379,7 +379,7 @@ export function CrossClinicInvestigationScreen() {
                   </span>
                 </p>
                 {selectedPair ? (
-                  <Button variant="ghost" size="sm" onClick={() => focusClinicPair(null)}>
+                  <Button variant="outline" size="sm" onClick={() => focusClinicPair(null)}>
                     <X aria-hidden="true" className="mr-1.5 h-4 w-4" />
                     All clinic pairs
                   </Button>

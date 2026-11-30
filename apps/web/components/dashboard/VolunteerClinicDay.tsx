@@ -89,15 +89,12 @@ export function VolunteerClinicDay({
   return (
     <div className="space-y-6" data-main-role="VOLUNTEER" data-tour="home-work">
       {showLine ? (
-        <section
-          aria-labelledby="volunteer-line-title"
-          className="station-line border-t-2 border-rule-strong pt-4"
-        >
+        <section aria-labelledby="volunteer-line-title" className="station-line panel">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="volunteer-line-title" className="type-section-title">
               The line
             </h2>
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="outline" size="sm">
               <Link href="/stations">Open stations</Link>
             </Button>
           </div>
@@ -165,10 +162,7 @@ export function VolunteerClinicDay({
           ) : null}
         </section>
       ) : null}
-      <section
-        aria-labelledby="volunteer-clinic-day"
-        className="border-t-2 border-rule-strong pt-4"
-      >
+      <section aria-labelledby="volunteer-clinic-day" className="panel">
         <h2 id="volunteer-clinic-day" className="type-section-title">
           Your clinic day
         </h2>
@@ -201,7 +195,7 @@ export function VolunteerClinicDay({
                     : 'Use the shift controls above.'
               }
               action={
-                <Button asChild variant="ghost">
+                <Button asChild variant="outline">
                   <Link href="#volunteer-shift-controls">Shift controls</Link>
                 </Button>
               }

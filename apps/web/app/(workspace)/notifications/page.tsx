@@ -36,16 +36,16 @@ export default function NotificationsPage() {
         description="Messages, urgent findings, requests and invitations for you."
         hideDescriptionOnPhone
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="-mx-2 flex flex-wrap items-center gap-x-2">
             {canSeeDelivery ? (
-              <Button asChild variant="ghost">
+              <Button asChild variant="link" className="px-2">
                 <Link href="/notifications/delivery">
                   <Send className="mr-2 h-4 w-4" aria-hidden="true" />
                   Message delivery
                 </Link>
               </Button>
             ) : null}
-            <Button asChild variant="ghost">
+            <Button asChild variant="link" className="px-2">
               <Link href="/account#notifications">
                 <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
                 Alert settings

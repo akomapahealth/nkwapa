@@ -439,9 +439,9 @@ function QueueWorkspace({ clinicId, lanes }: { clinicId: string; lanes: Lane[] }
         helpText="Each lane holds the visits at that step, so you can go straight to the record."
         actions={
           <Button
-            variant="ghost"
+            variant="outline"
             // A lone ghost button stretched across a phone reads as a bar; keep it a control.
-            className="-ml-4 self-start sm:ml-0"
+            className="self-start sm:ml-0"
             onClick={refresh}
             disabled={
               !state.isOnline ||
@@ -742,9 +742,8 @@ function QueueEmpty({ lane, visible, active }: { lane: Lane; visible: boolean; a
 }
 
 function OpenEncounter({ row, className }: { row: QueueRow; className?: string }) {
-  // Quiet, like the registry's View: the row is the work, the button only opens it.
   return (
-    <Button asChild variant="ghost" size="sm" className={className}>
+    <Button asChild variant="outline" size="sm" className={className}>
       <Link href={`/encounters/${encodeURIComponent(row.encounterId)}`}>
         Open<span className="sr-only"> encounter for {row.patientName}</span>
         <ChevronRight aria-hidden="true" />

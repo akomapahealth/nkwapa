@@ -131,16 +131,21 @@ jobs:
           fi
 
           if [ -z "${HOOK_URL}" ]; then
+            echo "### API deployment" >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped: the Render API deploy hook is not set for ${TARGET_ENV}." >> "$GITHUB_STEP_SUMMARY"
+            # A production release that silently keeps the old service must not look green.
+            if [ "${TARGET_ENV}" = "production" ]; then
+              echo "::error::RENDER_API_PRODUCTION_DEPLOY_HOOK_URL is not set in the production environment."
+              exit 1
+            fi
             echo "::notice::Render API deploy hook is not set for ${TARGET_ENV}; skipping API deploy."
             exit 0
           fi
 
           curl --fail --silent --show-error --request POST "${HOOK_URL}"
 
-      - name: Post deployment summary
-        run: |
           echo "### API deployment" >> "$GITHUB_STEP_SUMMARY"
-          echo "Triggered Render API deploy (${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Triggered Render API deploy (${TARGET_ENV})" >> "$GITHUB_STEP_SUMMARY"
 
   # ──────────────────────────────────────────────
   # Deploy Auth to Render
@@ -162,16 +167,21 @@ jobs:
           fi
 
           if [ -z "${HOOK_URL}" ]; then
+            echo "### Auth deployment" >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped: the Render auth deploy hook is not set for ${TARGET_ENV}." >> "$GITHUB_STEP_SUMMARY"
+            # A production release that silently keeps the old service must not look green.
+            if [ "${TARGET_ENV}" = "production" ]; then
+              echo "::error::RENDER_AUTH_PRODUCTION_DEPLOY_HOOK_URL is not set in the production environment."
+              exit 1
+            fi
             echo "::notice::Render auth deploy hook is not set for ${TARGET_ENV}; skipping auth deploy."
             exit 0
           fi
 
           curl --fail --silent --show-error --request POST "${HOOK_URL}"
 
-      - name: Post deployment summary
-        run: |
           echo "### Auth deployment" >> "$GITHUB_STEP_SUMMARY"
-          echo "Triggered Render auth deploy (${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Triggered Render auth deploy (${TARGET_ENV})" >> "$GITHUB_STEP_SUMMARY"
 
   # ──────────────────────────────────────────────
   # Tag release on main

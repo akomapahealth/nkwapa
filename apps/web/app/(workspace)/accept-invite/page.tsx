@@ -126,7 +126,7 @@ export default function AcceptInvitePage() {
           checking={bootstrapCtx?.isRefreshing}
         />
       ) : (
-        <section aria-labelledby="invites-title" className="border-t-2 border-rule-strong">
+        <section aria-labelledby="invites-title" className="panel">
           <h2 id="invites-title" className="type-section-title pb-2 pt-4">
             {invites.length > 1 ? 'Your invitations' : 'Your invitation'}
           </h2>

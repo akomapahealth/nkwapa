@@ -404,9 +404,9 @@ export function VitalsForm({
         '--vitals-actions-height',
         `${actions?.getBoundingClientRect().height ?? 0}px`,
       );
-      root.style.setProperty(
-        '--vitals-chat-height',
-        `${chat?.getBoundingClientRect().height ?? 0}px`,
+      document.documentElement.style.setProperty(
+        '--sticky-actions-height',
+        `${actions?.getBoundingClientRect().height ?? 0}px`,
       );
     };
     const observer = new ResizeObserver(measure);
@@ -695,7 +695,12 @@ export function VitalsForm({
                 {numberField('pulseBpm', 'Pulse (bpm)')}
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <Button type="button" variant="outline" onClick={() => setReadingsOpen(true)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-auto max-w-full whitespace-normal"
+                  onClick={() => setReadingsOpen(true)}
+                >
                   {vitals.bpReadings?.length ? 'Change readings' : 'Take several readings'}
                 </Button>
                 {vitals.bpReadings?.length ? (
@@ -1049,14 +1054,14 @@ export function VitalsForm({
               className={cn(
                 'rounded-lg border p-3 text-sm',
                 statusIsError
-                  ? 'border-destructive/30 bg-destructive/5 text-destructive-ink'
+                  ? 'border-destructive/30 bg-destructive-surface text-destructive-ink'
                   : 'border-primary/25 bg-primary/5 text-foreground',
               )}
             >
               {status}
             </p>
           ) : null}
-          <div className={styles.actions} data-vitals-actions data-sticky-actions>
+          <div className={styles.actions} data-vitals-actions data-sticky-actions data-lift-chat>
             {!sections ? (
               <Button
                 type="button"

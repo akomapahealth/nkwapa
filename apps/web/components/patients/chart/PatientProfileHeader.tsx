@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { ArrowLeft, MapPin, Pencil } from 'lucide-react';
 import styles from './patient-profile.module.css';
 import { PatientContextBar } from '@/components/patients/PatientContextBar';
 import type { ChartAllergySummary } from '@/lib/patient-chart';
@@ -19,6 +19,7 @@ export function PatientProfileHeader({
   clinicId,
   badges,
   actions,
+  editHref,
   sexAge,
   allergies,
   tier,
@@ -32,6 +33,8 @@ export function PatientProfileHeader({
   clinicId: string;
   badges: ReactNode;
   actions: ReactNode;
+  /** Editing goes to another page, so it is a link beside the identity it changes. */
+  editHref?: string;
   /** For the pinned bar: "F · 34 y". */
   sexAge?: string | null;
   allergies?: ChartAllergySummary | null;
@@ -71,6 +74,13 @@ export function PatientProfileHeader({
                   <span className="sr-only">Ghana Digital Address</span>
                   {digitalAddress}
                 </span>
+              ) : null}
+              {editHref ? (
+                <Link className={styles.edit} href={editHref}>
+                  <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Edit
+                  <span className="sr-only"> patient details</span>
+                </Link>
               ) : null}
             </div>
             {badges ? <div className="mt-2 flex flex-wrap gap-2">{badges}</div> : null}

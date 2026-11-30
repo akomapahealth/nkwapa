@@ -37,10 +37,7 @@ export function ProgressiveHelp({
     <details
       open={open}
       onToggle={onOpenChange ? (event) => onOpenChange(event.currentTarget.open) : undefined}
-      className={cn(
-        'group w-full rounded-lg border border-border/70 bg-background/80 shadow-sm',
-        className,
-      )}
+      className={cn('group w-full rounded-lg border border-border bg-card', className)}
     >
       <summary
         className={cn(

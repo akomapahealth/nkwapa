@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { verifyOnce, verifyWithRetry } from './verify-deploy.mjs';
 
 const env = {
@@ -9,6 +10,10 @@ const env = {
   VERIFY_ENVIRONMENT: 'staging',
   GITHUB_SHA: 'abc123',
 };
+const themeCss = readFileSync(
+  new URL('../infra/nkwapa/keycloak/themes/nkwapa/login/resources/css/styles.css', import.meta.url),
+  'utf8',
+);
 const names = ['database', 'redis', 'queues', 'email', 'auth', 'web'];
 function response(body, headers = {}) {
   return {
@@ -16,6 +21,7 @@ function response(body, headers = {}) {
     status: 200,
     headers: { get: (key) => headers[key] ?? null },
     json: async () => body,
+    text: async () => body,
   };
 }
 function healthyFetch(overrides = {}) {
@@ -36,6 +42,8 @@ function healthyFetch(overrides = {}) {
       });
     if (url.endsWith('/.well-known/openid-configuration'))
       return response({ issuer: env.VERIFY_AUTH_ISSUER });
+    if (url.endsWith('/login/nkwapa/css/styles.css'))
+      return response(overrides.themeCss ?? themeCss);
     return response({});
   };
 }
@@ -53,6 +61,12 @@ test('rejects degraded components and mismatched versions', async () => {
   const mismatch = await verifyOnce(env, { fetcher: healthyFetch({ webSha: 'old' }) });
   assert.equal(mismatch.ok, false);
   assert.match(mismatch.failures.join(' '), /SHA/);
+});
+
+test('rejects a sign-in theme left behind by an auth deploy that never ran', async () => {
+  const result = await verifyOnce(env, { fetcher: healthyFetch({ themeCss: 'old' }) });
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join(' '), /sign-in theme/);
 });
 
 test('times out after bounded retries', async () => {

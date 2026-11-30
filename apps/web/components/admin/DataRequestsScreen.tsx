@@ -228,7 +228,9 @@ export function DataRequestsScreen() {
                           size="sm"
                           variant="outline"
                           className={
-                            row.type === 'DELETION' ? 'border-warning text-warning-ink' : undefined
+                            row.type === 'DELETION'
+                              ? 'border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface'
+                              : undefined
                           }
                           disabled={saving}
                           onClick={() => setClosing({ request: row, status: 'COMPLETED' })}
@@ -320,7 +322,9 @@ export function DataRequestsScreen() {
             <Button
               variant={closing?.request.type === 'DELETION' ? 'outline' : 'default'}
               className={
-                closing?.request.type === 'DELETION' ? 'border-warning text-warning-ink' : undefined
+                closing?.request.type === 'DELETION'
+                  ? 'border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface'
+                  : undefined
               }
               disabled={saving || note.trim().length === 0}
               onClick={() => closing && void save(closing.request, closing.status, note)}

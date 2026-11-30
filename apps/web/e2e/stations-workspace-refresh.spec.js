@@ -3,6 +3,7 @@ const path = require('path');
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { storageStateFor } = require('../playwright/roles');
+const { fillNationalId } = require('../playwright/register-patient');
 
 // /stations only exists with the station workflow on, which the smoke build leaves off; CI runs
 // this file in its station step.
@@ -512,4 +513,78 @@ test.describe('Stations workspace refresh', () => {
     await expect(picker(page)).toBeDisabled();
     await expect(shiftPanel(page).getByRole('button', { name: 'End shift' })).toBeDisabled();
   });
+});
+
+test.describe('Station line on a phone', () => {
+  test.use({ storageState: storageStateFor('manager'), hasTouch: true });
+
+  for (const width of [320, 390, 430]) {
+    test(`header labels stay inside their buttons at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/today');
+      await expect(page.getByRole('link', { name: 'Day summary' })).toBeVisible();
+      const boxes = await page
+        .locator('main')
+        .getByRole('link', { name: /^(Set up stations|Day summary)$/ })
+        .evaluateAll((links) =>
+          links.map((link) => ({ needs: link.scrollWidth, has: link.clientWidth })),
+        );
+      expect(boxes).toHaveLength(2);
+      for (const { needs, has } of boxes) expect(needs).toBeLessThanOrEqual(has);
+
+      // The date shares a row with Refresh and is no taller than a field.
+      // Both boxes in one read, so a late notice above the row cannot move one of them.
+      const { date, refresh } = await page.getByLabel('Clinic day').evaluate((field) => {
+        const box = (el) => {
+          const { y, height } = el.getBoundingClientRect();
+          return { y, height };
+        };
+        return { date: box(field), refresh: box(field.parentElement.querySelector('button')) };
+      });
+      expect(date.height).toBeLessThanOrEqual(48);
+      expect(Math.abs(date.y + date.height / 2 - (refresh.y + refresh.height / 2))).toBeLessThan(4);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      ).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test('phone save bar and chart header keep one main action and clear the chat button', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    storageState: storageStateFor('staff'),
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.goto('/patients/new');
+  const bar = page.getByRole('group', { name: 'Registration actions', exact: true });
+  const create = bar.getByRole('button', { name: 'Create patient', exact: true });
+  const start = bar.getByRole('button', { name: 'Register and start', exact: true });
+  await expect(start).toBeVisible();
+  const [a, b, box, chat] = [
+    await create.boundingBox(),
+    await start.boundingBox(),
+    await bar.boundingBox(),
+    await page.getByTestId('chat-toggle').boundingBox(),
+  ];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(Math.abs(a.width - b.width)).toBeLessThan(24);
+  expect(chat.y + chat.height).toBeLessThanOrEqual(box.y);
+
+  await page.getByLabel('First name', { exact: true }).fill('Synthetic');
+  await page.getByLabel('Last name', { exact: true }).fill('Phone-header');
+  await fillNationalId(page, `PH-${Date.now()}`);
+  await create.click();
+  await page.waitForURL(/\/clinics\/[^/]+\/patients\/[^/]+$/);
+  const actions = page.getByRole('group', { name: 'Patient chart actions' });
+  await expect(actions.getByRole('button')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Edit patient details' })).toBeVisible();
+  await actions.getByRole('button', { name: 'More chart actions' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Check in patient' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Referral report' }).click();
+  await expect(page.getByRole('dialog', { name: 'Referral report' })).toBeVisible();
+  await context.close();
 });

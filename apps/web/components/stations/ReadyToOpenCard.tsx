@@ -71,7 +71,7 @@ export function ReadyToOpenCard({
   const expanded = open ?? readiness.checkInsToday === 0;
 
   return (
-    <section aria-labelledby="ready-to-open" className="border-t-2 border-rule-strong pt-4">
+    <section aria-labelledby="ready-to-open" className="panel">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="ready-to-open" className="type-section-title">
           Ready to open
@@ -97,7 +97,7 @@ export function ReadyToOpenCard({
           ) : null}
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             aria-expanded={expanded}
             aria-controls="ready-to-open-checks"

@@ -82,7 +82,7 @@ export function NotificationsCard({ audience }: { audience: 'staff' | 'patient' 
               On for this device
             </p>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() =>
                 void showAppNotification({

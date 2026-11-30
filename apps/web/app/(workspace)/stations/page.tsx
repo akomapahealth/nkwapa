@@ -326,7 +326,7 @@ export default function StationsPage() {
       <SheetTrigger asChild>
         <Button
           ref={stationTrigger}
-          variant="ghost"
+          variant="outline"
           disabled={!canUseStation}
           className="h-auto max-w-full gap-2 whitespace-normal px-2 text-left"
         >
@@ -396,7 +396,6 @@ export default function StationsPage() {
     <Button
       type="button"
       variant="outline"
-      className="bg-card"
       onClick={refresh}
       disabled={!isOnline || view.isRefreshing || view.isInitialLoading}
       title={isOnline ? undefined : 'Refreshing needs a connection.'}
@@ -487,7 +486,7 @@ export default function StationsPage() {
           </InlineNotice>
         ) : null}
         {myPatients.length ? (
-          <section aria-labelledby="station-with-you" className="flex flex-col gap-1">
+          <section aria-labelledby="station-with-you" className="panel flex flex-col gap-1">
             <h2
               id="station-with-you"
               className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
@@ -528,10 +527,7 @@ export default function StationsPage() {
           </section>
         ) : null}
         {currentShift && !myStation && view.data ? (
-          <section
-            aria-labelledby="station-none"
-            className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border p-5"
-          >
+          <section aria-labelledby="station-none" className="panel flex flex-col items-start gap-3">
             <h2 id="station-none" className="text-lg font-semibold">
               No station yet
             </h2>
@@ -554,7 +550,7 @@ export default function StationsPage() {
               />
             ) : (
               <div className="grid min-w-0 gap-8 tablet:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                <section aria-labelledby="station-next" className="min-w-0">
+                <section aria-labelledby="station-next" className="panel">
                   <h2
                     id="station-next"
                     className="mb-3 break-words text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
@@ -581,8 +577,8 @@ export default function StationsPage() {
                     </p>
                   ) : null}
                 </section>
-                <section aria-labelledby="station-queue" className="min-w-0">
-                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-strong pb-2">
+                <section aria-labelledby="station-queue" className="panel">
+                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
                     <h2 id="station-queue" className="text-lg font-semibold">
                       Also waiting here
                     </h2>
@@ -630,7 +626,7 @@ export default function StationsPage() {
                       ? undefined
                       : `Take ${patientName(nextPatient.patient)}`
                   }
-                  className="h-auto min-h-12 w-full py-3 shadow-md"
+                  className="h-auto min-h-12 w-full min-w-0 py-3 shadow-md"
                 >
                   {/* One line, ellipsed: a long name must not grow the button over the page. */}
                   <span className="min-w-0 truncate">
@@ -645,8 +641,8 @@ export default function StationsPage() {
           </>
         ) : null}
         {view.data && currentShift ? (
-          <section aria-labelledby="station-line" className="station-line">
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-strong pb-2">
+          <section aria-labelledby="station-line" className="station-line panel">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
               <h2 id="station-line" className="text-lg font-semibold">
                 The whole line
               </h2>
@@ -705,7 +701,7 @@ export default function StationsPage() {
           </section>
         ) : null}
         {currentShift && clinicId && getToken && canWork ? (
-          <section aria-labelledby="screener-heading" className="border-t border-border pt-5">
+          <section aria-labelledby="screener-heading" className="panel">
             <h2 id="screener-heading" className="mb-1 text-lg font-semibold">
               Who is working on this account?
             </h2>

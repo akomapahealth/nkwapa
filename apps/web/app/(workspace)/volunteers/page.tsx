@@ -232,7 +232,7 @@ function VolunteersContent() {
 
   const actions = (contact: VolunteerContact) => (
     <DataTableActions>
-      <Button size="sm" variant="ghost" onClick={() => open(contact)} disabled={!writable}>
+      <Button size="sm" variant="outline" onClick={() => open(contact)} disabled={!writable}>
         Edit
       </Button>
       {/* One visible action per row (Hick); the account and status actions wait in a menu. */}
@@ -399,7 +399,7 @@ function VolunteersContent() {
               Roster emails go to this address, whether or not they have an account.
             </DialogDescription>
           </DialogHeader>
-          <form noValidate onSubmit={save} className="space-y-4 border-t-2 border-rule-strong pt-5">
+          <form noValidate onSubmit={save} className="space-y-4 panel">
             <RequiredLegend />
             <div className="space-y-1">
               <FieldLabel htmlFor="volunteer-name" required>

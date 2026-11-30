@@ -52,17 +52,17 @@
 
   /* Surfaces -------------------------------------------- R0-AUDIT section 4: one white sheet on
      a teal-tinted canvas. */
-  --nkwapa-bg: #f2f7f7; /* --background        hsl(180 23.8% 95.9%) */
+  --nkwapa-bg: #e8f1f2; /* --background        hsl(184 28% 93%)     */
   --nkwapa-surface: #ffffff; /* --card              hsl(0 0% 100%)       */
   --nkwapa-muted-surface: #f7fafa; /* --muted             hsl(180 23.1% 97.5%) */
 
-  /* Ink ------------------------------- 15.17:1 / 5.99:1 on surface, 14.03:1 / 5.55:1 on canvas */
+  /* Ink ------------------------------- 15.17:1 / 5.99:1 on surface, 13.27:1 / 5.24:1 on canvas */
   --nkwapa-text: #19282e; /* --foreground        hsl(197.1 29.6% 13.9%) */
   --nkwapa-muted: #55666d; /* --muted-foreground  hsl(197.5 12.4% 38%)   */
 
   /* Lines. Two tokens, deliberately: WCAG 1.4.11 wants 3:1 on a control boundary and nothing on
      a decorative divider. Collapsing them is what made every field in the app invisible. */
-  --nkwapa-border: #dbe4e6; /* --border            1.29:1, exempt   */
+  --nkwapa-border: #cfdbde; /* --border            1.40:1, exempt   */
   --nkwapa-border-strong: #728b97; /* --input             3.59:1 on surface */
 
   /* Brand and action ------------------------------------------- */
@@ -71,12 +71,16 @@
   --nkwapa-accent: #ffcd1a; /* --secondary, the logo gold exactly   */
   /* Derived from --primary by lightness alone, hsl(188 100% 18%): the primary button's hover. */
   --nkwapa-primary-deep: #00505c;
+  --nkwapa-soft: #d6edf0; /* --button-soft       */
+  --nkwapa-soft-hover: #cae6ea; /* --button-soft-hover */
+  --nkwapa-soft-ink: #006170; /* --button-soft-ink, 5.83:1 on --button-soft */
+  --nkwapa-soft-line: #9bcdd4; /* --button-soft-line  */
   --nkwapa-primary-soft: #e1f2f4; /* --selected; primary on it 4.55:1    */
 
   /* Status. MASTER.md section 3 is explicit that a status fill must never be used as text on its
      own tint -- measured here at 3.87:1 error, 4.18:1 success, 3.97:1 info, 2.36:1 warning, all
      below AA. The -ink tokens are the same hue and saturation darkened until they clear. */
-  --nkwapa-danger: #d72323; /* --destructive       hsl(0 72% 49%)   */
+  --nkwapa-danger: #d32222; /* --destructive       hsl(0 72% 48%)   */
   --nkwapa-danger-ink: #a71b1b; /* hsl(0 72% 38%)      6.01:1 on tint   */
   --nkwapa-danger-soft: #f8e2df; /* --destructive-surface                */
   --nkwapa-danger-line: #f5c8c8; /* --destructive at 25% over --card     */
@@ -494,6 +498,15 @@ body.nkwapa-auth-body {
   border-color: var(--nkwapa-danger);
 }
 
+/* Chrome and Safari paint a saved login lavender; keep the field the page's own white. */
+.nkwapa-input:-webkit-autofill,
+.nkwapa-input:-webkit-autofill:hover,
+.nkwapa-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--nkwapa-text);
+  caret-color: var(--nkwapa-text);
+  box-shadow: 0 0 0 100px var(--nkwapa-surface) inset;
+}
+
 .nkwapa-input::placeholder {
   color: var(--nkwapa-muted);
 }
@@ -730,10 +743,10 @@ body.nkwapa-auth-body {
 .nkwapa-btn-secondary {
   width: 100%;
   min-height: 48px;
-  border: 1px solid var(--nkwapa-border-strong);
+  border: 1px solid var(--nkwapa-soft-line);
   border-radius: var(--nkwapa-radius-md);
-  background: var(--nkwapa-surface);
-  color: var(--nkwapa-text);
+  background: var(--nkwapa-soft);
+  color: var(--nkwapa-soft-ink);
   font-family: inherit;
   font-size: 1rem;
   font-weight: 600;
@@ -745,7 +758,7 @@ body.nkwapa-auth-body {
 }
 
 .nkwapa-btn-secondary:hover {
-  background: var(--nkwapa-muted-surface);
+  background: var(--nkwapa-soft-hover);
   border-color: var(--nkwapa-primary);
 }
 

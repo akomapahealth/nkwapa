@@ -126,6 +126,12 @@ module.exports = {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
         },
+        'button-soft': {
+          DEFAULT: 'hsl(var(--button-soft))',
+          hover: 'hsl(var(--button-soft-hover))',
+          ink: 'hsl(var(--button-soft-ink))',
+          line: 'hsl(var(--button-soft-line))',
+        },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',

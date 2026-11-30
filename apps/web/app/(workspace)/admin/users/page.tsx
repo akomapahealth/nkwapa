@@ -815,7 +815,7 @@ export default function AdminUsersPage() {
       cell: ({ row: params }) => (
         <DataTableActions>
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             className="h-9"
             onClick={() => openDetails(params.original)}
@@ -1077,7 +1077,7 @@ export default function AdminUsersPage() {
           helpTitle="How access changes work"
           helpText="Use Active clinic for day-to-day roster changes, switch to All users when you need cross-clinic or global account checks, and remember that deactivating an account blocks access without removing audit history."
           actions={
-            <div className="flex w-full items-center gap-2 compact:w-auto compact:gap-3">
+            <div className="flex w-full flex-wrap items-center gap-2 compact:w-auto compact:gap-3">
               {isSystemAdmin ? (
                 <SegmentedControl
                   label="Roster scope"
@@ -1359,7 +1359,7 @@ export default function AdminUsersPage() {
             emptyState
           ) : (
             <>
-              <div className="-mx-4 divide-y divide-rule border-y border-rule compact:-mx-6 md:hidden">
+              <div className="panel-flush divide-y divide-rule overflow-hidden md:hidden">
                 {visibleRows.map((row) => (
                   <article key={row.id} className={`py-4 ${SHEET_GUTTER}`}>
                     <div className="flex items-start justify-between gap-3">

@@ -91,7 +91,13 @@ export function auditTokens(css) {
       ['--muted-foreground', '--surface-2', 4.5, 'neutral tag'],
       ['--primary-foreground', '--primary', 4.5, 'primary button label'],
       ['--primary-foreground', '--primary-hover', 4.5, 'primary button label on hover'],
+      ['--button-soft-ink', '--button-soft', 4.5, 'secondary button label'],
+      ['--button-soft-ink', '--button-soft-hover', 4.5, 'secondary button label on hover'],
+      ['--muted-foreground', '--button-soft', 4.5, 'filter chip name'],
       ...['--background', '--card'].flatMap((surface) => [
+        ['--primary', surface, 4.5, 'teal link and ghost label'],
+        ['--destructive', surface, 4.5, 'error text'],
+        ['--input', surface, 3, 'field boundary'],
         ['--rule-strong', surface, 3, '2px group rule'],
         ['--rule', surface, null, 'decorative hairline; not a control boundary'],
         ['--foreground', surface, 4.5, 'primary text and figures'],

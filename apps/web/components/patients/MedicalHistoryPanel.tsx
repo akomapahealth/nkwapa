@@ -124,14 +124,12 @@ function toDateInput(date: string | null | undefined) {
 }
 
 export function MedicalHistoryPanel({
-  ruled = false,
   clinicId,
   patientId,
   userId,
   canWrite,
   onSaved,
 }: {
-  ruled?: boolean;
   clinicId: string;
   patientId: string;
   userId: string;
@@ -424,21 +422,15 @@ export function MedicalHistoryPanel({
           summary={allergySummary}
           action={
             canWrite && !loadError && allergyStatusNeedsEntry(allergySummary.state) ? (
-              <Button variant="outline" onClick={openCreateAllergy} className="bg-background">
+              <Button variant="outline" onClick={openCreateAllergy}>
                 Record allergies
               </Button>
             ) : undefined
           }
         />
       ) : null}
-      <Card
-        className={
-          ruled
-            ? 'rounded-none border-0 border-t-2 border-rule-strong bg-transparent shadow-none'
-            : undefined
-        }
-      >
-        <CardHeader className={ruled ? 'gap-4 px-0 pb-3 pt-4' : 'gap-4'}>
+      <Card>
+        <CardHeader className="gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="type-section-title">Medical history</h2>
@@ -488,7 +480,7 @@ export function MedicalHistoryPanel({
             </div>
           </div>
         </CardHeader>
-        <CardContent className={ruled ? 'space-y-3 px-0 pb-5' : 'space-y-3'}>
+        <CardContent className="space-y-3">
           {offline ? (
             <ChartSectionOffline description="Showing history saved on this device. Changes send when you reconnect." />
           ) : null}
