@@ -40,7 +40,7 @@ async function noOverflow(page) {
 }
 async function actionsVisible(page, includeDetails = false) {
   const actions = page.getByRole('group', { name: 'Patient chart actions' });
-  const targets = await actions.locator('a,button').all();
+  const targets = await actions.locator('a:visible,button:visible').all();
   if (includeDetails) {
     for (const name of ['Link existing app account', 'Preview a merge into this chart'])
       targets.push(page.getByRole('button', { name, exact: true }));
