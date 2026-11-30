@@ -28,8 +28,8 @@ export interface LayoutInput {
 const BRAND = '#00778a'; // --primary, white on it 5.24:1
 const INK = '#19282e'; // --foreground
 const MUTED = '#55666d'; // --muted-foreground, 5.99:1 on white
-const BORDER = '#dbe4e6'; // --border
-const SURFACE = '#f2f7f7'; // --background
+const BORDER = '#cfdbde'; // --border
+const SURFACE = '#e8f1f2'; // --background
 
 /**
  * The single branded shell every message renders through.
