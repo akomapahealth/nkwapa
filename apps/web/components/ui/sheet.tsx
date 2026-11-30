@@ -40,7 +40,7 @@ const sheetVariants = cva(
   // 240ms in, 190ms out on the drawer curve (MASTER 9.1 rule 3); the scrim keeps the same clock.
   // Keep transition-transform: without it the handle drag stops tracking in Chromium (sheet-drag
   // spec, R7.1). Not root-caused; nothing transitions transform here, the keyframes own it.
-  'modal-motion safe-edges-x fixed z-50 max-w-full gap-4 bg-background p-6 shadow-lg transition-transform ease-drawer data-[state=open]:duration-sheet data-[state=closed]:duration-sheet-exit data-[state=open]:animate-in data-[state=closed]:animate-out',
+  'modal-motion safe-edges-x fixed z-50 max-w-full gap-4 bg-card p-6 shadow-lg transition-transform ease-drawer data-[state=open]:duration-sheet data-[state=closed]:duration-sheet-exit data-[state=open]:animate-in data-[state=closed]:animate-out',
   {
     variants: {
       side: {

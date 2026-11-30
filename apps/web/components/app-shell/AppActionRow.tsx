@@ -31,7 +31,7 @@ export function AppActionRow({
   tone = 'neutral',
 }: AppActionRowProps) {
   return (
-    <li className="flex min-w-0 flex-col gap-3 border-b border-rule py-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex min-w-0 flex-col gap-3 border-b border-rule py-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
         <Icon aria-hidden="true" className={cn('mt-0.5 h-5 w-5 shrink-0', tones[tone])} />
         <div className="min-w-0">
@@ -42,7 +42,11 @@ export function AppActionRow({
         </div>
       </div>
       {/* Stacked on a phone, the action lines up with the text, not under the icon. */}
-      {action ? <div className="shrink-0 pl-8 sm:pl-0">{action}</div> : null}
+      {action ? (
+        <div className="min-w-0 pl-[min(2rem,10vw)] sm:shrink-0 sm:pl-0 [&>*]:h-auto [&>*]:max-w-full [&>*]:whitespace-normal">
+          {action}
+        </div>
+      ) : null}
     </li>
   );
 }

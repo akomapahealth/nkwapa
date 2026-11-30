@@ -78,6 +78,8 @@ describe('web manifest', () => {
   it('keeps the color constants equal to the globals.css tokens', () => {
     expect(APP_COLORS.lightBackground).toBe(cssToken(':root', 'background'));
     expect(APP_COLORS.lightPrimary).toBe(cssToken(':root', 'primary'));
+    expect(APP_COLORS.lightCard).toBe(cssToken(':root', 'card'));
+    expect(APP_COLORS.darkCard).toBe(cssToken('.dark', 'card'));
     expect(APP_COLORS.darkBackground).toBe(cssToken('.dark', 'background'));
   });
 

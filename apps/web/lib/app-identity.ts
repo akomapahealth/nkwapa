@@ -13,15 +13,19 @@ export const APP_DESCRIPTION =
  * fails if a theme change leaves these behind.
  */
 export const APP_COLORS = {
-  /** :root --background: 180 23.8% 95.9% */
-  lightBackground: '#F2F7F7',
+  /** :root --background: 184 28% 93% */
+  lightBackground: '#E8F1F2',
+  /** :root --card: 0 0% 100% */
+  lightCard: '#FFFFFF',
   /** :root --primary: 188 100% 27% */
   lightPrimary: '#00778A',
   /** .dark --background: 192 29.4% 6.7% */
   darkBackground: '#0C1416',
+  /** .dark --card: 195 22% 11.2% */
+  darkCard: '#162023',
 } as const;
 
-/** The title and status bar blend into the sticky header, which uses --background. */
+/** The title and status bar blend into the sticky header, which uses --card. */
 export function themeColorFor(theme: 'light' | 'dark'): string {
-  return theme === 'dark' ? APP_COLORS.darkBackground : APP_COLORS.lightBackground;
+  return theme === 'dark' ? APP_COLORS.darkCard : APP_COLORS.lightCard;
 }

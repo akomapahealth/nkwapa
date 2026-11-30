@@ -17,10 +17,9 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
         // background gradient show through; that gradient is gone, so the alpha only cost contrast
         // on the text sitting on it.
         //
-        // R1.3: the pilot panel. A bordered 12px panel (2026-11-20; was 8px) on the one white sheet, with no shadow, so
-        // the edge alone separates it. Panels sit side by side or in sequence; never nest a Card
-        // inside a Card.
-        'rounded-lg border border-border bg-card text-card-foreground',
+        // The section card, as `.panel` (globals.css) without its padding: the header, content and
+        // footer bring their own. A Card inside a Card or a dialog flattens; never nest on purpose.
+        'panel-flush panel-card',
         className,
       )}
       {...props}

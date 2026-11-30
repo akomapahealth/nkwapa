@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 
 /** A filter select that sits in a toolbar row with a quiet inline label beside it. */
 export const TOOLBAR_SELECT =
-  'h-[var(--button-height-sm)] min-h-[var(--button-height-sm)] w-auto gap-2 bg-transparent px-2.5 text-sm font-medium';
+  'h-[var(--button-height-sm)] min-h-[var(--button-height-sm)] w-auto gap-2 px-2.5 text-sm font-medium';
 
 /** The one search a list leads with. `/` focuses it on pages that register the shortcut. */
 export function ListSearch({
@@ -68,7 +68,7 @@ export function ListSearch({
         autoComplete="off"
         spellCheck={false}
         aria-describedby={`${id}-help`}
-        className="bg-surface-2 pl-10 pr-12 focus-visible:bg-card [&::-webkit-search-cancel-button]:hidden"
+        className="pl-10 pr-12 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -173,12 +173,7 @@ export function ListFilters({
         {children ? (
           <Sheet open={isOpen} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0 border-dashed bg-transparent text-muted-foreground hover:text-foreground"
-                aria-label={sheetTitle}
-              >
+              <Button variant="outline" size="sm" className="shrink-0" aria-label={sheetTitle}>
                 <SlidersHorizontal aria-hidden="true" /> Filter
               </Button>
             </SheetTrigger>
