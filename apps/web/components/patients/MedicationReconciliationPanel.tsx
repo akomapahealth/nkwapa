@@ -1368,8 +1368,8 @@ function StatusMessage({
     <div
       className={
         tone === 'success'
-          ? 'rounded-lg border border-success/35 bg-success/10 p-3 text-sm text-success-ink'
-          : 'rounded-lg border border-warning/35 bg-warning/10 p-3 text-sm text-warning-ink'
+          ? 'rounded-lg border border-success/35 bg-success-surface p-3 text-sm text-success-ink'
+          : 'rounded-lg border border-warning/35 bg-warning-surface p-3 text-sm text-warning-ink'
       }
     >
       <Icon className="mr-2 inline h-4 w-4" />

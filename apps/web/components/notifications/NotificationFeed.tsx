@@ -449,7 +449,7 @@ function RowIcon({
       className={cn(
         'mt-0.5 flex shrink-0 items-center justify-center rounded-full',
         dense ? 'h-7 w-7' : 'h-8 w-8',
-        tone === 'urgent' && 'bg-destructive/10 text-destructive-ink',
+        tone === 'urgent' && 'bg-destructive-surface text-destructive-ink',
         tone === 'unread' && 'bg-primary/10 text-primary',
         tone === 'quiet' && 'bg-muted text-muted-foreground',
       )}

@@ -57,7 +57,7 @@ export function DashboardLoadingState({ clinicName }: { clinicName?: string | nu
   return (
     <div role="status" aria-label={label} aria-busy="true" className="space-y-8">
       <p className="type-meta text-muted-foreground">{label}</p>
-      <div aria-hidden="true" className="border-t-2 border-rule-strong pt-4">
+      <div aria-hidden="true" className="panel">
         <Skeleton className="h-5 w-40" />
         <ul className="mt-1">
           {Array.from({ length: 3 }).map((_, index) => (
@@ -77,7 +77,7 @@ export function DashboardLoadingState({ clinicName }: { clinicName?: string | nu
           ))}
         </ul>
       </div>
-      <div aria-hidden="true" className="overflow-hidden border-t-2 border-rule-strong">
+      <div aria-hidden="true" className="panel-flush overflow-hidden">
         <div className="-mb-px -mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="border-b border-r border-rule p-4 sm:p-5">
@@ -93,7 +93,7 @@ export function DashboardLoadingState({ clinicName }: { clinicName?: string | nu
 
 export function SectionSkeleton({ lines = 4, className }: { lines?: number; className?: string }) {
   return (
-    <div aria-hidden="true" className={cn('space-y-4 border-t border-rule py-5', className)}>
+    <div aria-hidden="true" className={cn('panel space-y-4', className)}>
       <div className="space-y-3">
         <Skeleton className="h-5 w-40 max-w-full" />
         <Skeleton className="h-4 w-72 max-w-full" />
@@ -330,7 +330,7 @@ export function EmptyState({
 
   if (density === 'compact') {
     return (
-      <div className={cn('border-y border-rule py-5 text-muted-foreground', className)}>
+      <div className={cn('panel text-muted-foreground', className)}>
         <div className="flex items-start gap-3">
           <span className="mt-0.5 shrink-0 text-muted-foreground">{glyph}</span>
           <div>
@@ -346,7 +346,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 border-y border-rule px-6 py-12 text-center',
+        'flex flex-col items-center justify-center gap-3 panel !py-12 text-center',
         className,
       )}
     >

@@ -66,6 +66,29 @@
   color: hsl(var(--muted-foreground));
   font-size: 0.875rem;
 }
+.edit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: hsl(var(--primary));
+  font-weight: 600;
+  text-underline-offset: 0.25rem;
+}
+.edit:hover {
+  text-decoration: underline;
+}
+/* A 44px target without a 44px line; vertical only, so it cannot widen the row past its edge. */
+.edit::after {
+  position: absolute;
+  inset: -0.75rem 0;
+  content: '';
+}
+.edit:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+  border-radius: calc(var(--radius) - 6px);
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

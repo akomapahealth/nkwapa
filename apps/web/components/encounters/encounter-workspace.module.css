@@ -159,8 +159,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  border-block: 2px solid hsl(var(--warning));
-  padding-block: 1rem;
+  border: 1px solid hsl(var(--warning));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  padding: 1rem 1.25rem;
 }
 
 /* The preceptor's review band: the sign-off band's shape in routine teal. */
@@ -170,8 +172,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  border-block: 2px solid hsl(var(--primary));
-  padding-block: 1rem;
+  border: 1px solid hsl(var(--primary));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  padding: 1rem 1.25rem;
 }
 
 .signoffText {

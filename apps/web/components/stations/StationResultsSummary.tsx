@@ -61,7 +61,6 @@ const GLUCOSE_TIMING: Record<string, string> = {
  * station can interpret them together. Out-of-range values are flagged, not diagnosed.
  */
 export function StationResultsSummary({
-  ruled = false,
   timeline,
   vitals,
   diabetes,
@@ -69,7 +68,6 @@ export function StationResultsSummary({
   timezone,
   addedAt = {},
 }: {
-  ruled?: boolean;
   timeline: StationVisit[];
   vitals: VitalsRecord | null;
   diabetes: DiabetesScreeningRecord | null;
@@ -174,18 +172,9 @@ export function StationResultsSummary({
   ];
 
   return (
-    <Card
-      className={
-        ruled
-          ? 'rounded-none border-0 border-t-2 border-rule-strong bg-transparent shadow-none'
-          : undefined
-      }
-    >
-      <CardHeader className={ruled ? 'px-0 pb-3 pt-4' : undefined}>
-        <CardTitle
-          as={ruled ? 'h2' : undefined}
-          className={ruled ? 'type-section-title leading-7 tracking-normal' : 'text-xl'}
-        >
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2" className="type-section-title leading-7 tracking-normal">
           Results from today’s stations
         </CardTitle>
         <CardDescription>
@@ -193,7 +182,7 @@ export function StationResultsSummary({
           history and allergies.
         </CardDescription>
       </CardHeader>
-      <CardContent className={ruled ? 'px-0 pb-5' : undefined}>
+      <CardContent>
         {/* Ruled cells, not tiles: tiles nested a box in the card. A flag says so in words, not tint alone. */}
         <dl className="grid gap-x-6 md:grid-cols-2 xl:grid-cols-4">
           {rows.map((row) => (

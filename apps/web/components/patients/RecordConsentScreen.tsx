@@ -147,12 +147,13 @@ export function RecordConsentScreen({
 
   return (
     <div className="space-y-6">
-      <Button variant="ghost" asChild className="w-fit">
-        <Link href={patientHref}>
-          <ArrowLeft className="h-4 w-4" />
-          Back to patient
-        </Link>
-      </Button>
+      <Link
+        href={patientHref}
+        className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+      >
+        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+        Back to patient
+      </Link>
 
       <AppPageHeader
         title={`Record ${document.name.toLowerCase()}`}
@@ -178,7 +179,7 @@ export function RecordConsentScreen({
       <FormSectionCard
         title="Confirm and record"
         description="Confirm that the patient was informed and granted consent before saving."
-        className="max-w-3xl border-t-2 border-rule-strong"
+        className="max-w-3xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <PatientFormErrors message={error} />
@@ -209,7 +210,7 @@ export function RecordConsentScreen({
             <Button
               type="submit"
               variant="outline"
-              className="border-warning text-warning-ink"
+              className="border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface"
               disabled={loading || !attested}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />

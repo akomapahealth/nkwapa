@@ -366,7 +366,7 @@ export function StaffInvitesCard({
             </span>
           ) : null}
         </div>
-        <div className="flex w-full gap-2 compact:w-auto">
+        <div className="flex w-full flex-wrap gap-2 compact:w-auto">
           <Button
             variant="outline"
             className="flex-1 compact:flex-none"
@@ -649,7 +649,7 @@ function InviteActions({ invite, busy, onAct }: { invite: StaffInvite; busy: Bus
       {actions.includes('resend') ? (
         <Button
           size="sm"
-          variant="ghost"
+          variant="outline"
           onClick={() => onAct(invite, 'resend')}
           disabled={busy !== null}
         >

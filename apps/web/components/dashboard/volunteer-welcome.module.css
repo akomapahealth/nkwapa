@@ -4,6 +4,9 @@
   isolation: isolate;
   container-type: inline-size;
   overflow: hidden;
+  border: 1px solid hsl(var(--mint-line));
+  border-radius: var(--radius);
+  box-shadow: var(--elevation-card);
   background: hsl(var(--mint));
   padding: 1.25rem 1rem 3rem;
 }

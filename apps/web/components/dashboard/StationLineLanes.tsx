@@ -36,7 +36,7 @@ export function StationLineLanes({
   const at = (minutes: number) => `${(Math.min(minutes, end) / end) * 100}%`;
 
   return (
-    <section aria-labelledby="station-line-now" className="border-t-2 border-rule-strong pt-3">
+    <section aria-labelledby="station-line-now" className="panel">
       <div className="flex flex-wrap items-baseline gap-x-3 pt-2.5">
         <h3 id="station-line-now" className="type-label text-foreground">
           Station line now

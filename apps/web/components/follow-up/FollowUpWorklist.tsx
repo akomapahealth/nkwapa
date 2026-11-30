@@ -251,8 +251,8 @@ export function FollowUpWorklist({ clinicId }: { clinicId: string }) {
         description="Calls and visits due, most urgent patients first."
         actions={
           <Button
-            variant="ghost"
-            className="-ml-4 self-start sm:ml-0"
+            variant="outline"
+            className="self-start sm:ml-0"
             onClick={state.refresh}
             disabled={!state.isOnline || state.isInitialLoading || state.isRefreshing}
           >

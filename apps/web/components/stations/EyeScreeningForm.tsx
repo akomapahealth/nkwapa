@@ -79,14 +79,12 @@ const RESULT_OPTIONS: Array<{ value: EyeFindingResult; label: string }> = [
  * Online only, like counselling; see EyeScreeningService.
  */
 export function EyeScreeningForm({
-  ruled = false,
   clinicId,
   encounterId,
   canEdit,
   onSaved,
   onLoaded,
 }: {
-  ruled?: boolean;
   clinicId: string;
   encounterId: string;
   canEdit: boolean;
@@ -346,20 +344,11 @@ export function EyeScreeningForm({
   );
 
   return (
-    <Card
-      className={
-        ruled
-          ? 'rounded-none border-0 border-t-2 border-rule-strong bg-transparent shadow-none'
-          : undefined
-      }
-    >
-      <CardHeader className={ruled ? 'px-0 pb-3 pt-4' : undefined}>
+    <Card>
+      <CardHeader>
         <CardTitle
-          as={ruled ? 'h2' : undefined}
-          className={cn(
-            'flex items-center gap-2',
-            ruled ? 'type-section-title leading-7 tracking-normal' : 'text-xl',
-          )}
+          as="h2"
+          className={cn('flex items-center gap-2', 'type-section-title leading-7 tracking-normal')}
         >
           <EyeIcon className="h-5 w-5 text-primary" aria-hidden="true" />
           Eye examination
@@ -370,7 +359,7 @@ export function EyeScreeningForm({
             : 'Visual acuity, then the penlight examination, then ophthalmoscopy.'}
         </CardDescription>
       </CardHeader>
-      <CardContent className={(ruled ? 'px-0 pb-5 ' : '') + 'space-y-6'}>
+      <CardContent className="space-y-6">
         {!isOnline ? (
           <InlineNotice tone="warning" live={false}>
             Offline. Saving keeps the examination on this device and sends it when the connection

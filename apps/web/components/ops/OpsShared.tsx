@@ -42,7 +42,7 @@ function shiftRoleTone(role: ShiftRole) {
     case 'VOLUNTEER':
       return 'border-primary/25 bg-primary/10 text-foreground';
     case 'DOCTOR':
-      return 'border-info/25 bg-info/10 text-info-ink';
+      return 'border-info/25 bg-info-surface text-info-ink';
     case 'MANAGER':
       return 'border-secondary/35 bg-secondary/15 text-foreground';
     default:
@@ -100,9 +100,9 @@ export function CheckInStatusBadge({
 }
 
 const PENDING_TONE: Record<OutboxSyncState, string> = {
-  pending: 'border-transparent bg-info/12 text-info-ink',
-  retrying: 'border-transparent bg-info/12 text-info-ink',
-  blocked: 'border-transparent bg-warning/12 text-warning-ink',
+  pending: 'border-transparent bg-info-surface text-info-ink',
+  retrying: 'border-transparent bg-info-surface text-info-ink',
+  blocked: 'border-transparent bg-warning-surface text-warning-ink',
 };
 
 const PENDING_ICON = { pending: Clock3, retrying: RefreshCw, blocked: AlertTriangle } as const;
@@ -250,7 +250,6 @@ export function EmptyStateCard({
 }
 
 export function ShiftControlCard({
-  ruled = false,
   currentShift,
   selectedRole,
   availableRoles,
@@ -263,7 +262,6 @@ export function ShiftControlCard({
   onCheckOut,
   className,
 }: {
-  ruled?: boolean;
   currentShift: WithPendingSync<ActiveShift> | null;
   selectedRole: ShiftRole | '';
   availableRoles: readonly ShiftRole[];
@@ -280,14 +278,8 @@ export function ShiftControlCard({
   const hasShiftRole = availableRoles.length > 0;
 
   return (
-    <Card
-      className={cn(
-        'overflow-hidden',
-        ruled && 'rounded-none border-0 border-t-2 border-rule-strong bg-transparent shadow-none',
-        className,
-      )}
-    >
-      <CardHeader className={ruled ? 'px-0 pb-3 pt-4' : 'pb-4'}>
+    <Card className={cn('overflow-hidden', className)}>
+      <CardHeader className="pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2 text-lg font-semibold">
@@ -312,16 +304,10 @@ export function ShiftControlCard({
           </div>
         </div>
       </CardHeader>
-      <CardContent className={ruled ? 'space-y-4 px-0 pb-5' : 'space-y-4'}>
+      <CardContent className="space-y-4">
         {currentShift ? (
           <div className="space-y-4">
-            <div
-              className={
-                ruled
-                  ? 'grid gap-3 border-y border-rule py-3 sm:grid-cols-2'
-                  : 'grid gap-3 rounded-lg border border-border/80 bg-card/75 p-4 sm:grid-cols-2'
-              }
-            >
+            <div className="grid gap-3 border-y border-rule py-3 sm:grid-cols-2">
               <div>
                 <p className="text-eyebrow text-muted-foreground">Checked in as</p>
                 <div className="mt-2">

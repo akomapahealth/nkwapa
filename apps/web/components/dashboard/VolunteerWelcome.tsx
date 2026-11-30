@@ -118,7 +118,7 @@ export function VolunteerWelcome({
             {phase ? <Sky aria-hidden="true" className={styles.sky} /> : null}
           </Heading>
           {now || refresh ? (
-            <div className="mt-1 flex min-h-8 flex-wrap items-center gap-x-1">
+            <div className="mt-1 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
               {now ? (
                 <p className="text-sm text-muted-foreground">
                   {new Intl.DateTimeFormat(undefined, {

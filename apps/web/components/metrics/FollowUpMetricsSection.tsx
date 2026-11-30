@@ -483,10 +483,7 @@ function ContactsTable({
   ] as const;
   const perCompleted = contacts.attemptsPerCompleted;
   return (
-    <section
-      className="min-w-0 border-t-2 border-rule-strong pt-3"
-      aria-labelledby="follow-up-contacts"
-    >
+    <section className="panel" aria-labelledby="follow-up-contacts">
       <div className="flex items-start justify-between gap-3 pt-2.5">
         <h3 id="follow-up-contacts" className="type-label text-foreground">
           Contacts this month
@@ -590,10 +587,7 @@ function UrgentResponse({ report }: { report: FollowUpMetricsReport }) {
     );
   };
   return (
-    <section
-      className="min-w-0 border-t-2 border-rule-strong pt-3"
-      aria-labelledby="follow-up-urgent"
-    >
+    <section className="panel" aria-labelledby="follow-up-urgent">
       <h3 id="follow-up-urgent" className="type-label pt-2.5 text-foreground">
         Urgent response
       </h3>

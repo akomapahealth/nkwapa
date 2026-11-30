@@ -72,7 +72,7 @@ export function DoctorDashboard({
         </div>
       </div>
 
-      <section className="space-y-4 border-t-2 border-rule-strong pt-3">
+      <section className="space-y-4 panel">
         <h2 className="type-section-title pt-2.5 text-foreground">Recently finalized visits</h2>
         <DashboardActionRow
           actions={[

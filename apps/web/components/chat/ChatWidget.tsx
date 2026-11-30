@@ -153,7 +153,7 @@ function ChatPanel() {
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Connection indicator */}
       {chat && !chat.isConnected && (
-        <div className="bg-warning/12 px-3 py-1 text-center text-[11px] text-warning-ink">
+        <div className="bg-warning-surface px-3 py-1 text-center text-[11px] text-warning-ink">
           Reconnecting…
         </div>
       )}

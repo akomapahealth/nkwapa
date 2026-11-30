@@ -109,6 +109,7 @@ function PendingActionRow({
             patientId={patientId}
             section={action.section}
             onNavigate={onNavigate}
+            asButton
           >
             Resolve
           </SectionLink>

@@ -11,7 +11,7 @@ import { recentVisitColumns, type RecentVisit } from './recent-visit-columns';
  */
 export function ReviewDashboard({ recentReviews }: { recentReviews: RecentVisit[] }) {
   return (
-    <section className="space-y-4 border-t-2 border-rule-strong pt-3">
+    <section className="space-y-4 panel">
       <h2 className="type-section-title pt-2.5 text-foreground">Recent reviews</h2>
       <DashboardActionRow
         actions={[{ href: '/queues', label: 'Open queues', icon: ClipboardList }]}

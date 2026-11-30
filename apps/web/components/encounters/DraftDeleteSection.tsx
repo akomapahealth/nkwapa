@@ -104,13 +104,21 @@ export function DraftDeleteSection({
           in the audit log.
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 compact:shrink-0">
         {noteStatus === 'DRAFT' ? (
-          <Button variant="outline" onClick={askNote}>
+          <Button
+            variant="outline"
+            className="h-auto max-w-full whitespace-normal"
+            onClick={askNote}
+          >
             Delete draft note
           </Button>
         ) : null}
-        <Button variant="destructive" onClick={askVisit}>
+        <Button
+          variant="destructive"
+          className="h-auto max-w-full whitespace-normal"
+          onClick={askVisit}
+        >
           <Trash2 aria-hidden="true" className="mr-2 h-4 w-4" />
           Delete draft visit
         </Button>

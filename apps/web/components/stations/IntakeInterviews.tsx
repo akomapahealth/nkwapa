@@ -55,7 +55,7 @@ export function IntakeInterviews({
   };
 
   return (
-    <section aria-labelledby="intake-interviews" className="space-y-4 border-t border-rule pt-6">
+    <section aria-labelledby="intake-interviews" className="panel space-y-4">
       <div className="space-y-1">
         <h2 id="intake-interviews" className="type-section-title">
           Interviews

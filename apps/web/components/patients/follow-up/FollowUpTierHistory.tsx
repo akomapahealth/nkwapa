@@ -13,13 +13,13 @@ import { FollowUpTierBadge } from './FollowUpTierBadge';
 export function FollowUpTierHistory({ history }: { history: FollowUpAssessmentRow[] }) {
   if (history.length === 0) return null;
   return (
-    <section aria-labelledby="follow-up-history-heading" className="space-y-3">
+    <section aria-labelledby="follow-up-history-heading" className="panel space-y-3">
       <h2 id="follow-up-history-heading" className="type-section-title">
         Follow-up tier history
       </h2>
-      <ol className="divide-y divide-border rounded-lg border border-border">
+      <ol className="divide-y divide-border">
         {history.map((row) => (
-          <li key={row.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-3">
+          <li key={row.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-3">
             <FollowUpTierBadge tier={row.tier} />
             {row.movement === 'UP' || row.movement === 'DOWN' ? (
               <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">

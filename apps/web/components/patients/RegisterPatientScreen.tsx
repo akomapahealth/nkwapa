@@ -81,7 +81,13 @@ export function RegisterPatientScreen({
     if (!root) return;
     const navigation = document.querySelector<HTMLElement>('nav[aria-label="Primary"]');
     const chat = document.querySelector<HTMLElement>('[data-testid="chat-toggle"]');
+    const actions = root.querySelector<HTMLElement>('[data-lift-chat]');
     const measure = () => {
+      if (actions)
+        document.documentElement.style.setProperty(
+          '--sticky-actions-height',
+          `${actions.getBoundingClientRect().height}px`,
+        );
       if (navigation)
         root.style.setProperty(
           '--registration-nav-clearance',
@@ -98,6 +104,7 @@ export function RegisterPatientScreen({
     const observer = new ResizeObserver(measure);
     if (navigation) observer.observe(navigation);
     if (chat) observer.observe(chat);
+    if (actions) observer.observe(actions);
     window.addEventListener('resize', measure);
     measure();
     return () => {
@@ -246,16 +253,13 @@ export function RegisterPatientScreen({
 
   return (
     <div ref={workspace} className={styles.workspace}>
-      <Button
-        variant="ghost"
-        asChild
-        className="h-auto w-fit max-w-full whitespace-normal text-left"
+      <Link
+        href={registryHref}
+        className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
       >
-        <Link href={registryHref}>
-          <ArrowLeft className="h-4 w-4" />
-          Back to patients
-        </Link>
-      </Button>
+        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+        Back to patients
+      </Link>
 
       <AppPageHeader
         title="Register a new patient"
@@ -322,10 +326,7 @@ export function RegisterPatientScreen({
       </Dialog>
 
       <div className="flex flex-col gap-4">
-        <ProgressiveHelp
-          title="Before you save"
-          className="rounded-none border-x-0 border-t-0 bg-transparent shadow-none"
-        >
+        <ProgressiveHelp title="Before you save">
           Capture the most reliable identity details available today. If the patient has no ID with
           them, tick &ldquo;No ID with them today&rdquo;: the chart is identified by its patient
           code, and the ID can be added from the chart when they bring one. Never make up a number.
@@ -568,8 +569,10 @@ export function RegisterPatientScreen({
             aria-label="Registration actions"
             role="group"
             data-sticky-actions
+            data-lift-chat
           >
-            <Button variant="outline" asChild>
+            {/* Phones have Back to patients above; the bar keeps its width for the two saves. */}
+            <Button variant="ghost" asChild className="hidden compact:inline-flex">
               <Link href={registryHref}>Cancel</Link>
             </Button>
             <Button

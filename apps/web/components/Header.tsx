@@ -228,8 +228,8 @@ export function Header({
   return (
     <header
       className={cn(
-        'pt-safe sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur',
-        (onToggleSidebar || portal) && 'compact:rounded-t-xl compact:bg-card/95',
+        'pt-safe sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur',
+        (onToggleSidebar || portal) && 'compact:rounded-t-xl',
       )}
     >
       <div
@@ -270,7 +270,7 @@ export function Header({
           */}
             <SheetContent
               side="left"
-              className="flex w-[88vw] max-w-[320px] flex-col border-border bg-background p-0"
+              className="flex w-[88vw] max-w-[320px] flex-col border-border bg-card p-0"
               onCloseAutoFocus={(event) => {
                 if (
                   onToggleSidebar &&

@@ -291,7 +291,7 @@ export function DuplicateReviewScreen() {
         enableSorting: false,
         meta: { align: 'right' },
         cell: ({ row: params }) => (
-          <Button variant="ghost" size="sm" onClick={() => setSelected(params.original)}>
+          <Button variant="outline" size="sm" onClick={() => setSelected(params.original)}>
             Compare
           </Button>
         ),
@@ -309,7 +309,7 @@ export function DuplicateReviewScreen() {
         description="Charts that may be the same person, strongest match first."
         hint="Nothing on this screen changes or merges a record."
         actions={
-          <div className="flex w-full items-center gap-2 compact:w-auto compact:gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2 compact:w-auto compact:gap-3">
             {isSystemAdmin ? (
               <SegmentedControl
                 label="Which clinics to search"
@@ -619,7 +619,9 @@ export function DuplicateReviewScreen() {
             <Button
               variant={pendingDecision === 'CONFIRMED' ? 'outline' : 'default'}
               className={
-                pendingDecision === 'CONFIRMED' ? 'border-warning text-warning-ink' : undefined
+                pendingDecision === 'CONFIRMED'
+                  ? 'border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface'
+                  : undefined
               }
               onClick={() => void submitDecision()}
               disabled={saving}

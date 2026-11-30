@@ -61,7 +61,7 @@ export function CookieConsent() {
       {bannerOpen ? (
         <section
           aria-label="Cookie choices"
-          className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-background/95 shadow-lg backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-card/95 shadow-lg backdrop-blur"
         >
           <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:flex-row md:items-center md:gap-6">
             <p className="text-sm leading-6 text-muted-foreground md:flex-1">

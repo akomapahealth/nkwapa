@@ -67,10 +67,7 @@ export function PatientClinicalNotesPanel({
   if (loading) return <ChartSectionLoading label="clinical notes" />;
 
   return (
-    <section
-      aria-labelledby="clinical-notes-heading"
-      className="space-y-4 border-t-2 border-rule-strong pt-4"
-    >
+    <section aria-labelledby="clinical-notes-heading" className="space-y-4 panel">
       <div>
         <h2 id="clinical-notes-heading" className="type-section-title">
           Clinical notes

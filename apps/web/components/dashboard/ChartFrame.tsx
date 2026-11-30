@@ -55,9 +55,9 @@ export function ChartFrame({
   const [showTable, setShowTable] = useState(false);
 
   return (
-    <section className="min-w-0 border-t-2 border-rule-strong pt-3" data-chart-frame>
+    <section className="panel" data-chart-frame>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 max-w-full items-start gap-2 pt-2.5">
+        <div className="flex min-w-0 max-w-full items-start gap-2 pt-1">
           <Title className="type-label min-w-0 leading-snug text-foreground [overflow-wrap:anywhere]">
             {title}
           </Title>
@@ -66,11 +66,11 @@ export function ChartFrame({
         {hasData ? (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             aria-pressed={showTable}
             onClick={() => setShowTable((current) => !current)}
-            className="min-h-11 shrink-0 px-3 text-muted-foreground"
+            className="shrink-0"
           >
             {showTable ? <BarChart3 aria-hidden="true" /> : <Table2 aria-hidden="true" />}
             {showTable ? 'Show chart' : 'Show table'}

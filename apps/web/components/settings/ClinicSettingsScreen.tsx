@@ -219,7 +219,7 @@ export function ClinicSettingsScreen({ clinicId }: { clinicId: string }) {
                       <dd className="flex min-w-0 flex-1 items-center gap-4 [overflow-wrap:anywhere]">
                         <span className="min-w-0 flex-1">{value}</span>
                         {canEditClinic ? (
-                          <Button asChild variant="ghost" size="sm">
+                          <Button asChild variant="outline" size="sm">
                             <Link
                               href="/admin/clinics"
                               aria-label={`Edit clinic ${label.toLowerCase()}`}
@@ -233,7 +233,7 @@ export function ClinicSettingsScreen({ clinicId }: { clinicId: string }) {
                   ))}
                 </dl>
                 {facts.error ? (
-                  <Button variant="ghost" size="sm" onClick={facts.refresh}>
+                  <Button variant="outline" size="sm" onClick={facts.refresh}>
                     Retry time zone
                   </Button>
                 ) : null}
@@ -309,7 +309,11 @@ export function ClinicSettingsScreen({ clinicId }: { clinicId: string }) {
                   </p>
                   <Button
                     variant={changesSafetyPolicy ? 'outline' : 'default'}
-                    className={changesSafetyPolicy ? 'border-warning text-warning-ink' : undefined}
+                    className={
+                      changesSafetyPolicy
+                        ? 'border-warning bg-warning-surface text-warning-ink hover:border-warning-ink hover:bg-warning-surface'
+                        : undefined
+                    }
                     onClick={() => void handleSave()}
                     disabled={saving || !isDirty}
                   >
