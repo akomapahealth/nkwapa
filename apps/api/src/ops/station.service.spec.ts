@@ -401,11 +401,24 @@ describe('StationService', () => {
         status: 409,
         response: {
           code: 'ALREADY_HOLDING_PATIENT',
-          heldVisitId: 'visit-held',
+          details: { heldVisitId: 'visit-held' },
           message: 'Finish with Kofi first.',
         },
       });
       expect(current().status).toBe('QUEUED');
+    });
+
+    it("counts only today's line as held", async () => {
+      const { service, tx } = focused({ held: heldRow });
+      await service.claim(CLINIC, 'visit-1', volunteer).catch(() => undefined);
+      expect(tx.patientStationVisit.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            claimedByUserId: volunteer.userId,
+            patientCheckIn: { checkedInAt: { gte: expect.any(Date), lte: expect.any(Date) } },
+          }),
+        }),
+      );
     });
 
     it('refuses a patient waiting at another station', async () => {

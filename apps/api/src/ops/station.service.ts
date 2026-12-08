@@ -1972,11 +1972,15 @@ export class StationService {
     userId: string,
     exceptVisitId?: string,
   ): Promise<{ visitId: string; firstName: string | null } | null> {
+    // Today's line only, as the board shows it: a hold left open on an earlier day must not
+    // block a volunteer with nothing on the board to release.
+    const day = await this.dayWindow(clinicId);
     const held = await tx.patientStationVisit.findFirst({
       where: {
         clinicId,
         claimedByUserId: userId,
         status: 'IN_PROGRESS',
+        patientCheckIn: { checkedInAt: { gte: day.start, lte: day.end } },
         ...(exceptVisitId ? { NOT: { id: exceptVisitId } } : {}),
       },
       orderBy: { claimedAt: 'asc' },
@@ -1993,7 +1997,8 @@ export class StationService {
     return new ConflictException({
       code: 'ALREADY_HOLDING_PATIENT',
       message,
-      heldVisitId: held.visitId,
+      // Under details: the exception filter drops any other extra key.
+      details: { heldVisitId: held.visitId },
     });
   }
 
