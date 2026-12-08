@@ -105,7 +105,9 @@ export function HeldPatientBar() {
     });
   }, [visit, late, showToast]);
 
-  if (!visit || pathname === `/stations/visits/${visit.id}`) return null;
+  // Hidden where the held patient is already on screen: the visit, the stations page, the home.
+  if (!visit || [`/stations/visits/${visit.id}`, '/stations', '/dashboard'].includes(pathname))
+    return null;
   return (
     <div
       role="status"
