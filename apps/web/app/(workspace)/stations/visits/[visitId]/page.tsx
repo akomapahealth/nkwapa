@@ -498,48 +498,53 @@ export default function StationVisitPage() {
               title={patientName(visit.patient)}
               description={`${visit.patient.patientCode}${visit.patient.dob ? ` · born ${formatOpsDay(`${visit.patient.dob.slice(0, 10)}T12:00:00Z`)}` : ''} · checked in ${formatOpsDateTime(visit.checkedInAt, timezone)}`}
               actions={
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Large enough to read out to the patient across a table (#413). */}
-                  <span
-                    className="mr-1 font-mono text-2xl font-semibold tabular-nums"
-                    translate="no"
-                  >
-                    {dayNumberLabel(visit.dayNumber)}
-                  </span>
-                  <DemoBadge isDemo={visit.patient.isDemo} />
-                  <LineFlagChip flags={visit.lineFlags} />
-                  <DoctorRequestChip request={visit.doctorRequest} me={userId} />
-                  {visit.station.kind !== 'REVIEW' &&
-                  !visit.doctorRequest?.claimedBy &&
-                  ['QUEUED', 'IN_PROGRESS'].includes(visit.status) ? (
-                    <AskDoctorButton
-                      clinicId={clinicId}
-                      visitId={visit.id}
-                      isOnline={isOnline}
-                      getToken={getToken!}
-                      onSent={(doctorRequest) =>
-                        setVisit((current) => (current ? { ...current, doctorRequest } : current))
+                // Two rows: what to read (number, status, flags), then what to press, so the
+                // buttons line up together instead of wrapping one at a time.
+                <div className="flex w-full flex-col items-start gap-3 lg:w-auto lg:items-end">
+                  <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                    {/* Large enough to read out to the patient across a table (#413). */}
+                    <span
+                      className="mr-1 font-mono text-2xl font-semibold tabular-nums"
+                      translate="no"
+                    >
+                      {dayNumberLabel(visit.dayNumber)}
+                    </span>
+                    <Badge variant={mine ? 'default' : 'secondary'}>
+                      {STATUS_LABELS[visit.status]}
+                      {visit.claimedBy && visit.status === 'IN_PROGRESS'
+                        ? ` · ${mine ? 'with you' : visit.claimedBy.displayName}`
+                        : ''}
+                    </Badge>
+                    <DemoBadge isDemo={visit.patient.isDemo} />
+                    <LineFlagChip flags={visit.lineFlags} />
+                    <DoctorRequestChip request={visit.doctorRequest} me={userId} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                    {visit.station.kind !== 'REVIEW' &&
+                    !visit.doctorRequest?.claimedBy &&
+                    ['QUEUED', 'IN_PROGRESS'].includes(visit.status) ? (
+                      <AskDoctorButton
+                        clinicId={clinicId}
+                        visitId={visit.id}
+                        isOnline={isOnline}
+                        getToken={getToken!}
+                        onSent={(doctorRequest) =>
+                          setVisit((current) => (current ? { ...current, doctorRequest } : current))
+                        }
+                      />
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        openReportProblem({ kind: visit.station.kind, name: visit.station.name })
                       }
-                    />
-                  ) : null}
-                  <Badge variant={mine ? 'default' : 'secondary'}>
-                    {STATUS_LABELS[visit.status]}
-                    {visit.claimedBy && visit.status === 'IN_PROGRESS'
-                      ? ` · ${mine ? 'with you' : visit.claimedBy.displayName}`
-                      : ''}
-                  </Badge>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-
-                    onClick={() =>
-                      openReportProblem({ kind: visit.station.kind, name: visit.station.name })
-                    }
-                  >
-                    <MessageSquareWarning aria-hidden="true" />
-                    Report a problem
-                  </Button>
+                    >
+                      <MessageSquareWarning aria-hidden="true" />
+                      Report a problem
+                    </Button>
+                  </div>
                 </div>
               }
             />
@@ -1207,7 +1212,7 @@ function HandOff({
             <div className="space-y-2">
               <Label htmlFor="nextStation">Next station</Label>
               <Select value={nextId} onValueChange={setNextId}>
-                <SelectTrigger id="nextStation" className="sm:w-80">
+                <SelectTrigger id="nextStation" className="sm:w-auto sm:min-w-80 sm:max-w-full">
                   <SelectValue placeholder="Choose a station" />
                 </SelectTrigger>
                 <SelectContent>
