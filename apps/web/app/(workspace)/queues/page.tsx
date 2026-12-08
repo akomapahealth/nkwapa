@@ -27,7 +27,7 @@ import {
   type DataTableColumn,
 } from '@/components/ui/data-table';
 import { PatientIdentity } from '@/components/patients/PatientRegistryCard';
-import { FollowUpTierBadge } from '@/components/patients/follow-up/FollowUpTierBadge';
+import { TierExplainer } from '@/components/patients/follow-up/TierExplainer';
 import { FollowUpTierFilter } from '@/components/patients/follow-up/FollowUpTierFilter';
 import { canSeeFollowUpTier } from '@/lib/follow-up';
 import { FOLLOW_UP_TIER_LABELS, type FollowUpTier } from '@nkwapa/db/follow-up-stratification';
@@ -756,8 +756,7 @@ function QueueTime({ row }: { row: QueueRow }) {
 }
 /** BP stage and the glucose flag together. Nothing raised is "Nothing flagged", never "normal". */
 function QueueFlags({ row }: { row: QueueRow }) {
-  const tier =
-    row.followUpTier === undefined ? null : <FollowUpTierBadge tier={row.followUpTier} />;
+  const tier = row.followUpTier === undefined ? null : <TierExplainer tier={row.followUpTier} />;
   if (!row.bpStage && !row.glucoseFlag)
     return tier ?? <span className="text-muted-foreground">Nothing flagged</span>;
   return (

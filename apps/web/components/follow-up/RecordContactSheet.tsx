@@ -30,7 +30,7 @@ import {
   NumberQuestion,
 } from '@/components/encounters/hypertension/InterviewQuestion';
 import { InlineNotice } from '@/components/feedback/InlineNotice';
-import { FollowUpTierBadge } from '@/components/patients/follow-up/FollowUpTierBadge';
+import { TierExplainer } from '@/components/patients/follow-up/TierExplainer';
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
@@ -179,7 +179,7 @@ function ContactForm({
         </SheetDescription>
         {data ? (
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <FollowUpTierBadge tier={data.patient.tier} />
+            <TierExplainer tier={data.patient.tier} />
             <span className="font-mono text-xs text-muted-foreground" translate="no">
               {data.patient.patientCode}
             </span>

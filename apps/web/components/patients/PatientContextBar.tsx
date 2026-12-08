@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, CircleHelp } from 'lucide-react';
 import styles from './patient-context-bar.module.css';
-import { FollowUpTierBadge } from '@/components/patients/follow-up/FollowUpTierBadge';
+import { TierExplainer } from '@/components/patients/follow-up/TierExplainer';
 import type { ChartAllergySummary } from '@/lib/patient-chart';
 import type { FollowUpTier } from '@nkwapa/db/follow-up-stratification';
 import { cn } from '@/lib/utils';
@@ -153,7 +153,7 @@ export function PatientContextBar({
         {allergies ? <AllergyChip allergies={allergies} /> : null}
         {tier ? (
           <div className={styles.wide}>
-            <FollowUpTierBadge tier={tier} stale={false} />
+            <TierExplainer tier={tier} />
           </div>
         ) : null}
       </div>
