@@ -155,7 +155,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "libphonenumber-js": "^1.13.16",
+    "libphonenumber-js": "^1.13.18",
     "pg": "^8.23.1"
   },
   "devDependencies": {
