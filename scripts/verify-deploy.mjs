@@ -71,9 +71,16 @@ export async function verifyOnce(env, { fetcher = fetch, fixtureCheck = checkFix
         throw new Error(`issuer ${document.issuer ?? 'missing'} differs from target`);
     }),
     attempt('sign-in theme', async () => {
-      // Keycloak has no version endpoint, so the served stylesheet stands in for one. Any version
-      // segment works: it redirects an unknown one to the current one.
-      const url = `${new URL(authIssuer).origin}/resources/verify/login/nkwapa/css/styles.css`;
+      // Keycloak has no version endpoint, so the served stylesheet stands in for one. Resource
+      // URLs carry a per-build segment and 404 on any other, so read it from the account page.
+      const page = await fetcher(`${authIssuer}/account`, {
+        signal: AbortSignal.timeout(8_000),
+        cache: 'no-store',
+      });
+      if (!page.ok) throw new Error(`account page: HTTP ${page.status}`);
+      const version = (await page.text()).match(/\/resources\/([^/"]+)\//)?.[1];
+      if (!version) throw new Error('no resource version on the account page');
+      const url = `${new URL(authIssuer).origin}/resources/${version}/login/nkwapa/css/styles.css`;
       const response = await fetcher(url, {
         signal: AbortSignal.timeout(8_000),
         cache: 'no-store',
