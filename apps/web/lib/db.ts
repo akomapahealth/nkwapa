@@ -576,7 +576,9 @@ export type OpsCacheKind =
   // Open follow-up contacts due within the week, with what the record sheet needs (#338).
   | 'follow-up-due'
   // The visit this device holds, so it reopens without a connection (#423).
-  | 'station-visit';
+  | 'station-visit'
+  // Answers typed at that visit and not yet saved, so a reload or a crash does not lose them.
+  | 'station-draft';
 
 /**
  * The last copy of a clinic-operations view this device loaded, so it still renders offline.

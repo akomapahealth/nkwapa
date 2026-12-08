@@ -22,6 +22,13 @@ import {
 } from '@/lib/ops';
 import { isFullySynced } from '@/lib/sync';
 import { opsCacheKey, readOpsCache, writeOpsCache } from '@/lib/ops-cache';
+import {
+  captureFields,
+  clearStationDraft,
+  readStationDraft,
+  restoreFields,
+  saveStationDraft,
+} from '@/lib/station-draft';
 import { buildStationHandOffMutation } from '@/lib/ops-offline';
 import { enqueueOutboxMutation } from '@/lib/outbox';
 import { queuedEyeScreening } from '@/lib/eye-screening-offline';
@@ -197,6 +204,26 @@ export default function StationVisitPage() {
     if (visit?.station.kind === 'INTAKE' && !(target as Element).closest?.('[data-interview-flow]'))
       return;
     setUnsavedForm(true);
+    keepDraft();
+  };
+  // Typed answers are kept on the device as they are typed, so a reload or crash keeps them.
+  const formRef = useRef<HTMLDivElement>(null);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [restoredAt, setRestoredAt] = useState<string | null>(null);
+  const keepDraft = () => {
+    if (draftTimer.current) clearTimeout(draftTimer.current);
+    draftTimer.current = setTimeout(() => {
+      if (!clinicId || !visit || !formRef.current) return;
+      void saveStationDraft(clinicId, {
+        visitId: visit.id,
+        userId,
+        fields: captureFields(formRef.current),
+      });
+    }, 500);
+  };
+  const dropDraft = () => {
+    if (draftTimer.current) clearTimeout(draftTimer.current);
+    if (clinicId) void clearStationDraft(clinicId);
   };
   /** The caller's own shift, for who is really screening on this account (#227). */
   const [myShift, setMyShift] = useState<OnShiftStaff | null>(null);
@@ -321,7 +348,31 @@ export default function StationVisitPage() {
   /** The visit is no longer this device's to reopen offline. */
   const forgetVisitCopy = () => {
     if (clinicId) void db.ops_cache.delete(opsCacheKey(clinicId, 'station-visit')).catch(() => {});
+    dropDraft();
   };
+
+  // Put back answers this device kept for this visit, once the form has drawn its saved readings.
+  const draftChecked = useRef(false);
+  useEffect(() => {
+    if (!mine || loading || !clinicId || draftChecked.current) return;
+    draftChecked.current = true;
+    void readStationDraft(clinicId, visitId, userId).then((draft) => {
+      if (!draft) return;
+      requestAnimationFrame(() => {
+        if (!formRef.current || restoreFields(formRef.current, draft.fields) === 0) return;
+        setUnsavedForm(true);
+        setRestoredAt(draft.savedAt);
+      });
+    });
+  }, [mine, loading, clinicId, visitId, userId]);
+
+  // Closing the tab with typed answers asks first; the device copy is the backstop.
+  useEffect(() => {
+    if (!unsavedForm) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsavedForm]);
 
   // The review summary keeps up with readings that reach the server after it opened (#427):
   // a glucose entered late from paper, or held in another device's outbox. Only the visit and
@@ -632,6 +683,12 @@ export default function StationVisitPage() {
               }
             />
 
+            {mine && restoredAt ? (
+              <InlineNotice tone="info" live={false}>
+                Answers typed at {formatOpsDateTime(restoredAt, timezone)} were not saved. They are
+                back in the form: check them and save.
+              </InlineNotice>
+            ) : null}
             {mine && visit.encounterId ? (
               /*
                 shortcut: edits are seen as native input/change events and checkbox or radio
@@ -641,6 +698,7 @@ export default function StationVisitPage() {
                 Give each form a dirty flag if those need guarding too.
               */
               <div
+                ref={formRef}
                 data-station-form
                 onInput={(event) => markUnsaved(event.target)}
                 onChange={(event) => markUnsaved(event.target)}
@@ -663,6 +721,8 @@ export default function StationVisitPage() {
                   addedAt={addedAt}
                   onSaved={() => {
                     setUnsavedForm(false);
+                    setRestoredAt(null);
+                    dropDraft();
                     void loadReadings(visit.encounterId!);
                   }}
                 />
