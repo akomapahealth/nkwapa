@@ -388,6 +388,16 @@ function AttemptForm({
           ) : (
             <p className="type-body text-muted-foreground">No phone number on the record.</p>
           )}
+          {contact.patient.altPhoneE164 ? (
+            <Button asChild variant="outline" size="lg" className="w-full justify-center">
+              <a href={`tel:${contact.patient.altPhoneE164}`}>
+                <Phone aria-hidden="true" />
+                <span className="min-w-0 truncate">
+                  Call {contact.patient.altContactName || 'their other contact'}
+                </span>
+              </a>
+            </Button>
+          ) : null}
           {location && (location.community || location.landmark || location.latitude != null) ? (
             <div className="type-body rounded-md border border-border px-3 py-2">
               <p className="text-foreground">

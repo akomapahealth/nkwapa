@@ -36,4 +36,16 @@ describe('registrationBody (#428)', () => {
       }),
     });
   });
+
+  it('trims the alternate contact and leaves empty fields out', () => {
+    const sent = registrationBody({
+      ...form,
+      nationalIdType: 'NONE',
+      altContactName: '  Kofi, brother ',
+      altPhoneE164: '',
+    });
+    expect(sent).toEqual({
+      body: expect.objectContaining({ altContactName: 'Kofi, brother', altPhoneE164: undefined }),
+    });
+  });
 });

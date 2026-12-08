@@ -22,6 +22,8 @@ export interface PatientRecord {
   dob?: string;
   sex?: string;
   phoneE164?: string;
+  altContactName?: string | null;
+  altPhoneE164?: string | null;
   email?: string;
   nationalIdType?: string;
   // The ciphertext and its hash are deliberately absent: only the server can decrypt one and

@@ -52,6 +52,8 @@ interface PatientData extends PatientLocationFields {
   dob?: string | null;
   sex: string;
   phoneE164?: string | null;
+  altContactName?: string | null;
+  altPhoneE164?: string | null;
   email?: string | null;
   nationalIdType?: string | null;
   nationalIdLast4?: string | null;
@@ -85,6 +87,8 @@ function EditPatientForm() {
   const [dob, setDob] = useState('');
   const [sex, setSex] = useState('UNKNOWN');
   const [phoneE164, setPhoneE164] = useState('');
+  const [altContactName, setAltContactName] = useState('');
+  const [altPhoneE164, setAltPhoneE164] = useState('');
   const [email, setEmail] = useState('');
   const [location, setLocation] = useState<ResidentialLocationValue>(emptyResidentialLocation());
   const [isDemo, setIsDemo] = useState(false);
@@ -113,6 +117,8 @@ function EditPatientForm() {
             dob: local.dob,
             sex: local.sex ?? 'UNKNOWN',
             phoneE164: local.phoneE164,
+            altContactName: local.altContactName,
+            altPhoneE164: local.altPhoneE164,
             email: local.email,
             nationalIdType: local.nationalIdType,
             nationalIdLast4: local.nationalIdLast4,
@@ -149,6 +155,8 @@ function EditPatientForm() {
     setDob(p.dob ? p.dob.substring(0, 10) : '');
     setSex(p.sex);
     setPhoneE164(p.phoneE164 ?? '');
+    setAltContactName(p.altContactName ?? '');
+    setAltPhoneE164(p.altPhoneE164 ?? '');
     setEmail(p.email ?? '');
     setLocation(toResidentialLocationValue(p));
     setIsDemo(p.isDemo === true);
@@ -181,6 +189,10 @@ function EditPatientForm() {
     if (newDob !== oldDob) body.dob = dob || undefined;
     if (sex !== patient.sex) body.sex = sex;
     if (phoneE164 !== (patient.phoneE164 ?? '')) body.phoneE164 = phoneE164;
+    if (altContactName.trim() !== (patient.altContactName ?? '')) {
+      body.altContactName = altContactName.trim();
+    }
+    if (altPhoneE164 !== (patient.altPhoneE164 ?? '')) body.altPhoneE164 = altPhoneE164;
     if (email !== (patient.email ?? '')) body.email = email;
     if (canMarkDemo && isDemo !== (patient.isDemo === true)) body.isDemo = isDemo;
 
@@ -378,6 +390,27 @@ function EditPatientForm() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="altContactName">Someone who can pass on a message</Label>
+              <Input
+                id="altContactName"
+                value={altContactName}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(e) => setAltContactName(e.target.value)}
+                placeholder="e.g. Kofi, brother"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="altPhoneE164">Their phone</Label>
+              <Input
+                id="altPhoneE164"
+                type="tel"
+                value={altPhoneE164}
+                onChange={(e) => setAltPhoneE164(e.target.value)}
+                placeholder="e.g. 0201234567"
               />
             </div>
           </div>

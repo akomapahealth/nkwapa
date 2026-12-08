@@ -132,6 +132,8 @@ export function RegisterPatientScreen({
     // Unset until chosen, so "Unknown" is never a choice nobody made; it still saves as UNKNOWN.
     sex: undefined,
     phoneE164: '',
+    altContactName: '',
+    altPhoneE164: '',
     email: '',
     // No default: a volunteer chooses the document the patient showed, or no ID (#428).
     nationalIdType: '',
@@ -549,6 +551,32 @@ export function RegisterPatientScreen({
                     reserveSpace={validation.submitted}
                     id="email"
                     message={validation.fieldMessage('email')}
+                  />
+                </div>
+                {/* Wrong numbers lose more patients than refusals do: a second way to reach them. */}
+                <div className="space-y-2">
+                  <Label htmlFor="alt-contact-name">Someone who can pass on a message</Label>
+                  <Input
+                    id="alt-contact-name"
+                    value={form.altContactName}
+                    maxLength={120}
+                    autoComplete="off"
+                    placeholder="e.g. Kofi, brother"
+                    onChange={(event) => {
+                      const value = event.currentTarget.value;
+                      setForm((current) => ({ ...current, altContactName: value }));
+                    }}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="alt-contact-phone">Their phone</Label>
+                  <PhoneInput
+                    id="alt-contact-phone"
+                    value={form.altPhoneE164}
+                    onChange={(value) =>
+                      setForm((current) => ({ ...current, altPhoneE164: value }))
+                    }
+                    placeholder="020 123 4567"
                   />
                 </div>
               </div>
