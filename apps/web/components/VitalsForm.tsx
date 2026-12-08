@@ -29,6 +29,7 @@ import type { TobaccoScreeningRecord, VitalsRecord } from '@/lib/db';
 import {
   BP_SITES,
   CUFF_SIZES,
+  LAST_CHECKED_RECALLS,
   derivedBmi,
   generateClinicalId,
   PATIENT_POSITIONS,
@@ -84,6 +85,9 @@ const LABELS: Record<string, string> = {
   RECTAL: 'Rectal',
   NOT_ASSESSED: 'Not assessed',
   NEVER: 'Never',
+  UNKNOWN: "Doesn't know",
+  WITHIN_12_MONTHS: 'In the past 12 months',
+  OVER_12_MONTHS: 'More than 12 months ago',
   FORMER: 'Former',
   CURRENT: 'Current',
   NO: 'No',
@@ -132,6 +136,8 @@ function initialVitals(
     heightInches: height.inches,
     bodyUnit,
     stored: { weightKg: data?.weightKg ?? null, heightCm: data?.heightCm ?? null },
+    waist: data?.waistCm != null ? String(data.waistCm) : '',
+    bpLastChecked: data?.bpLastChecked ?? '',
     notes: data?.notes ?? '',
   };
 }
@@ -634,7 +640,7 @@ export function VitalsForm({
         type="number"
         inputMode="decimal"
         step={options?.step}
-        value={vitals[id]}
+        value={vitals[id] ?? ''}
         onChange={(event) => updateVital(id, event.target.value)}
         className="h-11"
         {...fieldErrorProps(id, errors[id])}
@@ -807,6 +813,14 @@ export function VitalsForm({
                   error={errors.cuffSize}
                   optional
                 />
+                <SelectField
+                  id="bpLastChecked"
+                  label="BP last checked before today"
+                  value={vitals.bpLastChecked ?? ''}
+                  options={LAST_CHECKED_RECALLS}
+                  onChange={(value) => updateVital('bpLastChecked', value)}
+                  optional
+                />
                 {vitals.cuffSize === 'OTHER' ? (
                   <div className="flex min-w-0 flex-col gap-2">
                     <Label htmlFor="cuffSizeOther">Other cuff size</Label>
@@ -946,6 +960,7 @@ export function VitalsForm({
                 ) : (
                   numberField('height', 'Height (cm)', { step: '0.1' })
                 )}
+                {numberField('waist', 'Waist (cm)', { step: '0.1' })}
                 <div className="flex min-w-0 flex-col gap-2">
                   <Label>BMI (kg/m²)</Label>
                   <div

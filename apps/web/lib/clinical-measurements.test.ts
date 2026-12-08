@@ -250,6 +250,7 @@ describe('clinical measurement offline helpers', () => {
       expect(payload).not.toHaveProperty('tobacco');
       expect(Object.keys(payload.vitals as object).sort()).toEqual(
         [
+          'bpLastChecked',
           'bpSite',
           'bpSiteOther',
           'bpSystolicReadings',
@@ -321,6 +322,7 @@ describe('clinical measurement offline helpers', () => {
       expect(JSON.parse(String(result.outbox?.payloadJson)).vitals).toEqual({
         weightKg: 70,
         heightCm: 170,
+        waistCm: null,
       });
     });
 

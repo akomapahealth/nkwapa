@@ -88,6 +88,8 @@ export interface VitalsRecord {
   spo2Percent?: number;
   weightKg?: number;
   heightCm?: number;
+  waistCm?: number;
+  bpLastChecked?: string;
   bmi?: number;
   notes?: string;
   createdAt?: string;
@@ -119,6 +121,8 @@ export interface DiabetesScreeningRecord {
   glucoseMgDl?: number;
   glucoseType?: string;
   hba1cPercent?: number;
+  hoursSinceMeal?: number;
+  glucoseLastChecked?: string;
   symptoms?: import('@nkwapa/db/diabetes-screening').DiabetesSymptom[];
   symptomsJson?: string;
   legacySymptomsUnmapped?: boolean;
