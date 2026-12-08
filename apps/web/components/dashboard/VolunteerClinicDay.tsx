@@ -80,11 +80,6 @@ export function VolunteerClinicDay({
     (item) => item.userId === bootstrap?.userId && item.status === 'ACTIVE',
   );
   const shift = ownShift && !ownShift.pendingCheckOut ? ownShift : undefined;
-  const rows = workRows({ volunteer, urgent, worklistHref }).map((row) =>
-    row.label === 'Open drafts'
-      ? { ...row, detail: 'Visits you started and have not submitted.' }
-      : row,
-  );
   const stations = view.data?.board.stations.filter((station) => station.active) ?? [];
   // Station focus: a volunteer on shift sees their own station, not the whole line.
   const focused =
@@ -93,6 +88,13 @@ export function VolunteerClinicDay({
     shift?.roleAtShift === 'VOLUNTEER' &&
     !shift.pendingSync &&
     Boolean(view.data);
+  // Focused, the station home is the "next patient" action; the worklist row would repeat it.
+  const rows = workRows({ volunteer, urgent, worklistHref: focused ? null : worklistHref }).map(
+    (row) =>
+      row.label === 'Open drafts'
+        ? { ...row, detail: 'Visits you started and have not submitted.' }
+        : row,
+  );
 
   return (
     <div className="space-y-6" data-main-role="VOLUNTEER" data-tour="home-work">
