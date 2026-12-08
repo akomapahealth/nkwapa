@@ -18,6 +18,7 @@ import { isWebFeatureEnabled } from '@/lib/feature-flags';
 import { cn } from '@/lib/utils';
 import { AlsoOnYourPlate, workRows } from './NeedsYouNow';
 import { HapDraftsList } from './HapDraftsList';
+import { StationFocusHome } from './StationFocusHome';
 import type { DashboardData } from './RoleHome';
 
 interface StationsView {
@@ -85,10 +86,27 @@ export function VolunteerClinicDay({
       : row,
   );
   const stations = view.data?.board.stations.filter((station) => station.active) ?? [];
+  // Station focus: a volunteer on shift sees their own station, not the whole line.
+  const focused =
+    showLine &&
+    isWebFeatureEnabled('stationFocus') &&
+    shift?.roleAtShift === 'VOLUNTEER' &&
+    !shift.pendingSync &&
+    Boolean(view.data);
 
   return (
     <div className="space-y-6" data-main-role="VOLUNTEER" data-tour="home-work">
-      {showLine ? (
+      {focused && shift && bootstrap?.userId ? (
+        <StationFocusHome
+          clinicId={clinicId}
+          userId={bootstrap.userId}
+          shiftId={shift.shiftId}
+          stations={stations}
+          online={view.isOnline}
+          onChanged={view.refresh}
+        />
+      ) : null}
+      {showLine && !focused ? (
         <section aria-labelledby="volunteer-line-title" className="station-line panel">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="volunteer-line-title" className="type-section-title">

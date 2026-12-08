@@ -10,6 +10,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { PendingStaffInviteNotice } from '@/components/staff/PendingStaffInviteNotice';
 import { OfflineSessionBanner } from '@/components/offline-session/OfflineSessionBanner';
+import { HeldPatientBar } from '@/components/stations/HeldPatientBar';
 
 const SIDEBAR_STORAGE_KEY = 'nkwapa.sidebar.collapsed';
 
@@ -151,6 +152,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="mx-auto w-full max-w-[1440px] space-y-6">
                 <OfflineSessionBanner />
                 <PendingStaffInviteNotice />
+                <HeldPatientBar />
                 {children}
               </div>
             </main>
