@@ -42,8 +42,13 @@ function healthyFetch(overrides = {}) {
       });
     if (url.endsWith('/.well-known/openid-configuration'))
       return response({ issuer: env.VERIFY_AUTH_ISSUER });
+    if (url.endsWith('/realms/nkwapa/account'))
+      return response('<link href="/resources/ab12c/account/keycloak.v3/main.css">');
+    // Keycloak 404s a resource URL whose version segment is not the current build's.
     if (url.endsWith('/login/nkwapa/css/styles.css'))
-      return response(overrides.themeCss ?? themeCss);
+      return url.includes('/resources/ab12c/')
+        ? response(overrides.themeCss ?? themeCss)
+        : { ok: false, status: 404, text: async () => '' };
     return response({});
   };
 }
