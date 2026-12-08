@@ -116,7 +116,7 @@ describe('the configuration', () => {
       confirmationIntervalDays: 14,
       laboratoryChartEnabled: false,
       asymptomaticSevereAssessmentDays: 7,
-      signedOff: { by: 'Akomapa follow-up research team', date: '2026-12-07' },
+      signedOff: { by: 'Gilgal and Francis', date: '2026-12-07' },
     });
     expect(DEFAULT_FOLLOW_UP_CONFIG.version).toBe('2026-12-07');
   });

@@ -5,7 +5,7 @@
  * held by the programme team; the rules are reproduced in issues #333 and #335 and the open
  * decisions in #334. If this file and those issues disagree, the issues win.
  *
- * Signed off 2026-12-07 by the Akomapa follow-up research team (#334), recorded in
+ * Signed off 2026-12-07 by Gilgal and Francis of the follow-up research team (#334), recorded in
  * `DEFAULT_FOLLOW_UP_CONFIG.signedOff`. A later change to a rule is a new `version` and sign-off.
  *
  * Every patient passes three checks in order and stops at the first that catches them:
@@ -403,8 +403,8 @@ export interface FollowUpConfig {
 export const DEFAULT_FOLLOW_UP_CONFIG: FollowUpConfig = {
   version: '2026-12-07',
   signedOff: {
-    by: 'Akomapa follow-up research team',
-    role: 'Follow-up research',
+    by: 'Gilgal and Francis',
+    role: 'Follow-up research team',
     date: '2026-12-07',
   },
 

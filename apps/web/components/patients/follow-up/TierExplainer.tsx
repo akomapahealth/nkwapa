@@ -167,7 +167,7 @@ export function TierExplainer({
 
           {SIGNED ? (
             <p className="text-xs text-muted-foreground">
-              Criteria signed off {SIGNED.date} by the {SIGNED.by}.
+              Criteria signed off {SIGNED.date} by {SIGNED.by}, {SIGNED.role.toLowerCase()}.
             </p>
           ) : null}
         </div>
