@@ -90,7 +90,7 @@ describe('ResearchTransformService', () => {
         'research_revocations.csv',
       ]),
     );
-    expect(result.manifest.datasetVersion).toBe(5);
+    expect(result.manifest.datasetVersion).toBe(6);
     expect(result.manifest).toMatchObject({
       runKey: RUN.runKey,
       trigger: 'SCHEDULED',
@@ -560,9 +560,13 @@ describe('ResearchTransformService', () => {
     );
 
     expect(result.recordCount).toBeGreaterThan(0);
-    expect(result.manifest.datasetVersion).toBe(5);
+    expect(result.manifest.datasetVersion).toBe(6);
     expect(subjectsCsv?.content).toContain('research_patient_key');
     expect(subjectsCsv?.content).toContain('1990');
+    const outcomesCsv = result.repoFiles.find(
+      (file) => file.name === 'research_person_outcomes.csv',
+    );
+    expect(outcomesCsv?.content.split('\n')[0]).toContain('research_patient_key,baseline_sbp');
     expect(subjectsCsv?.content).not.toContain('Witness');
     // Coarse region only; granular residence must never leak into exports.
     expect(subjectsCsv?.content).toContain('residential_region');

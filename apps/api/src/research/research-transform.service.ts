@@ -14,6 +14,7 @@ import {
   sha256Hex,
 } from './research-policy';
 import { createStoredZip } from './zip.util';
+import { derivePersonOutcomes, PERSON_OUTCOME_COLUMNS, type OutcomeVisit } from '@nkwapa/db';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -75,6 +76,9 @@ const VITALS_HEADERS = [
   'bp_last_checked',
 ];
 
+/** Tab 4 of the research metrics sheet: one derived row per subject (see research-outcomes.ts). */
+const PERSON_OUTCOME_HEADERS = ['research_patient_key', ...PERSON_OUTCOME_COLUMNS];
+
 const TOBACCO_HEADERS = [
   'research_encounter_key',
   'research_patient_key',
@@ -111,6 +115,11 @@ const SCREENING_HEADERS = [
   'hba1c_percent',
   'hours_since_meal',
   'glucose_last_checked',
+  // The sheet's prior diagnosis for diabetes; the rest of the diabetes interview is not yet here.
+  'diabetes_status',
+  'diabetes_type',
+  'diabetes_year_diagnosed',
+  'diabetes_year_diagnosed_unknown',
   'hypertension_classification',
   'hypertension_derived_classification',
   'hypertension_classification_overridden',
@@ -701,6 +710,12 @@ export class ResearchTransformService {
         hba1c_percent: encounter.diabetesScreening?.hba1cPercent ?? null,
         hours_since_meal: encounter.diabetesScreening?.hoursSinceMeal ?? null,
         glucose_last_checked: encounter.diabetesScreening?.glucoseLastChecked ?? null,
+        diabetes_status: encounter.diabetesScreening?.diabetesStatus ?? null,
+        diabetes_type: encounter.diabetesScreening?.diabetesType ?? null,
+        diabetes_year_diagnosed: this.deIdService.yearBand(
+          encounter.diabetesScreening?.yearDiagnosed ?? null,
+        ),
+        diabetes_year_diagnosed_unknown: encounter.diabetesScreening?.yearDiagnosedUnknown ?? null,
         ...this.serializeHypertensionColumns(encounter.hypertensionAssessment),
       }));
 
@@ -820,6 +835,25 @@ export class ResearchTransformService {
       };
     });
 
+    const visitsByPatient = new Map<string, OutcomeVisit[]>();
+    for (const encounter of encounters) {
+      const visits = visitsByPatient.get(encounter.patientId) ?? [];
+      visits.push({
+        at: encounter.createdAt,
+        sbp: encounter.vitals?.systolicBp ?? null,
+        dbp: encounter.vitals?.diastolicBp ?? null,
+        glucoseMgDl: encounter.diabetesScreening?.glucoseMgDl ?? null,
+        hba1cPercent: encounter.diabetesScreening?.hba1cPercent ?? null,
+      });
+      visitsByPatient.set(encounter.patientId, visits);
+    }
+    const outcomeRows = [...visitsByPatient].flatMap(([patientId, visits]) => {
+      const outcomes = derivePersonOutcomes(visits);
+      return outcomes
+        ? [{ research_patient_key: this.deIdService.patientKey(clinicId, patientId), ...outcomes }]
+        : [];
+    });
+
     const csvFiles = [
       this.createCsvFile('research_subjects.csv', SUBJECT_HEADERS, subjectRows),
       this.createCsvFile('research_ops_checkins.csv', CHECKIN_HEADERS, checkInRows),
@@ -840,6 +874,7 @@ export class ResearchTransformService {
         medicalHistoryRows,
       ),
       this.createCsvFile('research_revocations.csv', REVOCATION_HEADERS, revocationRows),
+      this.createCsvFile('research_person_outcomes.csv', PERSON_OUTCOME_HEADERS, outcomeRows),
     ];
 
     const rowCounts: Record<string, number> = Object.fromEntries(

@@ -93,11 +93,12 @@ Every completed export pack includes:
 - `research_appointments.csv`
 - `research_revocations.csv`
 - `research_medical_history.csv`
+- `research_person_outcomes.csv`
 
 The contract is versioned as:
 
 - `policyVersion = research-export-v1`
-- `datasetVersion = 5`
+- `datasetVersion = 6`
 
 Consumers must select transforms by dataset version.
 
@@ -130,6 +131,20 @@ new one.
   identified patient, and a research export is the widest reader there is. The numeric blood
   pressure goal is exported, because a target on a shared scale is a different kind of fact from
   the list of actions a named doctor chose.
+
+**Version 6** (2026-12-07) serves the research metrics sheet. It is additive:
+
+- `research_clinical_vitals.csv` gains `waist_cm` and `bp_last_checked`;
+  `research_clinical_screenings.csv` gains `hours_since_meal` and `glucose_last_checked`. The
+  recall columns carry `NEVER`, `WITHIN_12_MONTHS`, `OVER_12_MONTHS` or `UNKNOWN` (the sheet's
+  0, 1, 2 and 9); `NEVER` is the first-timer count.
+- `research_clinical_screenings.csv` also gains `diabetes_status`, `diabetes_type`,
+  `diabetes_year_diagnosed` (five-year band) and `diabetes_year_diagnosed_unknown`. The registry
+  marked them exported since #114, but no column carried them.
+- `research_person_outcomes.csv` is new, one derived row per subject: the sheet's tab 4, from
+  baseline at the 2-week visit to control and change at 6 and 12 months. The windows, the change
+  direction and the control targets are fixed in `packages/db/src/research-outcomes.ts`; see
+  `docs/research/metrics-sheet-mapping.md` for every sheet variable.
 
 Which columns of which tables are exported, coarsened or excluded -- and why, for every column of
 every clinical model -- is recorded in `apps/api/src/research/research-field-registry.ts`. Since

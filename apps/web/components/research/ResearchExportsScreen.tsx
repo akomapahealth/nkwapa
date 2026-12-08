@@ -67,6 +67,7 @@ const PACK_CONTENTS = [
   ['research_ops_assignments.csv', 'research_clinical_vitals.csv'],
   ['research_clinical_screenings.csv', 'research_measurements.csv'],
   ['research_appointments.csv', 'research_revocations.csv'],
+  ['research_person_outcomes.csv'],
 ];
 
 const POLL_INTERVAL_MS = 10_000;

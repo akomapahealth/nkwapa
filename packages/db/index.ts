@@ -475,4 +475,5 @@ export {
 } from './src/patient-chart-glance-lines';
 export * from './src/follow-up-stratification';
 export * from './src/follow-up-explain';
+export * from './src/research-outcomes';
 export * from './src/station-line-flags';
