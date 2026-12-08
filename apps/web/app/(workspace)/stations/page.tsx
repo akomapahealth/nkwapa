@@ -66,6 +66,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { StationShiftStrip } from '@/components/stations/StationShiftStrip';
+import { StationChoiceList } from '@/components/stations/StationChoiceList';
 import { cn } from '@/lib/utils';
 
 interface StationsView {
@@ -254,7 +255,11 @@ export default function StationsPage() {
   const otherPatients = queue.filter((visit) => visit.id !== nextPatient?.id);
   const inUse = myStation?.inUse ?? queue.filter((visit) => visit.status === 'IN_PROGRESS').length;
   const atCapacity = myStation?.capacity !== undefined && inUse >= myStation.capacity;
-  const canClaim = canUseStation;
+  // Station focus: a volunteer holds one patient at a time (the API enforces it too).
+  const focus = isWebFeatureEnabled('stationFocus') && currentShift?.roleAtShift === 'VOLUNTEER';
+  const holding = focus ? myPatients.find((visit) => !handedOn.has(visit.id)) : undefined;
+  const holdingNotice = holding ? `Finish with ${holding.patient.firstName} first.` : null;
+  const canClaim = canUseStation && !holding;
 
   const screeners = screenersByUser(view.data?.board?.onShift);
   const myScreener = screeners.get(userId) ?? null;
@@ -327,7 +332,8 @@ export default function StationsPage() {
         <Button
           ref={stationTrigger}
           variant="outline"
-          disabled={!canUseStation}
+          disabled={!canUseStation || Boolean(holding)}
+          title={holding ? 'Hand on or release your patient to change station.' : undefined}
           className="h-auto max-w-full gap-2 whitespace-normal px-2 text-left"
         >
           {myStation ? (
@@ -363,30 +369,13 @@ export default function StationsPage() {
         </SheetHeader>
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto px-5 pb-6">
           {actionError ? <InlineNotice tone="error">{actionError}</InlineNotice> : null}
-          {!stations.length ? (
-            <p className="text-sm text-muted-foreground">No stations are open.</p>
-          ) : null}
-          {stations.map((station) => (
-            <Button
-              key={station.id}
-              variant="outline"
-              aria-pressed={myStation?.id === station.id}
-              disabled={!canUseStation}
-              className={cn(
-                'h-auto min-h-11 justify-between gap-4 whitespace-normal py-3 text-left',
-                myStation?.id === station.id && 'border-primary bg-selected',
-              )}
-              onClick={() => void chooseStation(myStation?.id === station.id ? null : station.id)}
-            >
-              <span className="min-w-0 break-words">
-                {station.name}
-                {myStation?.id === station.id ? ' · you' : ''}
-              </span>
-              <span className="shrink-0 text-xs">
-                {station.visits.filter((visit) => visit.status === 'QUEUED').length} waiting
-              </span>
-            </Button>
-          ))}
+          <StationChoiceList
+            stations={stations}
+            currentId={myStation?.id}
+            disabled={!canUseStation}
+            busyId={busyId}
+            onChoose={(stationId) => void chooseStation(stationId)}
+          />
         </div>
       </SheetContent>
     </Sheet>
@@ -557,6 +546,9 @@ export default function StationsPage() {
                   >
                     Next at {myStation.name}
                   </h2>
+                  {holdingNotice && nextPatient ? (
+                    <p className="mb-3 text-sm font-medium text-warning-ink">{holdingNotice}</p>
+                  ) : null}
                   {nextPatient ? (
                     <NextPatientTicket
                       visit={nextPatient}
@@ -650,54 +642,56 @@ export default function StationsPage() {
                 Refreshes while open
               </p>
             </div>
-            <ol className="station-route">
-              {stations.map((station) => {
-                const waiting = station.visits.filter((v) => v.status === 'QUEUED').length;
-                const seen = station.visits.filter((v) => v.status === 'IN_PROGRESS').length;
-                const mine = myStation?.id === station.id;
-                return (
-                  <li key={station.id} aria-current={mine ? 'location' : undefined}>
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'station-route-stop',
-                        waiting + seen > 0 && 'station-route-stop-busy',
-                        mine && 'station-route-stop-mine',
-                      )}
-                    />
-                    <div className="min-w-0">
-                      <p className="flex items-baseline gap-1.5">
-                        <span
-                          className={cn(
-                            'font-mono text-2xl font-semibold tabular-nums leading-none',
-                            waiting === 0 && 'text-muted-foreground',
-                          )}
-                        >
-                          {waiting}
-                        </span>{' '}
-                        <span className="text-sm text-muted-foreground">waiting</span>
-                      </p>
-                      <p className="mt-2 break-words text-sm font-semibold">
-                        {station.name}
-                        {mine ? ' · you' : ''}
-                      </p>
-                      {seen ? (
-                        <p className="mt-1 text-sm text-muted-foreground">{seen} being seen</p>
-                      ) : null}
-                      <p className="mt-1 break-words text-sm text-muted-foreground">
-                        {station.staff.length
-                          ? station.staff
-                              .map((member) =>
-                                withScreener(member.displayName, member.screenerName),
-                              )
-                              .join(', ')
-                          : 'Nobody at this station'}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <WholeLine collapsed={focus}>
+              <ol className="station-route">
+                {stations.map((station) => {
+                  const waiting = station.visits.filter((v) => v.status === 'QUEUED').length;
+                  const seen = station.visits.filter((v) => v.status === 'IN_PROGRESS').length;
+                  const mine = myStation?.id === station.id;
+                  return (
+                    <li key={station.id} aria-current={mine ? 'location' : undefined}>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'station-route-stop',
+                          waiting + seen > 0 && 'station-route-stop-busy',
+                          mine && 'station-route-stop-mine',
+                        )}
+                      />
+                      <div className="min-w-0">
+                        <p className="flex items-baseline gap-1.5">
+                          <span
+                            className={cn(
+                              'font-mono text-2xl font-semibold tabular-nums leading-none',
+                              waiting === 0 && 'text-muted-foreground',
+                            )}
+                          >
+                            {waiting}
+                          </span>{' '}
+                          <span className="text-sm text-muted-foreground">waiting</span>
+                        </p>
+                        <p className="mt-2 break-words text-sm font-semibold">
+                          {station.name}
+                          {mine ? ' · you' : ''}
+                        </p>
+                        {seen ? (
+                          <p className="mt-1 text-sm text-muted-foreground">{seen} being seen</p>
+                        ) : null}
+                        <p className="mt-1 break-words text-sm text-muted-foreground">
+                          {station.staff.length
+                            ? station.staff
+                                .map((member) =>
+                                  withScreener(member.displayName, member.screenerName),
+                                )
+                                .join(', ')
+                            : 'Nobody at this station'}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </WholeLine>
           </section>
         ) : null}
         {currentShift && clinicId && getToken && canWork ? (
@@ -723,6 +717,24 @@ export default function StationsPage() {
         ) : null}
       </div>
     </RouteGuard>
+  );
+}
+
+/** With station focus the rest of the line is one tap away, not in the way. */
+function WholeLine({ collapsed, children }: { collapsed: boolean; children: React.ReactNode }) {
+  if (!collapsed) return <>{children}</>;
+  return (
+    <details className="group">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none"
+        />
+        <span className="group-open:hidden">Show every station</span>
+        <span className="hidden group-open:inline">Hide</span>
+      </summary>
+      <div className="pt-3">{children}</div>
+    </details>
   );
 }
 
