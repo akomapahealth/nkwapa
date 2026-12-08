@@ -3,5 +3,6 @@
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm ci",
   "buildCommand": "cd ../.. && npm run db:generate && npm run build --workspace=@nkwapa/db && cd apps/web && next build",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "ignoreCommand": "sh scripts/vercel-ignore-build.sh"
 }
