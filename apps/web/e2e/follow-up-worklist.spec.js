@@ -110,3 +110,75 @@ test('a volunteer works an urgent confirmation call from the worklist', async ({
   await expect(contacts).toContainText('Not reached: no answer');
   await expect(contacts).toContainText('Reached');
 });
+
+test('a volunteer calls the alternate contact and stops follow-up for a transferred patient', async ({
+  page,
+}) => {
+  const whoami = (await apiRequestAs('volunteer', 'get', '/auth/whoami')).json();
+  const clinicId = whoami.activeClinicId;
+  const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
+  const lastName = `Transfer-${suffix}`;
+
+  const patient = await apiRequestAs('volunteer', 'post', `/clinics/${clinicId}/patients`, {
+    clinicId,
+    headers: { 'Idempotency-Key': randomUUID() },
+    data: {
+      firstName: 'Esi',
+      lastName,
+      nationalIdType: 'NATIONAL_ID',
+      nationalId: `E2E-XFER-${suffix}`,
+      phoneE164: '+233201234567',
+      altContactName: 'Ama, sister',
+      altPhoneE164: '0241112222',
+    },
+  });
+  expect(patient.ok()).toBe(true);
+  const patientId = patient.json().id;
+  const encounter = await apiRequestAs('volunteer', 'post', `/clinics/${clinicId}/encounters`, {
+    clinicId,
+    headers: { 'Idempotency-Key': randomUUID() },
+    data: { patientId },
+  });
+  expect(encounter.ok()).toBe(true);
+  const reading = await apiRequestAs(
+    'volunteer',
+    'put',
+    `/clinics/${clinicId}/encounters/${encounter.json().id}/diabetes-screening/glucose`,
+    {
+      clinicId,
+      headers: { 'Idempotency-Key': randomUUID() },
+      data: { glucoseMgDl: 400, glucoseType: 'RANDOM', collectedAt: new Date().toISOString() },
+    },
+  );
+  expect(reading.ok()).toBe(true);
+
+  // The chart shows the second way to reach them under the patient's own number.
+  await page.goto(`/clinics/${clinicId}/patients/${patientId}?tab=overview`);
+  await expect(page.getByText('Or Ama, sister, +233241112222')).toBeVisible({ timeout: 20_000 });
+
+  await page.goto('/follow-up?tab=week');
+  await page.getByLabel('Search by patient name or code').fill(lastName);
+  const row = page.getByRole('row').filter({ hasText: lastName });
+  await expect(row).toContainText('Urgent', { timeout: 20_000 });
+  await row.getByRole('button', { name: 'Record' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.locator('a[href="tel:+233241112222"]')).toHaveText(/Call Ama, sister/);
+
+  // Gets care elsewhere stops every open contact, after a confirmation.
+  await sheet.getByText('This contact is no longer needed').click();
+  await sheet.getByRole('button', { name: 'Gets care elsewhere' }).click();
+  const confirm = page
+    .getByRole('dialog')
+    .filter({ hasText: 'Stop all follow-up for this patient?' });
+  await confirm.getByRole('button', { name: 'Stop follow-up' }).click();
+  await expect(page.getByRole('row').filter({ hasText: lastName })).toHaveCount(0);
+
+  const contacts = await apiRequestAs(
+    'volunteer',
+    'get',
+    `/clinics/${clinicId}/follow-up/contacts?tab=week&q=${encodeURIComponent(lastName)}`,
+    { clinicId },
+  );
+  expect(contacts.ok()).toBe(true);
+  expect(contacts.json().items ?? []).toHaveLength(0);
+});
