@@ -922,9 +922,23 @@ export class StationService {
     if (!visit || visit.clinicId !== clinicId) throw this.visitNotFound();
     const timeline = await this.getTimeline(clinicId, visit.patientCheckInId);
     const corrections = await this.performerCorrections(clinicId, [visit]);
+    // Flags carry on: what the patient's previous check-in raised is shown at this one.
+    const previous = await this.prisma.patientCheckIn.findFirst({
+      where: {
+        clinicId,
+        patientId: visit.patientCheckIn.patient.id,
+        checkedInAt: { lt: visit.patientCheckIn.checkedInAt },
+      },
+      orderBy: { checkedInAt: 'desc' },
+      select: { checkedInAt: true, lineFlags: true },
+    });
+    const previousFlags = previous ? parseLineFlags(previous.lineFlags) : [];
     return {
       ...this.toVisit(visit, undefined, corrections.get(visit.id)),
       timeline: timeline.items,
+      lastScreening: previousFlags.length
+        ? { checkedInAt: previous!.checkedInAt.toISOString(), lineFlags: previousFlags }
+        : null,
     };
   }
 

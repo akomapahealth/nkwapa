@@ -306,6 +306,48 @@ describe('StationService', () => {
     });
   });
 
+  describe('flags that carry on', () => {
+    const refer = {
+      kind: 'REFER_TODAY',
+      source: 'BP',
+      stationName: 'Blood pressure',
+      at: '2026-09-20T09:10:00.000Z',
+    };
+    const withLookups = (ctx: ReturnType<typeof setup>, findFirst: jest.Mock) => {
+      Object.assign(ctx.prisma, { auditEvent: { findMany: jest.fn(async () => []) } });
+      Object.assign(ctx.prisma.patientCheckIn, { findFirst });
+      return ctx.service;
+    };
+
+    it("returns the previous check-in's line flags with the visit", async () => {
+      const findFirst = jest.fn(async () => ({
+        checkedInAt: new Date('2026-09-20T09:00:00Z'),
+        lineFlags: [refer],
+      }));
+      const service = withLookups(setup(), findFirst);
+
+      const visit = await service.getVisit(CLINIC, 'visit-1');
+
+      expect(findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ patientId: 'patient-1', clinicId: CLINIC }),
+        }),
+      );
+      expect(visit.lastScreening).toEqual({
+        checkedInAt: '2026-09-20T09:00:00.000Z',
+        lineFlags: [expect.objectContaining({ kind: 'REFER_TODAY' })],
+      });
+    });
+
+    it('returns nothing when the last check-in raised no flag', async () => {
+      const service = withLookups(
+        setup(),
+        jest.fn(async () => ({ checkedInAt: new Date(), lineFlags: [] })),
+      );
+      expect((await service.getVisit(CLINIC, 'visit-1')).lastScreening).toBeNull();
+    });
+  });
+
   describe('station focus', () => {
     const previous = process.env.FEATURE_STATION_FOCUS_ENABLED;
     beforeEach(() => {

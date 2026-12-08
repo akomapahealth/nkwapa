@@ -22,7 +22,7 @@ import {
 import { InlineNotice } from '@/components/feedback/InlineNotice';
 import { Badge } from '@/components/ui/badge';
 import { useClinicUnits } from '@/lib/bootstrap-context';
-import { formatOpsTime } from '@/lib/ops';
+import { formatOpsDateTime, formatOpsTime } from '@/lib/ops';
 import { cn } from '@/lib/utils';
 
 /** Red flags carried with the patient along the line (#415): words and an icon, never colour alone. */
@@ -98,17 +98,23 @@ export function LineFlagsNotice({
   flags,
   timezone,
   title,
+  past = false,
 }: {
   flags: readonly LineFlag[] | null | undefined;
   timezone: string;
   title: string;
+  /** Flags from an earlier check-in: context, not an alarm, so shown quietly and with the date. */
+  past?: boolean;
 }) {
   const { glucoseUnit } = useClinicUnits();
   const worst = worstLineFlag(flags);
   if (!worst || !flags) return null;
   return (
-    <InlineNotice tone={worst === 'REFER_TODAY' ? 'error' : 'warning'} live={false}>
-      <div data-testid="line-flags-notice" className="space-y-1.5">
+    <InlineNotice tone={past ? 'info' : worst === 'REFER_TODAY' ? 'error' : 'warning'} live={false}>
+      <div
+        data-testid={past ? 'last-visit-flags-notice' : 'line-flags-notice'}
+        className="space-y-1.5"
+      >
         <p className="font-semibold">{title}</p>
         <ul className="space-y-1">
           {[...flags]
@@ -118,7 +124,7 @@ export function LineFlagsNotice({
                 <LineFlagChip flags={[flag]} />
                 <span>
                   {lineFlagReading(flag, glucoseUnit)} at {flag.stationName},{' '}
-                  {formatOpsTime(flag.at, timezone)}
+                  {past ? formatOpsDateTime(flag.at, timezone) : formatOpsTime(flag.at, timezone)}
                 </span>
                 <span className="basis-full text-sm opacity-80">
                   Line: {lineFlagRule(flag, glucoseUnit)}

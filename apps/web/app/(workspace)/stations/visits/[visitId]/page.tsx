@@ -598,6 +598,12 @@ export default function StationVisitPage() {
                   : 'Red flags from earlier stations'
               }
             />
+            <LineFlagsNotice
+              flags={visit.lastScreening?.lineFlags}
+              timezone={timezone}
+              title="Flagged at the last visit"
+              past
+            />
             {practiceCleared ? (
               <InlineNotice tone="info">
                 The director cleared the practice patients, so there is nothing more to record for
