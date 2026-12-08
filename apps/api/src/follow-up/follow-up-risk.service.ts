@@ -342,7 +342,7 @@ export class FollowUpRiskService {
           where: {
             patientId,
             status: 'CANCELLED',
-            cancelReason: { in: ['DECEASED', 'MOVED', 'OPTED_OUT'] },
+            cancelReason: { in: ['DECEASED', 'MOVED', 'TRANSFERRED', 'OPTED_OUT'] },
           },
           orderBy: { cancelledAt: 'desc' },
           select: { cancelledAt: true },

@@ -35,6 +35,7 @@ describe('ResearchTransformService', () => {
     patient: { findMany: jest.Mock };
     medicalHistoryRevision: { findMany: jest.Mock };
     encounterMedicationAdherence: { findMany: jest.Mock };
+    followUpContact: { findMany: jest.Mock };
   };
   let service: ResearchTransformService;
 
@@ -54,6 +55,7 @@ describe('ResearchTransformService', () => {
       patient: { findMany: jest.fn() },
       medicalHistoryRevision: { findMany: jest.fn() },
       encounterMedicationAdherence: { findMany: jest.fn() },
+      followUpContact: { findMany: jest.fn().mockResolvedValue([]) },
     };
 
     service = new ResearchTransformService(prisma as never, new DeIdentificationService());
@@ -299,6 +301,9 @@ describe('ResearchTransformService', () => {
           patientId: 'patient-1',
         },
       },
+    ]);
+    prisma.followUpContact.findMany.mockResolvedValue([
+      { patientId: 'patient-1', cancelledAt: new Date('2026-03-25T09:00:00.000Z') },
     ]);
     prisma.encounter.findMany.mockResolvedValue([
       {
@@ -567,6 +572,9 @@ describe('ResearchTransformService', () => {
       (file) => file.name === 'research_person_outcomes.csv',
     );
     expect(outcomesCsv?.content.split('\n')[0]).toContain('research_patient_key,baseline_sbp');
+    expect(outcomesCsv?.content.split('\n')[0]).toMatch(/,transferred_out$/);
+    // Transferred after the only visit, so not seen again: counted out, not lost.
+    expect(outcomesCsv?.content.split('\n')[1]).toMatch(/,1$/);
     expect(subjectsCsv?.content).not.toContain('Witness');
     // Coarse region only; granular residence must never leak into exports.
     expect(subjectsCsv?.content).toContain('residential_region');

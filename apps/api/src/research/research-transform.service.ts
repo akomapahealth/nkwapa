@@ -77,7 +77,13 @@ const VITALS_HEADERS = [
 ];
 
 /** Tab 4 of the research metrics sheet: one derived row per subject (see research-outcomes.ts). */
-const PERSON_OUTCOME_HEADERS = ['research_patient_key', ...PERSON_OUTCOME_COLUMNS];
+// transferred_out: 1 when follow-up stopped because the patient now gets care elsewhere and they
+// were not seen again, so retention can leave them out rather than count them lost.
+const PERSON_OUTCOME_HEADERS = [
+  'research_patient_key',
+  ...PERSON_OUTCOME_COLUMNS,
+  'transferred_out',
+];
 
 const TOBACCO_HEADERS = [
   'research_encounter_key',
@@ -321,6 +327,7 @@ export class ResearchTransformService {
       revokedConsents,
       medicalHistoryRevisions,
       medicationAdherence,
+      transfers,
     ] = await Promise.all([
       consentedPatientIds.length === 0
         ? Promise.resolve([])
@@ -536,6 +543,18 @@ export class ResearchTransformService {
               encounter: { select: { patientId: true } },
             },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          }),
+      consentedPatientIds.length === 0
+        ? Promise.resolve([])
+        : this.prisma.followUpContact.findMany({
+            where: {
+              clinicId,
+              patientId: { in: consentedPatientIds },
+              status: 'CANCELLED',
+              cancelReason: 'TRANSFERRED',
+              cancelledAt: { lte: end },
+            },
+            select: { patientId: true, cancelledAt: true },
           }),
     ]);
 
@@ -847,11 +866,23 @@ export class ResearchTransformService {
       });
       visitsByPatient.set(encounter.patientId, visits);
     }
+    const transferredAt = new Map<string, Date>();
+    for (const { patientId, cancelledAt } of transfers) {
+      const known = transferredAt.get(patientId);
+      if (cancelledAt && (!known || cancelledAt > known)) transferredAt.set(patientId, cancelledAt);
+    }
     const outcomeRows = [...visitsByPatient].flatMap(([patientId, visits]) => {
       const outcomes = derivePersonOutcomes(visits);
-      return outcomes
-        ? [{ research_patient_key: this.deIdService.patientKey(clinicId, patientId), ...outcomes }]
-        : [];
+      if (!outcomes) return [];
+      const transferred = transferredAt.get(patientId);
+      return [
+        {
+          research_patient_key: this.deIdService.patientKey(clinicId, patientId),
+          ...outcomes,
+          // Seen again after the transfer was recorded: back in care here.
+          transferred_out: transferred && !visits.some((visit) => visit.at > transferred) ? 1 : 0,
+        },
+      ];
     });
 
     const csvFiles = [
