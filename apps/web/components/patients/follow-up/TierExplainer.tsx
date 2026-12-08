@@ -56,7 +56,7 @@ export function TierExplainer({
           type="button"
           aria-label={`Follow-up tier ${label}. What this means`}
           className={cn(
-            'group inline-flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            'group inline-flex touch-manipulation items-center gap-1 rounded-sm transition-transform duration-fast ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             className,
           )}
         >
