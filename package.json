@@ -87,10 +87,10 @@
     "deepmerge-ts": "8.0.1",
     "effect": "3.22.5",
     "engine.io": {
-      "ws": "8.21.0"
+      "ws": "8.23.1"
     },
     "engine.io-client": {
-      "ws": "8.21.0"
+      "ws": "8.23.1"
     },
     "fast-uri": "3.1.9",
     "file-type": "21.3.4",
@@ -116,17 +116,17 @@
     },
     "rxjs": "7.8.2",
     "@sentry/bundler-plugins": {
-      "glob": "14.0.3"
+      "glob": "14.0.6"
     },
     "sharp": "0.35.5",
     "socket.io-adapter": {
-      "ws": "8.21.0"
+      "ws": "8.23.1"
     },
     "tailwindcss": {
       "picomatch": "2.3.2"
     },
     "webpack": "5.107.2",
-    "ws": "8.21.0"
+    "ws": "8.23.1"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
