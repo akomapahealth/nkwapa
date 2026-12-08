@@ -408,6 +408,7 @@ function EditPatientForm() {
               <Input
                 id="altPhoneE164"
                 type="tel"
+                autoComplete="off"
                 value={altPhoneE164}
                 onChange={(e) => setAltPhoneE164(e.target.value)}
                 placeholder="e.g. 0201234567"

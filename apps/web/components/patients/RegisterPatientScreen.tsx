@@ -572,6 +572,8 @@ export function RegisterPatientScreen({
                   <Label htmlFor="alt-contact-phone">Their phone</Label>
                   <PhoneInput
                     id="alt-contact-phone"
+                    // Not the patient's own number: keep the browser from filling it in.
+                    autoComplete="off"
                     value={form.altPhoneE164}
                     onChange={(value) =>
                       setForm((current) => ({ ...current, altPhoneE164: value }))
