@@ -4,6 +4,7 @@ const { test, expect } = require('@playwright/test');
 const { apiRequestAs } = require('../playwright/api-client');
 const { storageStateFor } = require('../playwright/roles');
 const { fillNationalId } = require('../playwright/register-patient');
+const { readLocalTable } = require('../playwright/local-db');
 
 /*
   Station focus (2026-12-07): a volunteer on shift works one station and holds one patient.
@@ -145,6 +146,14 @@ test('a volunteer works one station and holds one patient at a time', async ({ p
       timeout: 20_000,
     });
     await expect(volunteerPage.getByTestId('held-patient-bar')).toHaveCount(0);
+    // The visit saves its copy for the bar without waiting; let it land before leaving.
+    await expect
+      .poll(async () =>
+        (await readLocalTable(volunteerPage, 'ops_cache')).some((row) =>
+          String(row.key).endsWith('|station-visit'),
+        ),
+      )
+      .toBe(true);
     await volunteerPage.goto('/patients');
     const bar = volunteerPage.getByTestId('held-patient-bar');
     await expect(bar).toContainText(first.name, { timeout: 20_000 });
