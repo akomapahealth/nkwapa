@@ -283,7 +283,7 @@ export class StationController {
       visitId,
       body.assigneeUserId,
       this.actor(req, clinicId),
-      this.ctx(req),
+      { ...this.ctx(req), override: body.override },
     );
   }
 

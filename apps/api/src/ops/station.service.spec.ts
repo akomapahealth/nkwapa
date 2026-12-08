@@ -306,6 +306,131 @@ describe('StationService', () => {
     });
   });
 
+  describe('station focus', () => {
+    const previous = process.env.FEATURE_STATION_FOCUS_ENABLED;
+    beforeEach(() => {
+      process.env.FEATURE_STATION_FOCUS_ENABLED = 'true';
+    });
+    afterEach(() => {
+      if (previous === undefined) delete process.env.FEATURE_STATION_FOCUS_ENABLED;
+      else process.env.FEATURE_STATION_FOCUS_ENABLED = previous;
+    });
+
+    /** A volunteer's shift at `stationId`, optionally already with the patient in `held`. */
+    function focused(
+      options: { role?: string; stationId?: string | null; held?: Row | null } = {},
+      initial: Row = {},
+    ) {
+      const ctx = setup(initial);
+      ctx.tx.staffShift.findFirst.mockImplementation(async () => ({
+        id: 'shift-1',
+        roleAtShift: options.role ?? 'VOLUNTEER',
+        stationId: options.stationId === undefined ? 'st-bp' : options.stationId,
+        screenerIsAccountHolder: true,
+        screenerName: null,
+      }));
+      const visitFindFirst = ctx.tx.patientStationVisit.findFirst.getMockImplementation()!;
+      ctx.tx.patientStationVisit.findFirst.mockImplementation((async (args: { where: Row }) =>
+        args?.where && 'claimedByUserId' in args.where
+          ? (options.held ?? null)
+          : visitFindFirst()) as never);
+      return ctx;
+    }
+    const heldRow = {
+      id: 'visit-held',
+      patientCheckIn: { patient: { firstName: 'Kofi' } },
+    };
+
+    it('takes a patient at your own station and serializes on your lock', async () => {
+      const { service, tx } = focused();
+      await expect(service.claim(CLINIC, 'visit-1', volunteer)).resolves.toMatchObject({
+        status: 'IN_PROGRESS',
+      });
+      expect(
+        tx.$executeRaw.mock.calls.some((call: unknown[]) =>
+          call.slice(1).includes(`station-holder:${CLINIC}:vol-1`),
+        ),
+      ).toBe(true);
+    });
+
+    it('refuses a second patient while you are still with one', async () => {
+      const { service, current } = focused({ held: heldRow });
+      await expect(service.claim(CLINIC, 'visit-1', volunteer)).rejects.toMatchObject({
+        status: 409,
+        response: {
+          code: 'ALREADY_HOLDING_PATIENT',
+          heldVisitId: 'visit-held',
+          message: 'Finish with Kofi first.',
+        },
+      });
+      expect(current().status).toBe('QUEUED');
+    });
+
+    it('refuses a patient waiting at another station', async () => {
+      const { service } = focused({ stationId: 'st-glucose' });
+      await expect(service.claim(CLINIC, 'visit-1', volunteer)).rejects.toMatchObject({
+        response: { code: 'NOT_YOUR_STATION' },
+      });
+    });
+
+    it('does not limit a doctor', async () => {
+      const { service } = focused({ role: 'DOCTOR', stationId: 'st-review', held: heldRow });
+      await expect(service.claim(CLINIC, 'visit-1', volunteer)).resolves.toMatchObject({
+        status: 'IN_PROGRESS',
+      });
+    });
+
+    it('needs an override to assign a busy volunteer, and audits it', async () => {
+      const busy = focused({ held: heldRow });
+      await expect(busy.service.assign(CLINIC, 'visit-1', 'vol-2', manager)).rejects.toMatchObject({
+        response: { code: 'ALREADY_HOLDING_PATIENT' },
+      });
+
+      const { service, audit } = focused({ held: heldRow });
+      await expect(
+        service.assign(CLINIC, 'visit-1', 'vol-2', manager, { override: true }),
+      ).resolves.toMatchObject({ status: 'IN_PROGRESS' });
+      expect(actions(audit)).toEqual(
+        expect.arrayContaining(['STATION.ASSIGN', 'STATION.ASSIGN.OVERRIDE']),
+      );
+    });
+
+    it('lets a manager assign a patient from any station to a free volunteer', async () => {
+      const { service } = focused({ stationId: 'st-glucose' });
+      await expect(service.assign(CLINIC, 'visit-1', 'vol-2', manager)).resolves.toMatchObject({
+        status: 'IN_PROGRESS',
+      });
+    });
+
+    it('keeps your station while you are with a patient', async () => {
+      const { service, tx } = focused({ held: heldRow });
+      tx.staffShift.findUnique.mockResolvedValueOnce({
+        id: 'shift-1',
+        clinicId: CLINIC,
+        userId: 'vol-1',
+        status: 'ACTIVE',
+        roleAtShift: 'VOLUNTEER',
+        stationId: 'st-bp',
+      });
+      await expect(
+        service.setShiftStation(CLINIC, 'shift-1', volunteer, 'st-glucose'),
+      ).rejects.toMatchObject({ response: { code: 'ALREADY_HOLDING_PATIENT' } });
+      expect(tx.staffShift.update).not.toHaveBeenCalled();
+    });
+
+    it('leaves a new arrival in the line when "register and start" finds you busy', async () => {
+      const { service, tx } = focused({ held: heldRow });
+      await expect(
+        service.claimIfAtStation(
+          tx as never,
+          CLINIC,
+          { id: 'visit-1', stationId: 'st-bp' },
+          'vol-1',
+        ),
+      ).resolves.toBeNull();
+    });
+  });
+
   describe('assign', () => {
     it('hands a queued patient to a named volunteer and records who assigned them', async () => {
       const { service, tx, audit, current } = setup();

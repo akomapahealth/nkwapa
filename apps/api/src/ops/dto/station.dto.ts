@@ -127,6 +127,11 @@ export class AssignStationVisitDto {
   /** The volunteer or doctor on shift who takes the patient. */
   @IsUUID()
   assigneeUserId!: string;
+
+  /** Give the patient to a volunteer who is still with someone else (station focus). Audited. */
+  @IsOptional()
+  @IsBoolean()
+  override?: boolean;
 }
 
 export class SetShiftStationDto {
