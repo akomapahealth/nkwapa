@@ -76,15 +76,22 @@ export const NOT_REACHED_LABELS: Record<NotReachedReason, string> = {
   OTHER: 'Other',
 };
 
-export type CancelReason = 'NOT_NEEDED' | 'MOVED' | 'OPTED_OUT' | 'DECEASED';
+export type CancelReason = 'NOT_NEEDED' | 'MOVED' | 'TRANSFERRED' | 'OPTED_OUT' | 'DECEASED';
 export const CANCEL_REASON_LABELS: Record<CancelReason, string> = {
   NOT_NEEDED: 'Not needed',
   MOVED: 'Moved away',
+  // Not lost to follow-up: they leave the register like a death does, until seen here again.
+  TRANSFERRED: 'Gets care elsewhere',
   OPTED_OUT: 'Asked not to be contacted',
   DECEASED: 'Has died',
 };
 /** These cancel every open contact and book none until the patient is next seen in person. */
-export const STOPPING_CANCEL_REASONS: CancelReason[] = ['MOVED', 'OPTED_OUT', 'DECEASED'];
+export const STOPPING_CANCEL_REASONS: CancelReason[] = [
+  'MOVED',
+  'TRANSFERRED',
+  'OPTED_OUT',
+  'DECEASED',
+];
 
 export type ClosingStep =
   | 'EXPLAINED_RESULT'
@@ -121,6 +128,8 @@ export interface WorklistItem {
     patientCode: string;
     name: string;
     phoneE164: string | null;
+    altPhoneE164?: string | null;
+    altContactName?: string | null;
     tier: FollowUpTier;
   };
 }
