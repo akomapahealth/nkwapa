@@ -110,6 +110,8 @@ interface PatientWithEncounters {
     dob?: string | null;
     sex: string;
     phoneE164?: string | null;
+    altContactName?: string | null;
+    altPhoneE164?: string | null;
     email?: string | null;
     nationalIdType?: string | null;
     nationalIdLast4?: string | null;
@@ -836,6 +838,14 @@ function PatientChartWorkspace() {
                             <p className="mt-1 type-data text-foreground">
                               {patient.phoneE164 || 'No phone on file'}
                             </p>
+                            {patient.altPhoneE164 || patient.altContactName ? (
+                              <p className="mt-1 type-meta text-muted-foreground">
+                                Or{' '}
+                                {[patient.altContactName, patient.altPhoneE164]
+                                  .filter(Boolean)
+                                  .join(', ')}
+                              </p>
+                            ) : null}
                           </div>
                           <div className="border-b border-rule py-3">
                             <p className="type-label font-normal text-muted-foreground">

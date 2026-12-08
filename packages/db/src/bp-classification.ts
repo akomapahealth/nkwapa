@@ -77,7 +77,9 @@ export const BP_THRESHOLDS = {
   stage2Systolic: 140,
   stage2Diastolic: 90,
   crisisSystolic: 180,
-  crisisDiastolic: 120,
+  // 110, not 120, since 2026-12-07: the research team's stage 3 (>=180/110) and the follow-up
+  // engine's danger line, so one reading means the same thing on the day and at follow-up.
+  crisisDiastolic: 110,
 } as const;
 
 /**
@@ -139,7 +141,9 @@ export function shouldPromptRepeat(
 }
 
 /**
- * Approved 2026-09-13 by Akomapa's president, who holds clinical authority for the programme.
+ * Approved 2026-09-13 by Akomapa's president, who holds clinical authority for the programme, at
+ * 180/120. Moved to 180/110 on 2026-12-07 with the crisis edge, matching the signed-off follow-up
+ * criteria and the research metrics' stage 3.
  * There is no separate medical director role; see 14_CHRONIC_DISEASE_INTERVIEWS.md.
  *
  * The clinical specification asks Nkwapa to "flag severely elevated BP according to Akomapa's

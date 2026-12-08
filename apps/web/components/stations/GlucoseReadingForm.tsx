@@ -33,6 +33,7 @@ import {
 } from '@/components/patients/RecordSection';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LAST_CHECKED_RECALLS } from '@/lib/clinical-measurements';
 import {
   Select,
   SelectContent,
@@ -53,6 +54,14 @@ const TYPE_LABELS: Record<GlucoseReadingType, string> = {
 const SUSPICION_LABELS: Record<string, string> = {
   SUSPECTED: 'Above the screening threshold. Flag it for the review station.',
   NOT_SUSPECTED: 'Within the screening range.',
+};
+
+const NOT_ASKED = 'NOT_ASKED';
+const RECALL_LABELS: Record<(typeof LAST_CHECKED_RECALLS)[number], string> = {
+  NEVER: 'Never (first time)',
+  WITHIN_12_MONTHS: 'In the past 12 months',
+  OVER_12_MONTHS: 'More than 12 months ago',
+  UNKNOWN: "Doesn't know",
 };
 
 /**
@@ -78,6 +87,17 @@ export function GlucoseReadingForm({
   const [type, setType] = useState<GlucoseReadingType>(
     (initialData?.glucoseType as GlucoseReadingType | undefined) ?? 'RANDOM',
   );
+  const [hours, setHours] = useState(
+    initialData?.hoursSinceMeal != null ? String(initialData.hoursSinceMeal) : '',
+  );
+  const [lastChecked, setLastChecked] = useState(initialData?.glucoseLastChecked ?? '');
+  // Only a reading not taken fasting or 2 hours after a meal needs the meal time to be read.
+  const asksHours = type === 'RANDOM' || type === 'UNKNOWN';
+  const hoursValue = asksHours && hours.trim() !== '' ? Number(hours) : null;
+  const hoursError =
+    hoursValue !== null && (!Number.isInteger(hoursValue) || hoursValue < 0 || hoursValue > 24)
+      ? 'Hours since eating must be a whole number from 0 to 24.'
+      : null;
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
@@ -96,14 +116,20 @@ export function GlucoseReadingForm({
   );
 
   async function save() {
-    if (invalid) return;
+    if (invalid || hoursError) return;
     setSaving(true);
     setStatus(null);
     try {
       await saveGlucoseReadingOffline({
         clinicId,
         encounterId,
-        reading: { glucoseMgDl: reading, glucoseType: type, collectedAt: new Date().toISOString() },
+        reading: {
+          glucoseMgDl: reading,
+          glucoseType: type,
+          collectedAt: new Date().toISOString(),
+          hoursSinceMeal: hoursValue,
+          glucoseLastChecked: lastChecked || null,
+        },
       });
       const synced = isOnline ? await syncNow(clinicId) : null;
       setStatus({
@@ -171,6 +197,48 @@ export function GlucoseReadingForm({
               </SelectContent>
             </Select>
           </div>
+          {asksHours ? (
+            <div className="space-y-2">
+              <Label htmlFor="hoursSinceMeal">Hours since last food or drink</Label>
+              <Input
+                id="hoursSinceMeal"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={24}
+                step={1}
+                value={hours}
+                onChange={(event) => setHours(event.target.value)}
+                aria-invalid={Boolean(hoursError)}
+                aria-describedby={hoursError ? 'hoursSinceMeal-error' : undefined}
+                className="h-11"
+              />
+              {hoursError ? (
+                <p id="hoursSinceMeal-error" className="text-sm text-destructive-ink">
+                  {hoursError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="space-y-2">
+            <Label htmlFor="glucoseLastChecked">Sugar last checked before today</Label>
+            <Select
+              value={lastChecked || NOT_ASKED}
+              onValueChange={(next) => setLastChecked(next === NOT_ASKED ? '' : next)}
+            >
+              <SelectTrigger id="glucoseLastChecked">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NOT_ASKED}>Not recorded</SelectItem>
+                {LAST_CHECKED_RECALLS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {RECALL_LABELS[option]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         {reading !== null && !invalid && isHypoglycemic(reading) ? (
           <InlineNotice tone="error" live={false}>
@@ -184,7 +252,11 @@ export function GlucoseReadingForm({
         ) : null}
         {status ? <InlineNotice tone={status.tone}>{status.text}</InlineNotice> : null}
         <div data-sticky-actions className={cn('flex justify-end', STICKY_ACTIONS)}>
-          <Button type="button" onClick={() => void save()} disabled={saving || invalid}>
+          <Button
+            type="button"
+            onClick={() => void save()}
+            disabled={saving || invalid || Boolean(hoursError)}
+          >
             {saving ? 'Saving…' : 'Save reading'}
           </Button>
         </div>

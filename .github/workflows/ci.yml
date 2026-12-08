@@ -503,6 +503,24 @@ jobs:
           FEATURE_STATION_WORKFLOW_ENABLED: true
           NEXT_PUBLIC_FEATURE_STATION_WORKFLOW_ENABLED: true
 
+      # Station focus changes who may take a patient, and the specs above check volunteers in with
+      # no station, so it gets its own build and spec.
+      - name: Build @nkwapa/web with station focus on
+        if: matrix.suite == 'station'
+        run: npm run build --workspace=@nkwapa/web
+        env:
+          NEXT_PUBLIC_FEATURE_STATION_WORKFLOW_ENABLED: true
+          NEXT_PUBLIC_FEATURE_STATION_FOCUS_ENABLED: true
+
+      - name: Run the station focus spec
+        if: matrix.suite == 'station'
+        run: npm run e2e --workspace=@nkwapa/web -- e2e/station-focus.spec.js
+        env:
+          FEATURE_STATION_WORKFLOW_ENABLED: true
+          NEXT_PUBLIC_FEATURE_STATION_WORKFLOW_ENABLED: true
+          FEATURE_STATION_FOCUS_ENABLED: true
+          NEXT_PUBLIC_FEATURE_STATION_FOCUS_ENABLED: true
+
       - name: Upload Playwright artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

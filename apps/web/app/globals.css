@@ -728,6 +728,22 @@ html:has([data-landing]) {
   }
 }
 
+/* The held-patient reminder: eases in once, then warms to the warning tone rather than snapping. */
+.held-patient-bar {
+  opacity: 1;
+  transform: translateY(0);
+  transition-property: opacity, transform, background-color, border-color, color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  .held-patient-bar {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* R1.5: CSS transitions reverse from the current frame, including during an exit.
    Radix Presence waits for an animation, not a transition. This nonvisual clock keeps
    the node mounted for the exit; it never drives opacity or transform itself. */

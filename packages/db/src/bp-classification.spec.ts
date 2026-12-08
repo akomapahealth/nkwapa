@@ -21,9 +21,10 @@ describe('classifyBloodPressure', () => {
     [139, 89, 'STAGE1'],
     [140, 79, 'STAGE2'],
     [119, 90, 'STAGE2'],
-    [179, 119, 'STAGE2'],
+    [179, 109, 'STAGE2'],
     [180, 79, 'CRISIS'],
-    [119, 120, 'CRISIS'],
+    [119, 110, 'CRISIS'],
+    [150, 112, 'CRISIS'],
   ] as const)('classifies %i/%i as %s', (systolic, diastolic, expected) => {
     expect(classifyBloodPressure(systolic, diastolic)).toBe(expected);
   });

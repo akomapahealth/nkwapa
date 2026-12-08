@@ -817,6 +817,18 @@ export class SyncService {
 
     const rawPhone = (payload.phoneE164 as string) ?? (payload.phone as string) ?? null;
     const phoneE164 = rawPhone ? (normalizePhoneToE164(rawPhone, 'GH') ?? null) : null;
+    // Only when sent, so an edit from an older client does not wipe the alternate contact.
+    const text = (value: unknown, maxLength: number) =>
+      typeof value === 'string'
+        ? (sanitizePlainText(value, { maxLength }) as string) || null
+        : null;
+    const altPhone = text(payload.altPhoneE164, 32);
+    const altContact = {
+      ...('altPhoneE164' in payload
+        ? { altPhoneE164: altPhone ? (normalizePhoneToE164(altPhone, 'GH') ?? null) : null }
+        : {}),
+      ...('altContactName' in payload ? { altContactName: text(payload.altContactName, 120) } : {}),
+    };
 
     // Residential location is resolved through the shared invariant so an
     // offline-synced patient stores the same consistent shape as a REST write.
@@ -859,6 +871,7 @@ export class SyncService {
       dob: payload.dob ? new Date(payload.dob as string) : null,
       sex: (payload.sex as Sex) ?? 'UNKNOWN',
       phoneE164,
+      ...altContact,
       email: (payload.email as string) ?? null,
       ...location,
     };

@@ -229,7 +229,7 @@ export class FollowUpMetricsService {
           where: {
             patient: patientWhere,
             status: 'CANCELLED',
-            cancelReason: 'DECEASED',
+            cancelReason: { in: ['DECEASED', 'TRANSFERRED'] },
             cancelledAt: { lte: last },
           },
           select: { patientId: true, cancelledAt: true },
@@ -244,7 +244,7 @@ export class FollowUpMetricsService {
         dob: person.dob,
         assessments: [],
         readings: [],
-        deceasedReportedAt: [],
+        leftCareReportedAt: [],
         visitAt: [],
       });
     }
@@ -261,7 +261,7 @@ export class FollowUpMetricsService {
     const measurementsOf = group(measurements);
     for (const death of deaths) {
       if (death.cancelledAt)
-        byPatient.get(death.patientId)?.deceasedReportedAt.push(death.cancelledAt);
+        byPatient.get(death.patientId)?.leftCareReportedAt.push(death.cancelledAt);
     }
     for (const patient of byPatient.values()) {
       const visits = encountersOf.get(patient.id) ?? [];

@@ -15,6 +15,9 @@ import {
   Users,
 } from 'lucide-react';
 import { FOLLOW_UP_TIER_LABELS } from '@nkwapa/db/follow-up-stratification';
+import { followUpTierMeanings } from '@nkwapa/db/follow-up-explain';
+
+const TIER_MEANINGS = followUpTierMeanings();
 import { AppMetricCard, AppMetricGroup } from '@/components/app-shell/AppMetricCard';
 import { TOOLBAR_SELECT, useWideSheet } from '@/components/app-shell/ListToolbar';
 import { ResourceState } from '@/components/feedback/ResourceState';
@@ -79,6 +82,8 @@ interface OpenFigure {
   figure: FollowUpMetricFigure;
   title: string;
   count: number;
+  /** What the figure means, under the title (a tier's meaning, so "Low" is never a bare word). */
+  meaning?: string;
 }
 
 /** One clinic, or every clinic in an organization (system admins, #339). */
@@ -390,7 +395,8 @@ function FollowUpFigures({
                   if (tier) {
                     onOpen({
                       figure: `tier:${tier}`,
-                      title: `${label} tier`,
+                      title: `Follow-up tier: ${label}`,
+                      meaning: TIER_MEANINGS.find((item) => item.tier === tier)?.meaning,
                       count: report.tiers[tier],
                     });
                   }
@@ -685,6 +691,7 @@ function FigurePatients({
       <SheetHeader className="shrink-0 border-b border-border px-5 pb-4 text-left">
         <SheetTitle className="pr-12 font-body">{open.title}</SheetTitle>
         <SheetDescription>
+          {open.meaning ? <span className="mb-1 block text-foreground">{open.meaning}</span> : null}
           {open.count === 1 ? '1 patient' : `${open.count} patients`}, {formatMonth(month)}.
         </SheetDescription>
       </SheetHeader>

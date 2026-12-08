@@ -13,7 +13,7 @@ import {
   FollowUpTierFilter,
   parseFollowUpTier,
 } from '@/components/patients/follow-up/FollowUpTierFilter';
-import { FollowUpTierBadge } from '@/components/patients/follow-up/FollowUpTierBadge';
+import { TierExplainer } from '@/components/patients/follow-up/TierExplainer';
 import { PatientIdentity } from '@/components/patients/PatientRegistryCard';
 import { Button } from '@/components/ui/button';
 import {
@@ -453,7 +453,7 @@ function WorklistTable({
               code={row.original.patient.patientCode}
             />
           </Link>
-          <FollowUpTierBadge tier={row.original.patient.tier} />
+          <TierExplainer tier={row.original.patient.tier} />
         </div>
       ),
     },
@@ -525,7 +525,7 @@ function WorklistTable({
               {row.patient.name}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
-              <FollowUpTierBadge tier={row.patient.tier} />
+              <TierExplainer tier={row.patient.tier} />
               <DueCell item={row} today={today} />
             </div>
             <ContactSummary item={row} />

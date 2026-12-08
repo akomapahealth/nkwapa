@@ -81,7 +81,7 @@ describe('StationResultsSummary', () => {
     expect(cell('Blood glucose')).toContain('In progress');
     expect(cell('Blood glucose')).not.toContain('Not recorded');
     expect(cell('Blood pressure')).toContain('Not recorded');
-    expect(cell('Blood pressure')).toContain('Recorded by Abena');
+    expect(cell('Blood pressure')).toContain('Done by Abena');
   });
 });
 

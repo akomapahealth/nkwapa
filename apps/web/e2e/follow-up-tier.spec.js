@@ -63,8 +63,12 @@ test('a very high reading warns as typed, sets the tier, and the registry filter
   await page.goto(patient.chartUrl);
   const tier = page.getByTestId('follow-up-tier');
   await expect(tier).toContainText('High');
-  await tier.getByRole('button', { name: 'Show help: Why this tier' }).click();
-  await expect(page.getByRole('tooltip')).toContainText('Repeat the blood pressure now');
+  await tier.getByRole('button', { name: /^Follow-up tier High/ }).click();
+  const why = page.getByRole('dialog', { name: /Follow-up tier/ });
+  await expect(why).toContainText('Repeat the blood pressure now');
+  // The patient's own reading against the signed-off line, not just a word.
+  await expect(why).toContainText('180/110 or higher');
+  await page.keyboard.press('Escape');
 
   await page.goto('/patients');
   await page.getByLabel('Name, patient code, phone or ID last 4').fill(patient.lastName);

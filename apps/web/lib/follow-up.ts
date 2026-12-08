@@ -16,6 +16,7 @@ import type {
   FollowUpReason,
   FollowUpTier,
 } from '@nkwapa/db/follow-up-stratification';
+import type { FollowUpEvidenceRow } from '@nkwapa/db/follow-up-explain';
 import type { BadgeProps } from '@/components/ui/badge';
 import { apiFetch, type GetToken } from '@/lib/api';
 import { isWebFeatureEnabled } from '@/lib/feature-flags';
@@ -60,6 +61,8 @@ export interface FollowUpAssessmentRow {
   movement: FollowUpMovementDirection;
   movementTrigger: FollowUpMovementTrigger | null;
   computedAt: string;
+  /** On the current assessment only: each rule's patient value and line. Absent from older APIs. */
+  evidence?: FollowUpEvidenceRow[];
 }
 
 /** Who took an urgent flag, and when (#337). */

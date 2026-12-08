@@ -468,7 +468,7 @@ ER = get_column_letter(col_index("Eye", "Referral?"))
 RR = get_column_letter(col_index("Review", "Referral?"))
 RU = get_column_letter(col_index("Review", "Urgency"))
 panel("H", "I", 5, "Alerts and referrals", [
-    ("BP crisis (180/120+)", f'=COUNTIF({nm("BP")}!{BPC}2:{BPC}{last},"CRISIS")', True),
+    ("BP crisis (180/110+)", f'=COUNTIF({nm("BP")}!{BPC}2:{BPC}{last},"CRISIS")', True),
     ("BP stage 2 (140/90+)", f'=COUNTIF({nm("BP")}!{BPC}2:{BPC}{last},"Stage 2")', False),
     ("Glucose low (<70)", f'=COUNTIF({nm("Glucose")}!{GR}2:{GR}{last},"LOW - act now")', True),
     ("Suspected diabetes", f'=COUNTIF({nm("Glucose")}!{GR}2:{GR}{last},"Suspected diabetes")', False),

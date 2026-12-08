@@ -13,7 +13,9 @@ export interface PhoneInputProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /** With an id, the field's own <Label> names it; the fallback name is only for a bare input. */
   id?: string;
+  autoComplete?: string;
 }
 
 /**
@@ -27,11 +29,17 @@ export function PhoneInput({
   disabled = false,
   className,
   id,
+  autoComplete = 'tel',
 }: PhoneInputProps) {
   const [raw, setRaw] = useState(value);
 
   useEffect(() => {
-    setRaw(value);
+    // Keep what was typed when it already is this number, so "024…" does not turn into "+233…"
+    // beside the fixed +233 prefix the moment it becomes valid.
+    setRaw((current) => {
+      const parsed = parsePhoneNumberFromString(current, DEFAULT_REGION);
+      return parsed?.isValid() && parsed.format('E.164') === value ? current : value;
+    });
   }, [value]);
 
   const handleChange = useCallback(
@@ -61,8 +69,8 @@ export function PhoneInput({
         placeholder={placeholder}
         disabled={disabled}
         className={cn('min-w-0 flex-1', className)}
-        autoComplete="tel"
-        aria-label="Phone number (Ghana)"
+        autoComplete={autoComplete}
+        aria-label={id ? undefined : 'Phone number (Ghana)'}
       />
     </div>
   );

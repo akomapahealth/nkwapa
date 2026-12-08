@@ -3,7 +3,7 @@ import {
   computeFollowUpMetrics,
   contactPatientSets,
   contactRowsIn,
-  deceasedOn,
+  leftCareOn,
   monthRange,
   type FollowUpMetricsInput,
   type MetricsAssessment,
@@ -47,7 +47,7 @@ function patient(id: string, over: Partial<MetricsPatient> = {}): MetricsPatient
     dob: new Date('1970-01-01'),
     assessments: [assessed()],
     readings: [],
-    deceasedReportedAt: [],
+    leftCareReportedAt: [],
     visitAt: [],
     ...over,
   };
@@ -76,12 +76,12 @@ const patients: MetricsPatient[] = [
   // Deceased in October: off the register entirely.
   patient('deceased', {
     readings: [reading(SEPT, 150)],
-    deceasedReportedAt: [new Date('2026-10-05T10:00:00Z')],
+    leftCareReportedAt: [new Date('2026-10-05T10:00:00Z')],
   }),
   // Reported deceased, then seen in person: the report was wrong, so counted (controlled).
   patient('not-deceased', {
     readings: [reading(new Date('2026-10-20T10:00:00Z'), 125)],
-    deceasedReportedAt: [new Date('2026-10-05T10:00:00Z')],
+    leftCareReportedAt: [new Date('2026-10-05T10:00:00Z')],
     visitAt: [new Date('2026-10-20T10:00:00Z')],
   }),
   // Diagnosed, not on treatment: untreated, uncontrolled.
@@ -307,15 +307,15 @@ describe('computeFollowUpMetrics (#339)', () => {
   });
 });
 
-describe('deceasedOn', () => {
+describe('leftCareOn', () => {
   const p = patient('p', {
-    deceasedReportedAt: [new Date('2026-10-05T00:00:00Z')],
+    leftCareReportedAt: [new Date('2026-10-05T00:00:00Z')],
     visitAt: [new Date('2026-10-20T00:00:00Z')],
   });
   it('is not deceased before the report, deceased after it, and not once seen again', () => {
-    expect(deceasedOn(p, new Date('2026-10-01T00:00:00Z'))).toBe(false);
-    expect(deceasedOn(p, new Date('2026-10-10T00:00:00Z'))).toBe(true);
-    expect(deceasedOn(p, new Date('2026-10-25T00:00:00Z'))).toBe(false);
+    expect(leftCareOn(p, new Date('2026-10-01T00:00:00Z'))).toBe(false);
+    expect(leftCareOn(p, new Date('2026-10-10T00:00:00Z'))).toBe(true);
+    expect(leftCareOn(p, new Date('2026-10-25T00:00:00Z'))).toBe(false);
   });
 });
 

@@ -39,8 +39,10 @@ export const VITALS_SECTION_FIELDS = {
     'patientPositionOther',
     'cuffSize',
     'cuffSizeOther',
+    // Asked at the BP station: has the BP been checked before (research metrics, 2026-12-07).
+    'bpLastChecked',
   ],
-  anthropometry: ['weightKg', 'heightCm', 'bmi'],
+  anthropometry: ['weightKg', 'heightCm', 'bmi', 'waistCm'],
   otherVitals: [
     'temperatureCelsius',
     'temperatureSource',
@@ -54,7 +56,7 @@ export const VITALS_SECTION_FIELDS = {
 /** The input-side keys of each group: what a client may send, as opposed to what is stored. */
 export const VITALS_SECTION_INPUT_FIELDS = {
   bloodPressure: [...VITALS_SECTION_FIELDS.bloodPressure, 'heartRate'],
-  anthropometry: ['weightKg', 'heightCm', 'bmi'],
+  anthropometry: ['weightKg', 'heightCm', 'bmi', 'waistCm'],
   otherVitals: [
     'temperatureValue',
     'temperatureUnit',

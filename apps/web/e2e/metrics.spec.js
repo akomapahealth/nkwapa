@@ -144,7 +144,7 @@ test.describe('follow-up indicators (#339)', () => {
 
     await openers.first().click();
     const sheet = page.getByRole('dialog');
-    await expect(sheet.getByRole('heading', { name: / tier$/ })).toBeVisible();
+    await expect(sheet.getByRole('heading', { name: /^Follow-up tier: / })).toBeVisible();
     const first = sheet.getByRole('link').first();
     await expect(first).toHaveAttribute('href', /^\/clinics\/[0-9a-f-]+\/patients\/[0-9a-f-]+$/);
     await page.keyboard.press('Escape');

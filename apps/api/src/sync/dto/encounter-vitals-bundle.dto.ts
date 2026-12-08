@@ -25,6 +25,7 @@ import {
   ScreeningAnswer,
   TemperatureSource,
   TobaccoUseStatus,
+  LastCheckedRecall,
 } from '@prisma/client';
 import { BP_MAX_READINGS, VITALS_SECTIONS, type VitalsSection } from '@nkwapa/db';
 import { ToOptionalNumber, ToSanitizedString } from '../../common/validation';
@@ -164,6 +165,18 @@ export class VitalsInputDto {
   @Min(20)
   @Max(300)
   heightCm?: number | null;
+
+  @IsOptional()
+  @ToOptionalNumber()
+  @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 1 })
+  @Min(40)
+  @Max(200)
+  waistCm?: number | null;
+
+  /** When the BP was last checked before today, as the patient recalls it. */
+  @IsOptional()
+  @IsEnum(LastCheckedRecall)
+  bpLastChecked?: LastCheckedRecall | null;
 
   /** @deprecated Accepted but ignored; BMI is always derived by the server. */
   @IsOptional()

@@ -22,6 +22,8 @@ export interface PatientRecord {
   dob?: string;
   sex?: string;
   phoneE164?: string;
+  altContactName?: string | null;
+  altPhoneE164?: string | null;
   email?: string;
   nationalIdType?: string;
   // The ciphertext and its hash are deliberately absent: only the server can decrypt one and
@@ -88,6 +90,8 @@ export interface VitalsRecord {
   spo2Percent?: number;
   weightKg?: number;
   heightCm?: number;
+  waistCm?: number;
+  bpLastChecked?: string;
   bmi?: number;
   notes?: string;
   createdAt?: string;
@@ -119,6 +123,8 @@ export interface DiabetesScreeningRecord {
   glucoseMgDl?: number;
   glucoseType?: string;
   hba1cPercent?: number;
+  hoursSinceMeal?: number;
+  glucoseLastChecked?: string;
   symptoms?: import('@nkwapa/db/diabetes-screening').DiabetesSymptom[];
   symptomsJson?: string;
   legacySymptomsUnmapped?: boolean;
@@ -576,7 +582,9 @@ export type OpsCacheKind =
   // Open follow-up contacts due within the week, with what the record sheet needs (#338).
   | 'follow-up-due'
   // The visit this device holds, so it reopens without a connection (#423).
-  | 'station-visit';
+  | 'station-visit'
+  // Answers typed at that visit and not yet saved, so a reload or a crash does not lose them.
+  | 'station-draft';
 
 /**
  * The last copy of a clinic-operations view this device loaded, so it still renders offline.

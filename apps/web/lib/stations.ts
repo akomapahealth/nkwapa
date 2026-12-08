@@ -139,6 +139,8 @@ export interface OnShiftStaff {
 
 export interface StationVisitDetail extends StationVisit {
   timeline: StationVisit[];
+  /** Red flags the patient's previous check-in raised; absent from older servers and copies. */
+  lastScreening?: { checkedInAt: string; lineFlags: LineFlag[] } | null;
 }
 
 export interface CompleteVisitResult {

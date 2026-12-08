@@ -396,6 +396,11 @@ export class DiabetesScreeningService {
         derivedSuspicion: evaluateGlucoseSuspicion(dto.glucoseMgDl, dto.glucoseType),
         urgentReviewRequired: escalation.urgentReviewRequired,
         urgentReviewReasons: escalation.reasons,
+        // Left as they are when a client that predates them does not send them.
+        ...(dto.hoursSinceMeal !== undefined ? { hoursSinceMeal: dto.hoursSinceMeal } : {}),
+        ...(dto.glucoseLastChecked !== undefined
+          ? { glucoseLastChecked: dto.glucoseLastChecked }
+          : {}),
       };
 
       const saved = await tx.diabetesScreening.upsert({
@@ -465,6 +470,8 @@ export class DiabetesScreeningService {
       glucoseMgDl: payload.glucoseMgDl ?? null,
       glucoseType: payload.glucoseType ?? 'UNKNOWN',
       collectedAt: payload.collectedAt ?? fallbackCollectedAt,
+      hoursSinceMeal: payload.hoursSinceMeal,
+      glucoseLastChecked: payload.glucoseLastChecked,
     });
     const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length) {
@@ -685,6 +692,8 @@ export class DiabetesScreeningService {
       glucoseMgDl: record.glucoseMgDl,
       glucoseType: record.glucoseType,
       hba1cPercent: record.hba1cPercent,
+      hoursSinceMeal: record.hoursSinceMeal,
+      glucoseLastChecked: record.glucoseLastChecked,
       symptoms: record.symptoms,
       notes: record.notes,
       collectedAt: record.collectedAt.toISOString(),
