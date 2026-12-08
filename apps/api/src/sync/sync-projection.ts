@@ -21,6 +21,8 @@ export const SYNC_PATIENT_SELECT = {
   dob: true,
   sex: true,
   phoneE164: true,
+  altPhoneE164: true,
+  altContactName: true,
   email: true,
   nationalIdType: true,
   // Shown when confirming a patient's identity. The ciphertext and hash are not sent.

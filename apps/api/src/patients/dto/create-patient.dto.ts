@@ -15,6 +15,8 @@ export interface CreatePatientDto {
   dob?: Date;
   sex?: Sex;
   phoneE164?: string;
+  altPhoneE164?: string;
+  altContactName?: string;
   email?: string;
   nationalIdType: NationalIdType;
   /** Plaintext, encrypted and hashed by the service. Absent for NONE, which stores the patient code. */

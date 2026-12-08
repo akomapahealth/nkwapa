@@ -118,6 +118,8 @@ const CONTACT_SELECT = {
       firstName: true,
       lastName: true,
       phoneE164: true,
+      altPhoneE164: true,
+      altContactName: true,
       currentRiskTier: true,
     },
   },
@@ -272,6 +274,8 @@ export class FollowUpContactService {
         patientCode: row.patient.patientCode,
         name: formatPersonName(row.patient, 'short'),
         phoneE164: row.patient.phoneE164,
+        altPhoneE164: row.patient.altPhoneE164,
+        altContactName: row.patient.altContactName,
         tier,
       },
     };
