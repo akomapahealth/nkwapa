@@ -494,6 +494,7 @@ jobs:
         run: npm run build --workspace=@nkwapa/web
         env:
           NEXT_PUBLIC_FEATURE_STATION_WORKFLOW_ENABLED: true
+          NEXT_PUBLIC_FEATURE_STATION_FOCUS_ENABLED: true
 
       # The screened registry filter (#224) seeds a completed Review visit, so it needs this build.
       - name: Run the station workflow spec
@@ -502,6 +503,8 @@ jobs:
         env:
           FEATURE_STATION_WORKFLOW_ENABLED: true
           NEXT_PUBLIC_FEATURE_STATION_WORKFLOW_ENABLED: true
+          FEATURE_STATION_FOCUS_ENABLED: true
+          NEXT_PUBLIC_FEATURE_STATION_FOCUS_ENABLED: true
 
       - name: Upload Playwright artifacts
         if: always()
