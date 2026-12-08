@@ -193,6 +193,8 @@ export const SYNC_DIABETES_SCREENING_SELECT = {
   glucoseMgDl: true,
   glucoseType: true,
   hba1cPercent: true,
+  hoursSinceMeal: true,
+  glucoseLastChecked: true,
   symptoms: true,
   symptomsJson: true,
   legacySymptomsUnmapped: true,

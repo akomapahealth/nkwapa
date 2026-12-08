@@ -516,6 +516,14 @@ enum ReadinessToQuit {
 // and mirrored here. hypertension-schema.spec.ts fails if the two drift.
 // ---------------------------------------------------------------------------
 
+/// "When was it last checked before today?" Null when not asked.
+enum LastCheckedRecall {
+  NEVER
+  WITHIN_12_MONTHS
+  OVER_12_MONTHS
+  UNKNOWN
+}
+
 enum NkwapaAnswer {
   NOT_ASSESSED
   YES
@@ -1191,7 +1199,7 @@ model Patient {
   currentRiskTier         FollowUpTier?
 
   /// A training chart (2026-11-21): kept out of reports, research and outreach. Set by a director.
-  isDemo Boolean @default(false)
+  isDemo        Boolean   @default(false)
   /// When a practice session last cleared this demo chart (#410): open check-ins cancelled, drafts deleted.
   demoClearedAt DateTime?
 
@@ -1696,6 +1704,12 @@ model Vitals {
   weightKg Float?
   heightCm Float?
   bmi      Float?
+  /// Waist circumference (research metrics, 2026-12-07). An input to the African Diabetes Risk
+  /// Score, which uses an African cut-point, not the European 94 cm.
+  waistCm  Float?
+
+  /// When the BP was last checked before today, as the patient recalls it: the first-timer count.
+  bpLastChecked LastCheckedRecall?
 
   notes String? @db.Text
 
@@ -1738,9 +1752,13 @@ model DiabetesScreening {
   clinicId    String @db.Uuid
   encounterId String @unique @db.Uuid
 
-  glucoseMgDl  Int?
-  glucoseType  GlucoseType @default(UNKNOWN)
-  hba1cPercent Float?
+  glucoseMgDl        Int?
+  glucoseType        GlucoseType        @default(UNKNOWN)
+  hba1cPercent       Float?
+  /// Hours since the patient last ate or drank, to read a random glucose (research metrics).
+  hoursSinceMeal     Int?
+  /// When blood sugar was last checked before today, as recalled: the first-timer count.
+  glucoseLastChecked LastCheckedRecall?
 
   symptoms               DiabetesSymptom[] @default([])
   symptomsJson           String?           @db.Text

@@ -71,6 +71,8 @@ const VITALS_HEADERS = [
   'weight_kg',
   'height_cm',
   'bmi',
+  'waist_cm',
+  'bp_last_checked',
 ];
 
 const TOBACCO_HEADERS = [
@@ -107,6 +109,8 @@ const SCREENING_HEADERS = [
   'glucose_mg_dl',
   'glucose_type',
   'hba1c_percent',
+  'hours_since_meal',
+  'glucose_last_checked',
   'hypertension_classification',
   'hypertension_derived_classification',
   'hypertension_classification_overridden',
@@ -652,6 +656,8 @@ export class ResearchTransformService {
         weight_kg: encounter.vitals?.weightKg ?? null,
         height_cm: encounter.vitals?.heightCm ?? null,
         bmi: encounter.vitals?.bmi ?? null,
+        waist_cm: encounter.vitals?.waistCm ?? null,
+        bp_last_checked: encounter.vitals?.bpLastChecked ?? null,
       }));
 
     const tobaccoRows = encounters
@@ -693,6 +699,8 @@ export class ResearchTransformService {
         glucose_mg_dl: encounter.diabetesScreening?.glucoseMgDl ?? null,
         glucose_type: encounter.diabetesScreening?.glucoseType ?? null,
         hba1c_percent: encounter.diabetesScreening?.hba1cPercent ?? null,
+        hours_since_meal: encounter.diabetesScreening?.hoursSinceMeal ?? null,
+        glucose_last_checked: encounter.diabetesScreening?.glucoseLastChecked ?? null,
         ...this.serializeHypertensionColumns(encounter.hypertensionAssessment),
       }));
 

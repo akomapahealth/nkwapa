@@ -246,6 +246,8 @@ export const RESEARCH_FIELD_DECISIONS: Record<
     weightKg: EXPORTED('Anthropometric measure.'),
     heightCm: EXPORTED('Anthropometric measure.'),
     bmi: EXPORTED('Derived anthropometric measure.'),
+    waistCm: EXPORTED('Anthropometric measure; an input to the African Diabetes Risk Score.'),
+    bpLastChecked: EXPORTED('A closed recall code; counts first-time BP checks (reach).'),
     notes: FREE_TEXT,
   },
   TobaccoScreening: {
@@ -263,6 +265,8 @@ export const RESEARCH_FIELD_DECISIONS: Record<
     glucoseMgDl: EXPORTED('Primary screening measure.'),
     glucoseType: EXPORTED('Fasting and random glucose are not comparable without it.'),
     hba1cPercent: EXPORTED('Primary screening measure.'),
+    hoursSinceMeal: EXPORTED('Needed to interpret a random glucose.'),
+    glucoseLastChecked: EXPORTED('A closed recall code; counts first-time sugar checks (reach).'),
     symptoms: EXPORTED('A closed set of coded symptoms, so it carries no free text.'),
     symptomsJson: FREE_TEXT,
     legacySymptomsUnmapped: EXPORTED(

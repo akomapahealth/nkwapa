@@ -33,6 +33,7 @@ import {
   NkwapaAnswer,
   PhqResponse,
   ScreeningCompletionStatus,
+  LastCheckedRecall,
 } from '@prisma/client';
 import {
   DIABETES_GLUCOSE_MAX_MG_DL,
@@ -300,4 +301,19 @@ export class RecordGlucoseReadingDto {
 
   @IsDateString({ strict: true })
   collectedAt!: string;
+
+  /** Hours since the patient last ate or drank; reads a random glucose (research metrics). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(24)
+  hoursSinceMeal?: number | null;
+
+  /** When blood sugar was last checked before today, as recalled. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsEnum(LastCheckedRecall)
+  glucoseLastChecked?: LastCheckedRecall | null;
 }
