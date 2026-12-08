@@ -34,6 +34,8 @@ const mockPatient: Patient = {
   dob: null,
   sex: 'UNKNOWN',
   phoneE164: null,
+  altPhoneE164: null,
+  altContactName: null,
   email: null,
   nationalIdType: 'OTHER',
   nationalIdCiphertext: 'encrypted',
@@ -301,6 +303,18 @@ describe('PatientService - update', () => {
 
     await service.update('patient-1', { firstName: 'Nana' }, audit);
     expect(mockRepoUpdate.mock.calls.at(-1)[1]).not.toHaveProperty('middleName');
+  });
+
+  it('normalizes the alternate phone and clears an emptied contact name', async () => {
+    await service.update(
+      'patient-1',
+      { altPhoneE164: '0201234567', altContactName: '' },
+      { clinicId: 'clinic-1', actorUserId: 'user-1' },
+    );
+    expect(mockRepoUpdate).toHaveBeenLastCalledWith('patient-1', {
+      altPhoneE164: '+233201234567',
+      altContactName: null,
+    });
   });
 
   it('normalizes phone number on update', async () => {

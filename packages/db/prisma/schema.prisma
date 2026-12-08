@@ -1163,8 +1163,12 @@ model Patient {
   dob        DateTime?
   sex        Sex       @default(UNKNOWN)
 
-  phoneE164 String? @db.VarChar(32) // enforce E.164 in app layer
-  email     String? @db.VarChar(320)
+  phoneE164      String? @db.VarChar(32) // enforce E.164 in app layer
+  /// Someone who can pass on a message when the patient's own phone fails: a contact detail of a
+  /// third person, never exported for research or shown in the patient portal.
+  altPhoneE164   String? @db.VarChar(32)
+  altContactName String? @db.VarChar(120)
+  email          String? @db.VarChar(320)
 
   nationalIdType       NationalIdType
   nationalIdCiphertext String // app-layer encryption output
@@ -3437,10 +3441,13 @@ enum FollowUpNotReachedReason {
   OTHER
 }
 
-/// DECEASED, MOVED and OPTED_OUT also stop new contacts until the patient is next seen in person.
+/// DECEASED, MOVED, TRANSFERRED and OPTED_OUT also stop new contacts until the patient is next
+/// seen in person. DECEASED and TRANSFERRED also take the patient off the follow-up register.
 enum FollowUpCancelReason {
   DECEASED
   MOVED
+  /// Now gets care at another facility: not lost to follow-up.
+  TRANSFERRED
   OPTED_OUT
   NOT_NEEDED
 }
