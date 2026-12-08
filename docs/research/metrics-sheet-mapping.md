@@ -19,11 +19,11 @@ maps them.
 The research pack has no direct identifiers by design. `study_id` is `research_patient_key`, a
 clinic-scoped HMAC that is stable across runs.
 
-| Variable                                 | Status       | Source                                                 |
-| ---------------------------------------- | ------------ | ------------------------------------------------------ |
-| study_id                                 | Exported     | `research_patient_key`                                 |
-| full_name, phone_primary, community, dob | Not exported | Kept in the patient record, never in the research pack |
-| phone_alt, alt_contact_name              | Deferred     | No alternate contact field yet                         |
+| Variable                                 | Status       | Source                                                                                              |
+| ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
+| study_id                                 | Exported     | `research_patient_key`                                                                              |
+| full_name, phone_primary, community, dob | Not exported | Kept in the patient record, never in the research pack                                              |
+| phone_alt, alt_contact_name              | Not exported | `Patient.altPhoneE164`, `altContactName`; a third person's contact, never in the pack or the portal |
 
 ## 2. Screening day
 
@@ -60,17 +60,17 @@ clinic-scoped HMAC that is stable across runs.
 
 A follow-up visit is a later encounter for the same `research_patient_key`.
 
-| Variable                                                       | Status   | Source                                                                                                     |
-| -------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| visit_date                                                     | Exported | Encounter time, rounded                                                                                    |
-| visit_type                                                     | Derived  | From time since screening: 2-week (7-42 days), 6-month (5-7 months), 12-month (11-13 months)               |
-| saw_doctor, doctor_diagnosis, doctor_started_meds, doctor_meds | Partial  | Not asked as questions. Read from later encounters: confirmed status, prescriptions                        |
-| confirmed_htn, confirmed_dm, entered_cohort                    | Derived  | `research_person_outcomes.csv` `entered_cohort`                                                            |
-| Measurements                                                   | Exported | As on the screening day                                                                                    |
-| controlled_visit                                               | Derived  | Mean <140/90                                                                                               |
-| hba1c_pct                                                      | Exported | `hba1c_percent`                                                                                            |
-| next_appt_date                                                 | Exported | `research_appointments.csv`                                                                                |
-| status                                                         | Partial  | Withdrew = consent revocation; lost to follow-up = follow-up worklist outcome. Transferred is not recorded |
+| Variable                                                       | Status   | Source                                                                                                                            |
+| -------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| visit_date                                                     | Exported | Encounter time, rounded                                                                                                           |
+| visit_type                                                     | Derived  | From time since screening: 2-week (7-42 days), 6-month (5-7 months), 12-month (11-13 months)                                      |
+| saw_doctor, doctor_diagnosis, doctor_started_meds, doctor_meds | Partial  | Not asked as questions. Read from later encounters: confirmed status, prescriptions                                               |
+| confirmed_htn, confirmed_dm, entered_cohort                    | Derived  | `research_person_outcomes.csv` `entered_cohort`                                                                                   |
+| Measurements                                                   | Exported | As on the screening day                                                                                                           |
+| controlled_visit                                               | Derived  | Mean <140/90                                                                                                                      |
+| hba1c_pct                                                      | Exported | `hba1c_percent`                                                                                                                   |
+| next_appt_date                                                 | Exported | `research_appointments.csv`                                                                                                       |
+| status                                                         | Partial  | Withdrew = consent revocation; lost to follow-up = follow-up worklist outcome; transferred = `transferred_out` in person outcomes |
 
 ## 4. Person outcomes (derived)
 
@@ -84,6 +84,7 @@ All in `research_person_outcomes.csv`, computed by `packages/db/src/research-out
 | controlled_6m, controlled_12m                                   | Derived  | 9 when no BP in the window                                                          |
 | sbp_change_6m, sbp_change_12m, rbs_change_12m, hba1c_change_12m | Derived  | Follow-up minus baseline                                                            |
 | dm_controlled_6m, dm_controlled_12m                             | Derived  | HbA1c <7.0%; 9 when none in the window                                              |
+| transferred_out                                                 | Exported | 1 when follow-up stopped as Gets care elsewhere and the patient was not seen again  |
 | adrs_score                                                      | Deferred | See below                                                                           |
 | cvd_risk_tier                                                   | Partial  | The follow-up engine computes the WHO 2019 West SSA risk; it is not yet in the pack |
 

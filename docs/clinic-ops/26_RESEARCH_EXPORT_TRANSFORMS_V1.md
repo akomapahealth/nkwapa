@@ -143,7 +143,9 @@ new one.
   marked them exported since #114, but no column carried them.
 - `research_person_outcomes.csv` is new, one derived row per subject: the sheet's tab 4, from
   baseline at the 2-week visit to control and change at 6 and 12 months. The windows, the change
-  direction and the control targets are fixed in `packages/db/src/research-outcomes.ts`; see
+  direction and the control targets are fixed in `packages/db/src/research-outcomes.ts`.
+  `transferred_out` is 1 when follow-up stopped because the patient now gets care elsewhere and they
+  were not seen again, so retention can leave them out rather than count them lost; see
   `docs/research/metrics-sheet-mapping.md` for every sheet variable.
 
 Which columns of which tables are exported, coarsened or excluded -- and why, for every column of
