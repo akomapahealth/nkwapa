@@ -37,9 +37,16 @@ async function noOverflow(page) {
 async function finalActions(page) {
   const actions = page.getByRole('group', { name: 'Registration actions', exact: true });
   await actions.scrollIntoViewIfNeeded();
+  const cancel = actions.getByRole('link', { name: 'Cancel', exact: true });
+  // Phones leave through Back to patients; the bar keeps its width for the saves.
+  const phone = page.viewportSize().width < 600;
+  if (phone) {
+    await expect(cancel).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Back to patients' })).toBeVisible();
+  }
   for (const action of [
     actions.getByRole('button', { name: 'Create patient', exact: true }),
-    actions.getByRole('link', { name: 'Cancel', exact: true }),
+    ...(phone ? [] : [cancel]),
   ]) {
     await expect(action).toBeInViewport({ ratio: 1 });
     await expect

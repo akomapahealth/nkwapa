@@ -18,6 +18,7 @@ import { isWebFeatureEnabled } from '@/lib/feature-flags';
 import { cn } from '@/lib/utils';
 import { AlsoOnYourPlate, workRows } from './NeedsYouNow';
 import { HapDraftsList } from './HapDraftsList';
+import { StationFocusHome } from './StationFocusHome';
 import type { DashboardData } from './RoleHome';
 
 interface StationsView {
@@ -79,25 +80,41 @@ export function VolunteerClinicDay({
     (item) => item.userId === bootstrap?.userId && item.status === 'ACTIVE',
   );
   const shift = ownShift && !ownShift.pendingCheckOut ? ownShift : undefined;
-  const rows = workRows({ volunteer, urgent, worklistHref }).map((row) =>
-    row.label === 'Open drafts'
-      ? { ...row, detail: 'Visits you started and have not submitted.' }
-      : row,
-  );
   const stations = view.data?.board.stations.filter((station) => station.active) ?? [];
+  // Station focus: a volunteer on shift sees their own station, not the whole line.
+  const focused =
+    showLine &&
+    isWebFeatureEnabled('stationFocus') &&
+    shift?.roleAtShift === 'VOLUNTEER' &&
+    !shift.pendingSync &&
+    Boolean(view.data);
+  // Focused, the station home is the "next patient" action; the worklist row would repeat it.
+  const rows = workRows({ volunteer, urgent, worklistHref: focused ? null : worklistHref }).map(
+    (row) =>
+      row.label === 'Open drafts'
+        ? { ...row, detail: 'Visits you started and have not submitted.' }
+        : row,
+  );
 
   return (
     <div className="space-y-6" data-main-role="VOLUNTEER" data-tour="home-work">
-      {showLine ? (
-        <section
-          aria-labelledby="volunteer-line-title"
-          className="station-line border-t-2 border-rule-strong pt-4"
-        >
+      {focused && shift && bootstrap?.userId ? (
+        <StationFocusHome
+          clinicId={clinicId}
+          userId={bootstrap.userId}
+          shiftId={shift.shiftId}
+          stations={stations}
+          online={view.isOnline}
+          onChanged={view.refresh}
+        />
+      ) : null}
+      {showLine && !focused ? (
+        <section aria-labelledby="volunteer-line-title" className="station-line panel">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="volunteer-line-title" className="type-section-title">
               The line
             </h2>
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="outline" size="sm">
               <Link href="/stations">Open stations</Link>
             </Button>
           </div>
@@ -165,10 +182,7 @@ export function VolunteerClinicDay({
           ) : null}
         </section>
       ) : null}
-      <section
-        aria-labelledby="volunteer-clinic-day"
-        className="border-t-2 border-rule-strong pt-4"
-      >
+      <section aria-labelledby="volunteer-clinic-day" className="panel">
         <h2 id="volunteer-clinic-day" className="type-section-title">
           Your clinic day
         </h2>
@@ -201,7 +215,7 @@ export function VolunteerClinicDay({
                     : 'Use the shift controls above.'
               }
               action={
-                <Button asChild variant="ghost">
+                <Button asChild variant="outline">
                   <Link href="#volunteer-shift-controls">Shift controls</Link>
                 </Button>
               }

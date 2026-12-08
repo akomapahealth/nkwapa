@@ -17,7 +17,7 @@ export function MetricsEventTable({
 }) {
   const headingId = `metrics-${title.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <section className="min-w-0 border-t-2 border-rule-strong pt-3">
+    <section className="panel">
       <h3 id={headingId} className="type-label pt-2.5 text-foreground">
         {title}
       </h3>

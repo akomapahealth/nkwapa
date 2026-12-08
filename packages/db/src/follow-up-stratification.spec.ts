@@ -105,7 +105,7 @@ function withConfig(change: Partial<FollowUpConfig>): FollowUpConfig {
 /* =============================================================================== Config */
 
 describe('the configuration', () => {
-  it('names every open decision from #334 with its proposed default', () => {
+  it('names every decision from #334 with its signed-off value', () => {
     expect(DEFAULT_FOLLOW_UP_CONFIG).toMatchObject({
       bpTargetUnder65: { systolic: 140, diastolic: 90 },
       prediabetesFastingMmol: 5.6,
@@ -116,9 +116,9 @@ describe('the configuration', () => {
       confirmationIntervalDays: 14,
       laboratoryChartEnabled: false,
       asymptomaticSevereAssessmentDays: 7,
-      signedOff: null,
+      signedOff: { by: 'Gilgal and Francis', date: '2026-12-07' },
     });
-    expect(DEFAULT_FOLLOW_UP_CONFIG.version).toMatch(/draft/);
+    expect(DEFAULT_FOLLOW_UP_CONFIG.version).toBe('2026-12-07');
   });
 
   it('uses the same diabetes and low-sugar lines as screening, once converted to mg/dL', () => {

@@ -99,7 +99,7 @@ export function DuplicateComparisonSheet({
           </div>
 
           {onDecide ? (
-            <div className="space-y-3 border-t-2 border-rule-strong pt-4">
+            <div className="space-y-3 panel">
               <h3 className="text-base font-semibold text-foreground">Record your decision</h3>
               <p className="text-sm leading-5 text-muted-foreground">
                 Neither option changes a patient record. Merging is a separate, irreversible step on
@@ -116,7 +116,7 @@ export function DuplicateComparisonSheet({
                 duplicate from the queue permanently and the only way back is the database.
               */}
               {status !== 'OPEN' ? (
-                <Button variant="ghost" className="w-full" onClick={() => onDecide('OPEN')}>
+                <Button variant="outline" className="w-full" onClick={() => onDecide('OPEN')}>
                   Move back to review
                 </Button>
               ) : null}
@@ -140,13 +140,13 @@ export function DuplicateComparisonSheet({
               ) : null}
             </div>
           ) : (
-            <div className="space-y-2 border-t-2 border-rule-strong pt-4">
+            <div className="space-y-2 panel">
               <h3 className="text-base font-semibold text-foreground">Investigation only</h3>
               <p className="text-sm leading-5 text-muted-foreground">
                 Counts and compares only. To record a decision, open this pair in the review queue
                 under All clinics.
               </p>
-              <Button asChild variant="ghost" className="w-full">
+              <Button asChild variant="outline" className="w-full">
                 <Link href="/admin/duplicates">Go to duplicate review</Link>
               </Button>
             </div>

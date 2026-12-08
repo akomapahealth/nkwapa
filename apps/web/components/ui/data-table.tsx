@@ -54,11 +54,8 @@ declare module '@tanstack/table-core' {
   }
 }
 
-/**
- * The workspace's side padding, for content drawn edge to edge on the sheet (`bleed`). Mirrors
- * `<main>` in AppLayout; change both together.
- */
-export const SHEET_GUTTER = 'px-4 compact:px-6 desktop:px-8';
+/** A list card's side padding: rows run to its edges, their text lines up with a section card's. */
+export const SHEET_GUTTER = 'px-4 compact:px-5';
 /* eslint-enable @typescript-eslint/no-unused-vars */
 
 /*
@@ -217,8 +214,8 @@ export function DataTable<TData extends RowData>({
       ) : null}
       <div
         className={cn(
-          'relative min-w-0',
-          bleed ? '-mx-4 compact:-mx-6 desktop:-mx-8' : 'max-w-full',
+          // The table and its phone rows are one card; inside a section card it flattens to a rule.
+          'panel-flush relative max-w-full overflow-hidden',
         )}
       >
         {/* Out of flow, so a refresh cannot move the rows beneath it (MASTER.md section 11). */}
@@ -240,7 +237,7 @@ export function DataTable<TData extends RowData>({
               <fieldset
                 className={cn('min-w-0 border-b border-border pb-2', bleed && SHEET_GUTTER)}
               >
-                <legend className="type-label text-muted-foreground">Sort by</legend>
+                <legend className="type-label pt-3 text-muted-foreground">Sort by</legend>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 px-2">
                   {table.getHeaderGroups().flatMap((group) =>
                     group.headers
@@ -285,11 +282,10 @@ export function DataTable<TData extends RowData>({
         ) : null}
         <div
           className={cn(
-            'border-y border-border bg-card',
             renderMobileRow && 'data-table-grid',
-            // Edge to edge, the first and last cells take the sheet's gutter (pilot `thead th`).
+            // The first and last cells take the card's gutter.
             bleed &&
-              '[&_:is(th,td):first-child]:pl-4 [&_:is(th,td):last-child]:pr-4 compact:[&_:is(th,td):first-child]:pl-6 compact:[&_:is(th,td):last-child]:pr-6 desktop:[&_:is(th,td):first-child]:pl-8 desktop:[&_:is(th,td):last-child]:pr-8',
+              '[&_:is(th,td):first-child]:pl-4 [&_:is(th,td):last-child]:pr-4 compact:[&_:is(th,td):first-child]:pl-5 compact:[&_:is(th,td):last-child]:pr-5',
           )}
         >
           {/* Relative so it clips absolute descendants (sr-only text) that would widen the page. */}

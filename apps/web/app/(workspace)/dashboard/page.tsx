@@ -122,9 +122,8 @@ export default function DashboardPage() {
       <Button
         type="button"
         aria-label="Refresh"
-        variant="ghost"
+        variant="outline"
         size="sm"
-        className="text-muted-foreground hover:text-foreground"
         onClick={() => void fetchDashboard(true)}
         disabled={loading}
       >

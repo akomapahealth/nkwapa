@@ -80,7 +80,7 @@ export function StaleDataNotice({
             type="button"
             variant="outline"
             size="sm"
-            className="shrink-0 self-start bg-background"
+            className="shrink-0 self-start"
             onClick={onRefresh}
             disabled={isRefreshing}
           >

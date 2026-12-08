@@ -516,6 +516,14 @@ enum ReadinessToQuit {
 // and mirrored here. hypertension-schema.spec.ts fails if the two drift.
 // ---------------------------------------------------------------------------
 
+/// "When was it last checked before today?" Null when not asked.
+enum LastCheckedRecall {
+  NEVER
+  WITHIN_12_MONTHS
+  OVER_12_MONTHS
+  UNKNOWN
+}
+
 enum NkwapaAnswer {
   NOT_ASSESSED
   YES
@@ -1155,8 +1163,12 @@ model Patient {
   dob        DateTime?
   sex        Sex       @default(UNKNOWN)
 
-  phoneE164 String? @db.VarChar(32) // enforce E.164 in app layer
-  email     String? @db.VarChar(320)
+  phoneE164      String? @db.VarChar(32) // enforce E.164 in app layer
+  /// Someone who can pass on a message when the patient's own phone fails: a contact detail of a
+  /// third person, never exported for research or shown in the patient portal.
+  altPhoneE164   String? @db.VarChar(32)
+  altContactName String? @db.VarChar(120)
+  email          String? @db.VarChar(320)
 
   nationalIdType       NationalIdType
   nationalIdCiphertext String // app-layer encryption output
@@ -1191,7 +1203,7 @@ model Patient {
   currentRiskTier         FollowUpTier?
 
   /// A training chart (2026-11-21): kept out of reports, research and outreach. Set by a director.
-  isDemo Boolean @default(false)
+  isDemo        Boolean   @default(false)
   /// When a practice session last cleared this demo chart (#410): open check-ins cancelled, drafts deleted.
   demoClearedAt DateTime?
 
@@ -1696,6 +1708,12 @@ model Vitals {
   weightKg Float?
   heightCm Float?
   bmi      Float?
+  /// Waist circumference (research metrics, 2026-12-07). An input to the African Diabetes Risk
+  /// Score, which uses an African cut-point, not the European 94 cm.
+  waistCm  Float?
+
+  /// When the BP was last checked before today, as the patient recalls it: the first-timer count.
+  bpLastChecked LastCheckedRecall?
 
   notes String? @db.Text
 
@@ -1738,9 +1756,13 @@ model DiabetesScreening {
   clinicId    String @db.Uuid
   encounterId String @unique @db.Uuid
 
-  glucoseMgDl  Int?
-  glucoseType  GlucoseType @default(UNKNOWN)
-  hba1cPercent Float?
+  glucoseMgDl        Int?
+  glucoseType        GlucoseType        @default(UNKNOWN)
+  hba1cPercent       Float?
+  /// Hours since the patient last ate or drank, to read a random glucose (research metrics).
+  hoursSinceMeal     Int?
+  /// When blood sugar was last checked before today, as recalled: the first-timer count.
+  glucoseLastChecked LastCheckedRecall?
 
   symptoms               DiabetesSymptom[] @default([])
   symptomsJson           String?           @db.Text
@@ -3419,10 +3441,13 @@ enum FollowUpNotReachedReason {
   OTHER
 }
 
-/// DECEASED, MOVED and OPTED_OUT also stop new contacts until the patient is next seen in person.
+/// DECEASED, MOVED, TRANSFERRED and OPTED_OUT also stop new contacts until the patient is next
+/// seen in person. DECEASED and TRANSFERRED also take the patient off the follow-up register.
 enum FollowUpCancelReason {
   DECEASED
   MOVED
+  /// Now gets care at another facility: not lost to follow-up.
+  TRANSFERRED
   OPTED_OUT
   NOT_NEEDED
 }

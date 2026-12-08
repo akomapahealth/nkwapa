@@ -118,7 +118,7 @@ export function OtherClinicsSection({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-destructive"
+                        className="border-input bg-card text-destructive hover:bg-destructive-surface"
                         disabled={disabled}
                         onClick={() => setDiscarding(queue)}
                       >

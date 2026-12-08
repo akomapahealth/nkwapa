@@ -136,6 +136,14 @@
     "./follow-up-stratification": {
       "types": "./dist/src/follow-up-stratification.d.ts",
       "default": "./dist/src/follow-up-stratification.js"
+    },
+    "./follow-up-explain": {
+      "types": "./dist/src/follow-up-explain.d.ts",
+      "default": "./dist/src/follow-up-explain.js"
+    },
+    "./research-outcomes": {
+      "types": "./dist/src/research-outcomes.d.ts",
+      "default": "./dist/src/research-outcomes.js"
     }
   },
   "scripts": {
@@ -147,7 +155,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "libphonenumber-js": "^1.13.16",
+    "libphonenumber-js": "^1.13.18",
     "pg": "^8.23.1"
   },
   "devDependencies": {

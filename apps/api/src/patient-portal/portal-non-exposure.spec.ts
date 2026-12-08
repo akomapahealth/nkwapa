@@ -51,6 +51,9 @@ describe('the patient portal gained no clinical-records data', () => {
     'residentialLandmark',
     'residentialLatitude',
     'residentialLongitude',
+    // A third person's contact details
+    'altPhoneE164',
+    'altContactName',
   ];
 
   it.each(FORBIDDEN)('does not reference %s anywhere', (identifier) => {

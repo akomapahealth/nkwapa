@@ -22,7 +22,7 @@ From `docs/design-system/MASTER.md` and `app/globals.css`, retinted by UI refres
 
 | Use                  | Token                        | Value                          |
 | -------------------- | ---------------------------- | ------------------------------ |
-| Canvas (teal-tinted) | `--background`               | `180 23.8% 95.9%` (`#F2F7F7`)  |
+| Canvas (teal-tinted) | `--background`               | `184 28% 93%` (`#E8F1F2`)      |
 | Teal band, buttons   | `--primary`                  | `188 100% 27%` (logo teal, AA) |
 | Gold highlight       | `--secondary`                | `47 100% 55%` (logo gold)      |
 | Pale teal band       | `--accent`                   | `186.3 46.3% 92%` (`#E1F2F4`)  |

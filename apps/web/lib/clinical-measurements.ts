@@ -74,8 +74,20 @@ export type VitalsFormValues = {
   bodyUnit: BodyMeasureUnit;
   /** What the record held, so a value shown rounded in lb or ft and in is saved unchanged. */
   stored?: { weightKg: number | null; heightCm: number | null };
+  /** Centimetres. Optional so callers that predate it need not set it. */
+  waist?: string;
+  /** LastCheckedRecall, or '' when not asked. */
+  bpLastChecked?: string;
   notes: string;
 };
+
+/** "When was it last checked before today?" (research metrics); '' is not asked. */
+export const LAST_CHECKED_RECALLS = [
+  'NEVER',
+  'WITHIN_12_MONTHS',
+  'OVER_12_MONTHS',
+  'UNKNOWN',
+] as const;
 
 /** Weight in stored kg; null when empty, NaN when not a number. */
 export function vitalsWeightKg(vitals: VitalsFormValues): number | null {
@@ -181,6 +193,8 @@ export function validateClinicalMeasurements(
     vitals.bodyUnit,
   );
   if (heightError) errors.height = heightError;
+  // shortcut: waist is entered in cm even in a US-units clinic; convert like height if one asks.
+  validateRange(errors, 'waist', optionalNumber(vitals.waist ?? ''), 40, 200, 'Waist');
 
   const temperatureValue = optionalNumber(vitals.temperatureValue);
   if (temperatureValue != null) {
@@ -280,6 +294,8 @@ export async function saveClinicalMeasurementsOffline(params: {
     weightKg: vitalsWeightKg(params.vitals) ?? undefined,
     heightCm: vitalsHeightCm(params.vitals) ?? undefined,
     bmi: derivedBmi(params.vitals) ?? undefined,
+    waistCm: optionalNumber(params.vitals.waist ?? '') ?? undefined,
+    bpLastChecked: params.vitals.bpLastChecked || undefined,
     notes: params.vitals.notes.trim() || undefined,
     createdAt: params.existingVitals?.createdAt ?? now,
     updatedAt: now,
@@ -328,6 +344,8 @@ export async function saveClinicalMeasurementsOffline(params: {
     // Stored units only: lb and ft/in never reach the outbox.
     weightKg: vitalsWeightKg(params.vitals),
     heightCm: vitalsHeightCm(params.vitals),
+    waistCm: optionalNumber(params.vitals.waist ?? ''),
+    bpLastChecked: params.vitals.bpLastChecked || null,
     notes: params.vitals.notes.trim() || null,
   };
   const vitalsRecord = sections
@@ -383,7 +401,7 @@ function pickSectionErrors(
     sections.flatMap((section) => [
       ...VITALS_SECTION_INPUT_FIELDS[section],
       // The form's own names for what it sends as weightKg and heightCm.
-      ...(section === 'anthropometry' ? ['weight', 'height'] : []),
+      ...(section === 'anthropometry' ? ['weight', 'height', 'waist'] : []),
     ]),
   );
   return Object.fromEntries(Object.entries(errors).filter(([field]) => allowed.has(field)));

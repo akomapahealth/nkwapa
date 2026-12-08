@@ -299,7 +299,7 @@ export function PrescriptionForm({
         {selectedDrug ? (
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">{selectedDrug.name}</span>
-            <Button variant="ghost" size="sm" onClick={() => setSelectedDrug(null)}>
+            <Button variant="outline" size="sm" onClick={() => setSelectedDrug(null)}>
               Change
             </Button>
           </div>
@@ -431,7 +431,7 @@ export function PrescriptionForm({
         />
       </div>
       {acknowledgementRequired ? (
-        <div className="flex items-start gap-3 rounded-lg border border-warning/35 bg-warning/10 p-3">
+        <div className="flex items-start gap-3 rounded-lg border border-warning/35 bg-warning-surface p-3">
           <Checkbox
             id="prescription-allergy-acknowledgement"
             checked={allergyAcknowledged}

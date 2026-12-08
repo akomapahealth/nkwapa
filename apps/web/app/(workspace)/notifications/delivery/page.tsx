@@ -568,7 +568,7 @@ export default function RemindersPage() {
             />
           ) : (
             <>
-              <div className="-mx-4 divide-y divide-border border-y border-border compact:-mx-6 md:hidden">
+              <div className="panel-flush divide-y divide-border overflow-hidden md:hidden">
                 {rows.map((row) => (
                   <article key={row.id} className={`py-4 ${SHEET_GUTTER}`}>
                     <div className="flex items-start justify-between gap-3">

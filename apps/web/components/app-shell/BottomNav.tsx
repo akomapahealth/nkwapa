@@ -190,7 +190,7 @@ export function BottomNav({
           {!portal ? (
             <button
               type="button"
-              className="flex min-h-11 w-full items-center gap-3 rounded-md border border-input bg-background px-3 text-left text-base text-muted-foreground transition-colors duration-fast hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 w-full items-center gap-3 rounded-md border border-input bg-card px-3 text-left text-base text-muted-foreground transition-colors duration-fast hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => {
                 searchAfterClose.current = true;
                 setOpen(false);

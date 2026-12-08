@@ -95,7 +95,7 @@ export function VolunteerDashboard({
         />
       </div>
 
-      <section className="space-y-3 border-t-2 border-rule-strong pt-3">
+      <section className="space-y-3 panel">
         <h3 className="type-label pt-2.5 text-foreground">Quick actions</h3>
         <DashboardActionRow
           actions={[

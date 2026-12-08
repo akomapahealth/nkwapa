@@ -19,6 +19,7 @@ import {
   SyncOperation,
   TemperatureSource,
   TobaccoUseStatus,
+  LastCheckedRecall,
 } from '@prisma/client';
 import {
   averageBpReadings,
@@ -64,6 +65,8 @@ type NormalizedVitals = {
   weightKg: number | null;
   heightCm: number | null;
   bmi: number | null;
+  waistCm: number | null;
+  bpLastChecked: LastCheckedRecall | null;
   notes: string | null;
 };
 
@@ -505,6 +508,8 @@ export class ClinicalMeasurementsService {
       weightKg: input.weightKg ?? null,
       heightCm: input.heightCm ?? null,
       bmi: computeBmi(input.weightKg, input.heightCm),
+      waistCm: input.waistCm ?? null,
+      bpLastChecked: input.bpLastChecked ?? null,
       notes: input.notes?.trim() || null,
     };
   }

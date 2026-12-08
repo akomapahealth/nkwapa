@@ -36,10 +36,10 @@ import { EXPORT_STATUS_STYLES } from './research-status';
 import { formatOpsDay, formatOpsDateTime } from '@/lib/ops';
 
 const SCHEDULE_STATUS_STYLES: Record<ResearchScheduleStatus, string> = {
-  PENDING_APPROVAL: 'border-warning/25 bg-warning/10 text-warning-ink',
-  ACTIVE: 'border-success/25 bg-success/10 text-success-ink',
+  PENDING_APPROVAL: 'border-warning/25 bg-warning-surface text-warning-ink',
+  ACTIVE: 'border-success/25 bg-success-surface text-success-ink',
   PAUSED: 'border-border bg-muted text-muted-foreground',
-  EXPIRED: 'border-warning/25 bg-warning/10 text-warning-ink',
+  EXPIRED: 'border-warning/25 bg-warning-surface text-warning-ink',
   REVOKED: 'border-border bg-muted text-muted-foreground',
 };
 
@@ -421,7 +421,7 @@ function ScheduleCard({
             </Button>
           ) : null}
           {canRequest && context.researchEnabled ? (
-            <Button size="sm" variant="ghost" onClick={onEdit} disabled={busy} className="gap-2">
+            <Button size="sm" variant="outline" onClick={onEdit} disabled={busy} className="gap-2">
               <Pencil aria-hidden="true" className="h-4 w-4" />
               Edit
             </Button>

@@ -51,10 +51,7 @@ export function PrescriptionPanel({
 
   return (
     // A ruled section on the sheet, like the clinical note above it (R4.1), not a card.
-    <section
-      aria-labelledby="prescriptions-title"
-      className="space-y-5 border-t-2 border-rule-strong pt-4"
-    >
+    <section aria-labelledby="prescriptions-title" className="space-y-5 panel">
       <div>
         <h2 id="prescriptions-title" className="type-section-title text-foreground">
           Prescriptions

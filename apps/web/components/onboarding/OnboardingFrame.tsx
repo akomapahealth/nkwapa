@@ -82,7 +82,7 @@ export function InvitationNotFound({
     },
   ];
   return (
-    <section aria-labelledby="no-invite-title" className="border-t-2 border-rule-strong">
+    <section aria-labelledby="no-invite-title" className="panel">
       <h2 id="no-invite-title" className="type-section-title pb-1 pt-4">
         {journey === 'staff' ? 'No open invitation found' : 'No pending invitation found'}
       </h2>

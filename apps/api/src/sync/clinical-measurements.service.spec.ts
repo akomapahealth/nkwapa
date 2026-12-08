@@ -525,10 +525,23 @@ describe('ClinicalMeasurementsService', () => {
         patientPositionOther: null,
         cuffSize: null,
         cuffSizeOther: null,
+        bpLastChecked: null,
       });
       expect(update).not.toHaveProperty('weightKg');
       expect(update).not.toHaveProperty('bmi');
       expect(tx.tobaccoScreening.upsert).not.toHaveBeenCalled();
+    });
+
+    it('keeps the waist with weight and height (research metrics)', async () => {
+      const { service, tx } = createHarness();
+      await apply(
+        service,
+        sectioned(['anthropometry'], { weightKg: 70, heightCm: 170, waistCm: 88.5 }),
+      );
+      expect(tx.vitals.upsert.mock.calls[0][0].update).toMatchObject({ waistCm: 88.5 });
+      await expect(
+        service.validateAndNormalize(sectioned(['anthropometry'], { waistCm: 20 })),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('writes anthropometry with a derived BMI and leaves blood pressure alone', async () => {
@@ -536,7 +549,7 @@ describe('ClinicalMeasurementsService', () => {
       await apply(service, sectioned(['anthropometry'], { weightKg: 70, heightCm: 170 }));
 
       const { update } = tx.vitals.upsert.mock.calls[0][0];
-      expect(update).toEqual({ weightKg: 70, heightCm: 170, bmi: 24.2 });
+      expect(update).toEqual({ weightKg: 70, heightCm: 170, bmi: 24.2, waistCm: null });
     });
 
     it('lets two stations record in either order without erasing each other', async () => {
@@ -600,7 +613,7 @@ describe('ClinicalMeasurementsService', () => {
       const normalized = await service.validateAndNormalize(
         sectioned(['anthropometry'], { weightKg: 70, heightCm: 170, systolicBp: null }),
       );
-      expect(normalized.vitals).toEqual({ weightKg: 70, heightCm: 170, bmi: 24.2 });
+      expect(normalized.vitals).toEqual({ weightKg: 70, heightCm: 170, bmi: 24.2, waistCm: null });
     });
 
     it('keeps version 1 bundles as a full replace', async () => {

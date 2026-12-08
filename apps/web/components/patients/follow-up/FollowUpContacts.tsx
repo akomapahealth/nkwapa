@@ -35,7 +35,7 @@ export function FollowUpContacts({
   if (!data || (data.open.length === 0 && data.attempts.length === 0)) return null;
 
   return (
-    <section aria-labelledby="follow-up-contacts-heading" className="space-y-3">
+    <section aria-labelledby="follow-up-contacts-heading" className="panel space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="follow-up-contacts-heading" className="type-section-title">
           Follow-up contacts
@@ -50,12 +50,9 @@ export function FollowUpContacts({
         ) : null}
       </div>
       {data.open.length > 0 ? (
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="divide-y divide-border">
           {data.open.map((contact) => (
-            <li
-              key={contact.id}
-              className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3"
-            >
+            <li key={contact.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
               <span className="font-medium text-foreground">
                 {CONTACT_MODE_LABELS[contact.mode]}
               </span>
@@ -86,12 +83,9 @@ export function FollowUpContacts({
           <summary className="cursor-pointer text-sm font-medium text-foreground">
             {data.attempts.length} recorded {data.attempts.length === 1 ? 'attempt' : 'attempts'}
           </summary>
-          <ol className="mt-2 divide-y divide-border rounded-lg border border-border">
+          <ol className="mt-2 divide-y divide-border">
             {data.attempts.map((attempt) => (
-              <li
-                key={attempt.id}
-                className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3"
-              >
+              <li key={attempt.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
                 <span className="font-medium text-foreground">
                   {CONTACT_OUTCOME_LABELS[attempt.outcome]}
                   {attempt.notReachedReason

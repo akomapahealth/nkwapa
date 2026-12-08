@@ -1,4 +1,4 @@
-import { lineFlagReading, suggestedHandoffNote } from './LineFlags';
+import { lineFlagReading, lineFlagRule, suggestedHandoffNote } from './LineFlags';
 
 jest.mock('@/lib/bootstrap-context', () => ({ useClinicUnits: () => ({ glucoseUnit: 'MG_DL' }) }));
 
@@ -17,5 +17,12 @@ describe('line flag wording (#415)', () => {
       'BP 184/112, refer today; Glucose 216 mg/dL, repeat at review',
     );
     expect(suggestedHandoffNote([], 'MG_DL')).toBe('');
+  });
+
+  it('names the line each flag crossed, from the shared rules', () => {
+    expect(lineFlagRule(crisis, 'MG_DL')).toBe('180/110 or higher, or high with a danger symptom');
+    expect(lineFlagRule(glucose, 'MMOL_L')).toBe(
+      'Fasting 7.0 mmol/L or other 11.1 mmol/L and up: confirm at review',
+    );
   });
 });

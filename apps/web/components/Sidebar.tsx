@@ -25,7 +25,7 @@ export function Sidebar({
       id="workspace-sidebar"
       aria-label="Workspace navigation"
       className={cn(
-        'hidden w-[76px] shrink-0 bg-background text-foreground compact:block',
+        'hidden w-[76px] shrink-0 bg-sidebar text-foreground compact:block',
         animate
           ? 'desktop:transition-[width] desktop:duration-base desktop:ease-drawer'
           : 'transition-none',

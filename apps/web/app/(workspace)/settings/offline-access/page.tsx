@@ -267,7 +267,7 @@ function ThisDeviceOn({
         </p>
         <Button
           variant="outline"
-          className="ml-auto text-destructive"
+          className="ml-auto border-input bg-card text-destructive hover:bg-destructive-surface"
           disabled={busy || disabled}
           onClick={() => void turnOff()}
         >

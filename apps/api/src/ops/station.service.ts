@@ -371,6 +371,14 @@ export class StationService {
           message: 'Start a shift before choosing a station',
         });
       }
+      if (
+        isApiFeatureEnabled('stationFocus') &&
+        shift.roleAtShift === 'VOLUNTEER' &&
+        stationId !== shift.stationId
+      ) {
+        const held = await this.heldVisit(tx, clinicId, actor.userId);
+        if (held) throw this.alreadyHolding(held, 'Hand on or release your patient first.');
+      }
       if (stationId) {
         // Held until commit, so a station closing at the same moment waits and then clears this.
         await lockForTransaction(tx, `clinic-stations:${clinicId}`);
@@ -914,9 +922,23 @@ export class StationService {
     if (!visit || visit.clinicId !== clinicId) throw this.visitNotFound();
     const timeline = await this.getTimeline(clinicId, visit.patientCheckInId);
     const corrections = await this.performerCorrections(clinicId, [visit]);
+    // Flags carry on: what the patient's previous check-in raised is shown at this one.
+    const previous = await this.prisma.patientCheckIn.findFirst({
+      where: {
+        clinicId,
+        patientId: visit.patientCheckIn.patient.id,
+        checkedInAt: { lt: visit.patientCheckIn.checkedInAt },
+      },
+      orderBy: { checkedInAt: 'desc' },
+      select: { checkedInAt: true, lineFlags: true },
+    });
+    const previousFlags = previous ? parseLineFlags(previous.lineFlags) : [];
     return {
       ...this.toVisit(visit, undefined, corrections.get(visit.id)),
       timeline: timeline.items,
+      lastScreening: previousFlags.length
+        ? { checkedInAt: previous!.checkedInAt.toISOString(), lineFlags: previousFlags }
+        : null,
     };
   }
 
@@ -1004,6 +1026,7 @@ export class StationService {
       select: { stationId: true },
     });
     if (!shift || shift.stationId !== visit.stationId) return null;
+    if (await this.focusConflict(tx, clinicId, visit.id, userId, 'self')) return null;
     return this.claimInTx(tx, clinicId, visit.id, userId, userId, context);
   }
 
@@ -1021,9 +1044,11 @@ export class StationService {
     context: StationWriteContext = {},
   ) {
     await this.requireActiveShift(clinicId, actor.userId);
-    const visit = await this.prisma.$transaction((tx) =>
-      this.claimInTx(tx, clinicId, visitId, actor.userId, actor.userId, context),
-    );
+    const visit = await this.prisma.$transaction(async (tx) => {
+      const conflict = await this.focusConflict(tx, clinicId, visitId, actor.userId, 'self');
+      if (conflict) throw conflict;
+      return this.claimInTx(tx, clinicId, visitId, actor.userId, actor.userId, context);
+    });
     return this.toVisit(visit);
   }
 
@@ -1033,24 +1058,41 @@ export class StationService {
    *
    * This is the same claim a volunteer makes for themselves, only made on their behalf, so it
    * races a self-claim exactly as two self-claims race each other: whichever update reaches the
-   * QUEUED row first wins and the other is told who has the patient. An assignee who is already
-   * with someone is allowed; the board shows how many patients each person holds, and a doctor
-   * reviewing several at once is normal.
+   * QUEUED row first wins and the other is told who has the patient. A doctor reviewing several
+   * at once is normal. With station focus on, a volunteer holds one patient at a time, so giving a
+   * second one to a volunteer who is still with someone needs `override`, which is audited.
    */
   async assign(
     clinicId: string,
     visitId: string,
     assigneeUserId: string,
     actor: StationActor,
-    context: StationWriteContext = {},
+    context: StationWriteContext & { override?: boolean } = {},
   ) {
     this.requireManage(actor);
     await this.requireAssignableStaff(clinicId, assigneeUserId);
-    const visit = await this.prisma.$transaction((tx) =>
-      this.claimInTx(tx, clinicId, visitId, assigneeUserId, actor.userId, context, {
-        assignedByUserId: actor.userId,
-      }),
-    );
+    const visit = await this.prisma.$transaction(async (tx) => {
+      const conflict = await this.focusConflict(tx, clinicId, visitId, assigneeUserId, 'assign');
+      if (conflict && !context.override) throw conflict;
+      const claimed = await this.claimInTx(
+        tx,
+        clinicId,
+        visitId,
+        assigneeUserId,
+        actor.userId,
+        context,
+        { assignedByUserId: actor.userId },
+      );
+      if (conflict) {
+        await this.audit(tx, clinicId, actor.userId, context, {
+          action: 'STATION.ASSIGN.OVERRIDE',
+          entityType: 'PatientStationVisit',
+          entityId: visitId,
+          afterJson: JSON.stringify({ assigneeUserId, alreadyHolding: conflict.getResponse() }),
+        });
+      }
+      return claimed;
+    });
     // Who assigned, never which patient (#250).
     if (assigneeUserId !== actor.userId) {
       this.push?.notify([assigneeUserId], {
@@ -1875,6 +1917,89 @@ export class StationService {
       if (!latest.has(visit.patientCheckInId)) latest.set(visit.patientCheckInId, visit);
     }
     return latest;
+  }
+
+  /**
+   * Station focus: a volunteer on shift takes patients only at their own station, one at a time.
+   * Returns the conflict rather than throwing, so "register and start" can just leave the patient
+   * in the line. The advisory lock makes two taps at once wait for each other, so the second sees
+   * the first patient as held. Doctors and managers are not limited: reviewing several is normal.
+   */
+  private async focusConflict(
+    tx: TxClient,
+    clinicId: string,
+    visitId: string,
+    userId: string,
+    mode: 'self' | 'assign',
+  ): Promise<ConflictException | null> {
+    if (!isApiFeatureEnabled('stationFocus')) return null;
+    const shift = await tx.staffShift.findFirst({
+      where: { clinicId, userId, status: 'ACTIVE' },
+      select: { roleAtShift: true, stationId: true },
+    });
+    if (!shift || shift.roleAtShift !== 'VOLUNTEER') return null;
+    await lockForTransaction(tx, `station-holder:${clinicId}:${userId}`);
+    const held = await this.heldVisit(tx, clinicId, userId, visitId);
+    if (held) {
+      return this.alreadyHolding(
+        held,
+        mode === 'self'
+          ? `Finish with ${held.firstName ?? 'your patient'} first.`
+          : 'This volunteer is still with a patient.',
+      );
+    }
+    if (mode === 'self') {
+      const visit = await tx.patientStationVisit.findFirst({
+        where: { id: visitId, clinicId },
+        select: { stationId: true },
+      });
+      if (visit && visit.stationId !== shift.stationId) {
+        return new ConflictException({
+          code: 'NOT_YOUR_STATION',
+          message: shift.stationId
+            ? 'This patient is waiting at another station.'
+            : 'Choose your station before taking a patient.',
+        });
+      }
+    }
+    return null;
+  }
+
+  /** The patient this person is with now, other than `exceptVisitId`. */
+  private async heldVisit(
+    tx: TxClient,
+    clinicId: string,
+    userId: string,
+    exceptVisitId?: string,
+  ): Promise<{ visitId: string; firstName: string | null } | null> {
+    // Today's line only, as the board shows it: a hold left open on an earlier day must not
+    // block a volunteer with nothing on the board to release.
+    const day = await this.dayWindow(clinicId);
+    const held = await tx.patientStationVisit.findFirst({
+      where: {
+        clinicId,
+        claimedByUserId: userId,
+        status: 'IN_PROGRESS',
+        patientCheckIn: { checkedInAt: { gte: day.start, lte: day.end } },
+        ...(exceptVisitId ? { NOT: { id: exceptVisitId } } : {}),
+      },
+      orderBy: { claimedAt: 'asc' },
+      select: {
+        id: true,
+        patientCheckIn: { select: { patient: { select: { firstName: true } } } },
+      },
+    });
+    if (!held) return null;
+    return { visitId: held.id, firstName: held.patientCheckIn.patient.firstName };
+  }
+
+  private alreadyHolding(held: { visitId: string; firstName: string | null }, message: string) {
+    return new ConflictException({
+      code: 'ALREADY_HOLDING_PATIENT',
+      message,
+      // Under details: the exception filter drops any other extra key.
+      details: { heldVisitId: held.visitId },
+    });
   }
 
   private async requireActiveShift(clinicId: string, userId: string) {

@@ -139,6 +139,8 @@ export interface OnShiftStaff {
 
 export interface StationVisitDetail extends StationVisit {
   timeline: StationVisit[];
+  /** Red flags the patient's previous check-in raised; absent from older servers and copies. */
+  lastScreening?: { checkedInAt: string; lineFlags: LineFlag[] } | null;
 }
 
 export interface CompleteVisitResult {
@@ -670,6 +672,9 @@ export const closeClinicDay = (clinicId: string, date: string, getToken: GetToke
     getToken,
     { method: 'POST' },
   );
+
+/** The day summary page for a clinic day. The date is encoded, since it can come from an input. */
+export const daySummaryHref = (date: string) => `/stations/day/${encodeURIComponent(date)}`;
 
 export const cancelCheckIn = (
   clinicId: string,

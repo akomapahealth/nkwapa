@@ -69,6 +69,8 @@ describe('saveGlucoseReadingOffline', () => {
           glucoseMgDl: 210,
           glucoseType: 'RANDOM',
           collectedAt: '2026-10-07T09:00:00.000Z',
+          hoursSinceMeal: null,
+          glucoseLastChecked: null,
         },
       }),
     );

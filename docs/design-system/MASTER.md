@@ -80,10 +80,10 @@ Layered Clinical Workspace (UI refresh R1.1). The values below mirror the as-bui
 
 | Token                        | Value               | Hex       | Used for                         | Contrast                    |
 | ---------------------------- | ------------------- | --------- | -------------------------------- | --------------------------- |
-| `--background`               | `180 23.8% 95.9%`   | `#F2F7F7` | Page canvas                      | 14.04:1 with `--foreground` |
-| `--card` / `--popover`       | `0 0% 100%`         | `#FFFFFF` | The one sheet, panels, popovers  | 15.18:1                     |
-| `--sidebar`                  | `180 23.8% 95.9%`   | `#F2F7F7` | Nav rail (the canvas itself)     | 14.04:1                     |
-| `--sidebar-border`           | `190.9 18% 88%`     | `#DBE4E6` | Sidebar edge, group dividers     | decorative                  |
+| `--background`               | `184 28% 93%`       | `#E8F1F2` | The page                         | 13.27:1 with `--foreground` |
+| `--card` / `--popover`       | `0 0% 100%`         | `#FFFFFF` | Section cards, chrome, popovers  | 15.18:1                     |
+| `--sidebar`                  | `0 0% 100%`         | `#FFFFFF` | Nav rail and gutter              | 15.18:1                     |
+| `--sidebar-border`           | `190.9 18% 84%`     | `#CFDBDE` | Sidebar edge, group dividers     | decorative                  |
 | `--sidebar-muted-foreground` | `197.5 12.4% 38%`   | `#55666D` | Sidebar group labels             | 5.55:1                      |
 | `--muted` / `--surface-2`    | `180 23.1% 97.5%`   | `#F7FAFA` | Table headers, recessed fills    | 5.72:1 muted text on        |
 | `--accent` / `--selected`    | `186.3 46.3% 92%`   | `#E1F2F4` | Row hover, selected row          | 4.53:1 action teal on       |
@@ -91,7 +91,9 @@ Layered Clinical Workspace (UI refresh R1.1). The values below mirror the as-bui
 | `--gold-surface`             | `46.7 100% 92.9%`   | `#FFF7DB` | Highlight such as a "new" marker | 6.31:1 with `--gold-ink`    |
 | `--deep`                     | `190.2 74.7% 17.1%` | `#0B414C` | One high-emphasis brand surface  | 11.18:1 white on            |
 
-**One white sheet on a teal-tinted canvas.** The cream canvas and the separate mint sidebar are retired. The rail sits on the canvas and the white sheet beside it is what separates the panels, which keeps #66's requirement that the sidebar read as distinct without a tinted panel. Sidebar text can use the standard foreground tokens again; `--sidebar-muted-foreground` stays as an alias so call sites need not change.
+**Section cards on a tinted page (owner decision, 2026-11-29).** The single white sheet is retired: white buttons and ruled sections on it could not be told apart from the page. The page is tinted, every titled section is a white card on it (`.panel`, section 8), and the rail, header and bottom nav are white chrome. 93% is the floor for the page: below it `--primary` and `--destructive` fall under 4.5:1 as text.
+
+History (R1.1): The cream canvas and the separate mint sidebar are retired. The rail sits on the canvas and the white sheet beside it is what separates the panels, which keeps #66's requirement that the sidebar read as distinct without a tinted panel. Sidebar text can use the standard foreground tokens again; `--sidebar-muted-foreground` stays as an alias so call sites need not change.
 
 ### Ink
 
@@ -107,18 +109,18 @@ Layered Clinical Workspace (UI refresh R1.1). The values below mirror the as-bui
 | ------------- | ---------------- | --------- | ---------------------------------- | --------------------------- |
 | `--primary`   | `188 100% 27%`   | `#00778A` | Primary buttons, active nav, links | 5.22:1 white on             |
 | `--secondary` | `47 100% 55%`    | `#FFCD1A` | Brand accent, highlights           | 9.90:1 dark ink on          |
-| `--ring`      | `188 100% 27%`   | `#00778A` | Focus ring                         | 4.83:1 on canvas            |
+| `--ring`      | `188 100% 27%`   | `#00778A` | Focus ring                         | 4.57:1 on canvas            |
 | `--brand`     | `188.1 100% 32%` | `#008DA3` | Logo teal, decoration only         | 3.93:1 on white: never text |
 
-`--primary` also passes as _text_: 4.83:1 on canvas, **4.98:1 on `--muted`** and 4.53:1 on `--selected`. That second pairing matters because `DataTable` sets column headers on `--muted`, so teal header links land there.
+`--primary` also passes as _text_: 4.57:1 on the page, **4.98:1 on `--muted`** and 4.53:1 on `--selected`. That second pairing matters because `DataTable` sets column headers on `--muted`, so teal header links land there.
 
 ### Status
 
-| Token           | Value         | Hex       | Used for                         | Contrast                                  |
-| --------------- | ------------- | --------- | -------------------------------- | ----------------------------------------- |
-| `--success`     | `152 65% 30%` | `#1B7E50` | In range, synced, cosigned       | 5.05:1 white on                           |
-| `--warning`     | `32 90% 48%`  | `#E9820C` | Out of range, expiring, unsynced | 5.39:1 dark ink on                        |
-| `--destructive` | `0 72% 49%`   | `#D72323` | Critical values, delete, merge   | 5.06:1 white on, 4.68:1 as text on canvas |
+| Token           | Value         | Hex       | Used for                         | Contrast                                |
+| --------------- | ------------- | --------- | -------------------------------- | --------------------------------------- |
+| `--success`     | `152 65% 30%` | `#1B7E50` | In range, synced, cosigned       | 5.05:1 white on                         |
+| `--warning`     | `32 90% 48%`  | `#E9820C` | Out of range, expiring, unsynced | 5.39:1 dark ink on                      |
+| `--destructive` | `0 72% 48%`   | `#D32222` | Critical values, delete, merge   | 5.24:1 white on, 4.58:1 as text on page |
 
 **Warning is orange, not amber, because the brand accent is gold.** If warning shared hue 47 with `--secondary`, a warning badge would be indistinguishable from decorative brand furniture. At hue 32 the separation is **ΔE 24.2**, 23° apart in Lab hue.
 
@@ -140,7 +142,7 @@ The tinted badge pattern is `bg-<token>/12` plus `text-<token>-ink`.
 
 **Blood-pressure severity (R1.3, audit A8).** One map, `HYPERTENSION_BADGE_VARIANTS` in `lib/hypertension.ts`, feeds `statusVariant()` and the hypertension history panel: Normal and Elevated neutral, Stage 1 `warning`, Stage 2 `severe` (`--severe-surface` / `--severe-ink`, hue 20, 5.67:1 light, 6.72:1 dark), Crisis filled `destructive`. The text label always names the stage, so the scale never relies on colour alone. The classifier and saved values are unchanged. The dashboard distribution chart (`HYPERTENSION_TONES`) follows the same ladder for the stages: Stage 1 `warning`, Stage 2 `severe` (bar fill `--severe`, 4.34:1 on the card), Crisis `destructive`; Normal stays success green and Elevated warning there, because a chart needs Normal to differ from Not classified. The station results summary shows the stage as the same tag.
 
-**Panels (R1.3).** `Card` is the bordered panel on the one white sheet: 12px radius, 1px `--border`, `--card` fill, no shadow. Panels sit side by side or in sequence. Never nest a `Card` in a `Card`.
+**Panels (2026-11-29).** `.panel` (globals.css) is the section card: 12px radius, 1px `--border`, `--card` fill, one contact shadow (`--elevation-card`), 16px padding (20px from 600px). `.panel-flush` is the same card without padding, for tables and lists that run to its edges; `Card` is built on it. A panel inside a panel, dialog or sheet flattens to a hairline in CSS, so shared components never make a box in a box. Page headers, metric chips and filter bars sit on the page.
 
 **All four statuses have an ink token.** Destructive did not until #94, and it was the one status
 still using its fill as text on its own tint, on nine surfaces including
@@ -176,8 +178,8 @@ a clinician reads before prescribing.
 
 | Token      | Value           | Hex       | Used for                        | On canvas                         |
 | ---------- | --------------- | --------- | ------------------------------- | --------------------------------- |
-| `--border` | `190.9 18% 88%` | `#DBE4E6` | Decorative dividers, card edges | 1.29:1 on white — exempt          |
-| `--input`  | `200 15% 52%`   | `#728B97` | **Every form control boundary** | 3.59:1 on white, 3.33:1 on canvas |
+| `--border` | `190.9 18% 84%` | `#CFDBDE` | Decorative dividers, card edges | 1.40:1 on white — exempt          |
+| `--input`  | `200 15% 52%`   | `#728B97` | **Every form control boundary** | 3.59:1 on white, 3.14:1 on canvas |
 
 **`--input` is split from `--border` and must stay split.** WCAG 1.4.11 requires 3:1 for boundaries needed to identify a control. Form fields qualify; card edges and decorative dividers do not. Before this split both were `45 20% 87%` at 1.26:1, meaning every text input, select, and textarea in the product had an effectively invisible boundary.
 
@@ -296,10 +298,10 @@ Defined under `.dark`. Dark mode inverts which side carries the ink: fills stay 
 | Token                           | Value               | Hex       | Contrast               |
 | ------------------------------- | ------------------- | --------- | ---------------------- |
 | `--background` / `--sidebar`    | `192 29.4% 6.7%`    | `#0C1416` | 15.74:1 with ink       |
-| `--card`                        | `195 23.1% 10.2%`   | `#141D20` | 14.48:1                |
-| `--muted` / `--surface-2`       | `192.9 21.9% 12.5%` | `#192427` | 6.54:1 muted text on   |
+| `--card`                        | `195 22% 11.2%`     | `#162023` | 14.07:1                |
+| `--muted` / `--surface-2`       | `192.9 21.9% 14%`   | `#1C282C` | 6.41:1 muted text on   |
 | `--accent` / `--selected`       | `188.1 42.5% 17.1%` | `#19393E` | 5.54:1 action teal on  |
-| `--border` / `--sidebar-border` | `198 20.8% 18.8%`   | `#26343A` | decorative             |
+| `--border` / `--sidebar-border` | `198 20% 21.5%`     | `#2C3B42` | decorative             |
 | `--sidebar-muted-foreground`    | `190 9.8% 63.9%`    | `#9AA9AC` | 7.66:1 on canvas       |
 | `--primary`                     | `188 80% 47%`       | `#18BED8` | 8.34:1 dark ink on     |
 | `--secondary`                   | `47 85% 52%`        | `#EDC01D` | 10.73:1 dark ink on    |
@@ -589,7 +591,7 @@ Both row heights are set by `DataTable` (`components/ui/data-table.tsx`, TanStac
 
 The 44px touch floor is enforced in the primitives rather than per call site: `Button`, `Input`, `Select` and its menu rows, `Tabs` triggers, and the two help triggers. Where the glyph must stay small — a help icon, a toast dismiss — the target is a centred pseudo-element rather than a `min-height` on the visible box. `.touch-target` set `min-height`/`min-width` on the element itself, which silently overrode every size a call site asked for and pushed metric-card headers around by 20px.
 
-**Buttons (R1.2, radius 2026-11-20).** Flat fills, semibold labels, 8px radius, no shadow. Primary hovers to `--primary-hover` (`#006A7A`, darker, 6.27:1 with white). `outline` and `secondary` are the same secondary action: white `--card` fill with the 3:1 `--input` boundary, hovering to `--muted` (R0-AUDIT A4). Gold is only the explicit `gold` variant. Destructive keeps `/95` on hover; `/90` falls to 4.51:1. Controls drop their shadow; placeholders stay `--muted-foreground` (5.99:1), not `--faint`.
+**Buttons (R1.2, radius 2026-11-20).** Flat fills, semibold labels, 8px radius, no shadow. Primary hovers to `--primary-hover` (`#006A7A`, darker, 6.27:1 with white). `outline` and `secondary` are the same secondary action (2026-11-29): the soft teal fill `--button-soft` (`187 46% 89%`, `#D6EDF0`) with `--button-soft-ink` (`188 100% 22%`, 5.83:1) and a thin `--button-soft-line` edge, hovering to `--button-soft-hover` (5.44:1); dark `188 42% 18%` with `188 70% 72%` (7.60:1). `primaryOutline` is that fill with a full teal edge. **Action hierarchy (2026-11-29):** one solid main action per header; a place you go (Edit, Set up stations, Device settings, back) is a teal or muted link, not a button; on a phone two short saves share the full width of a pinned bar and the chat launcher lifts above it (`data-lift-chat`), and a third header action goes in a More menu. A short action shares the page title's row (`AppPageHeader`). No labelled action is drawn in the colour of the surface behind it; `ghost` is for icons, Back and Cancel. A text button is never narrower than its label (`min-w-min`), so a crowded row wraps. Gold is only the explicit `gold` variant. Destructive keeps `/95` on hover; `/90` falls to 4.51:1. Controls drop their shadow; placeholders stay `--muted-foreground` (5.99:1), not `--faint`.
 
 Focus rings are `ring-2 ring-ring` everywhere. They were `ring-1` on form controls and `ring-2` on everything else.
 
@@ -669,7 +671,7 @@ hide the word below 600px (`sr-only compact:not-sr-only`). Timezone notes join t
 `AppPageHeader` uses `type-page-title` and `type-body`, with an optional `breadcrumbs`
 slot above the title. `AppMetricGroup` uses the separate-figure contract above, with tabular
 numbers and units retained.
-`FormSectionCard` keeps its existing API while drawing a ruled section on the canvas;
+`FormSectionCard` keeps its existing API while drawing a section card;
 its default heading is `h2`, with `titleAs="h3"` for nested sections.
 `DashboardSectionHeader` uses the Plex section role.
 
@@ -1010,8 +1012,8 @@ page-level list so a tab reads the same whichever role opens it (`ui-refresh/W3-
   resets a button's font and case, so the grid mode sets `font`, `letter-spacing` and
   `text-transform` to `inherit`); the phone "Sort by" list stays ordinary sans text.
 - **Pager**: count left, Rows select, ghost chevrons.
-- **Edge to edge** (`DataTable bleed`): a list sitting directly in `<main>` runs to the sheet's
-  edges; first and last cells take the sheet gutter (`SHEET_GUTTER`, mirrors `<main>`'s padding).
+- **Edge to edge** (`DataTable bleed`): every table and its phone rows are one card; rows run to its
+  card edges; first and last cells take the card gutter (`SHEET_GUTTER`).
   Phone rows carry `SHEET_GUTTER` themselves. Never inside a `RecordSection`, card, two-column
   grid or dialog. Used by Patients, Queues, Volunteers, Screening days. A bled list drops the page
   header's hairline (`className="border-b-0 pb-0 md:pb-0"`): the table's top rule is the line.
@@ -1079,7 +1081,7 @@ DataTable. Patient identities use the serif record role on phones; row actions
 have 44px targets. **Superseded by Lists (W3)**: phone names are sans, as in the pilot. URL state, clinic scope, masking and check-in behavior stay as
 implemented before this phase.
 
-Patient records use local `RecordSection` groups on the canvas, with plain
+Patient records use local `RecordSection` cards on the page, with plain
 label/value rows for demographics and longitudinal readings. Overview starts with
 **Needs you now** using the existing pending actions and destinations. Chart tabs
 remain role-filtered, lazy and addressable through `?tab=`; their targets are 44px.
@@ -2045,7 +2047,7 @@ toggles.
 
 Every screen reads like a well-kept observation chart: ruled, time-ordered, numbers first. Chrome drops to hairlines so readings, waits and decisions carry the hierarchy.
 
-- **Surfaces.** Group with a 2px ink top rule and 1px `--border` hairlines between rows, on the canvas. Cards only for things that float: dialogs, sheets, popovers, toasts. No cards inside cards.
+- **Surfaces.** Section cards on a tinted page (section 4, 2026-11-29), 1px `--border` hairlines between rows inside them. No cards inside cards.
 - **Order.** Each staff page leads with "Needs you now": ruled action rows, each with a status icon, a plain sentence, a detail line and one action. Trends come after.
 - **Figures.** The number is set first and large (tabular figures), its label second and quiet. Units always shown.
 - **Accent.** Teal only on what can be pressed or what is selected. Status keeps its own tokens (success, warning, destructive, info) and always carries a text label, never colour alone.

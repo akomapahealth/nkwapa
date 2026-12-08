@@ -178,7 +178,7 @@ export function OrganizationAnalyticsPanel({
           <span className="flex items-center gap-2">
             <Button
               size="sm"
-              variant="ghost"
+              variant="outline"
               onClick={() => update({ clinicId: params.original.clinicId })}
               aria-label={`Show only ${params.original.clinicName}`}
             >

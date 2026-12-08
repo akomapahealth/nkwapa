@@ -3,6 +3,7 @@
 import type { PatientLocationFields } from '@/lib/residential-location';
 import { formatGlucose } from '@nkwapa/db/measurement-units';
 
+import { cn } from '@/lib/utils';
 import { statusLabel } from '@/lib/status-presentation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -22,6 +23,12 @@ import { enqueueOutboxMutation } from '@/lib/outbox';
 import { SYNC_OPERATION } from '@/lib/outbox';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { DemoBadge } from '@/components/patients/DemoPatientField';
 import {
   RecordSection as Card,
@@ -30,7 +37,7 @@ import {
 } from '@/components/patients/RecordSection';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, FileCheck, FileLock2, Pencil, Stethoscope } from 'lucide-react';
+import { ArrowLeft, FileCheck, FileLock2, MoreHorizontal, Stethoscope } from 'lucide-react';
 import { ReferralReportSheet } from '@/components/patients/chart/ReferralReportSheet';
 import {
   CONSENT_DOCUMENTS,
@@ -103,6 +110,8 @@ interface PatientWithEncounters {
     dob?: string | null;
     sex: string;
     phoneE164?: string | null;
+    altContactName?: string | null;
+    altPhoneE164?: string | null;
     email?: string | null;
     nationalIdType?: string | null;
     nationalIdLast4?: string | null;
@@ -628,6 +637,14 @@ function PatientChartWorkspace() {
   }
 
   const { patient } = data;
+  const checkInPatient = {
+    id: patient.id,
+    patientCode: patient.patientCode,
+    firstName: patient.firstName,
+    lastName: patient.lastName,
+  };
+  // Three actions do not fit a phone: the main one stays, the other two go in a menu.
+  const phoneMenu = canExportReferral && canCreateOpsCheckIn && patientCheckIn.canStart;
   // The offline fallback rebuilds the chart from IndexedDB and carries no portal state,
   // so the card is told there is none rather than being handed a partial object.
   const portalAccess: PortalAccess = data.portalAccess ?? {
@@ -666,19 +683,13 @@ function PatientChartWorkspace() {
             {hasGrantedResearchConsent ? <Badge variant="finalized">Consent granted</Badge> : null}
           </>
         }
+        editHref={canUpdatePatient ? `/clinics/${clinicId}/patients/${patientId}/edit` : undefined}
         actions={
           <>
-            {canUpdatePatient ? (
-              <Button asChild variant="outline">
-                <Link href={`/clinics/${clinicId}/patients/${patientId}/edit`}>
-                  <Pencil className="h-4 w-4" />
-                  Edit
-                </Link>
-              </Button>
-            ) : null}
             {canExportReferral ? (
               <Button
                 variant="outline"
+                className={phoneMenu ? 'hidden compact:inline-flex' : undefined}
                 disabled={!isOnline}
                 aria-describedby={isOnline ? undefined : 'referral-offline'}
                 onClick={() => setReferralOpen(true)}
@@ -691,7 +702,10 @@ function PatientChartWorkspace() {
               // A direct child of the action row, so it wraps with the buttons instead of under one.
               <span
                 id="referral-offline"
-                className="inline-flex items-center text-sm text-muted-foreground"
+                className={cn(
+                  'inline-flex items-center text-sm text-muted-foreground',
+                  phoneMenu && 'hidden compact:inline-flex',
+                )}
               >
                 Referral report needs a connection
               </span>
@@ -700,14 +714,11 @@ function PatientChartWorkspace() {
               <Button
                 // Quiet beside Check in and start when the station line is on (#414).
                 variant={patientCheckIn.canStart ? 'outline' : undefined}
-                onClick={() =>
-                  void patientCheckIn.checkIn({
-                    id: patient.id,
-                    patientCode: patient.patientCode,
-                    firstName: patient.firstName,
-                    lastName: patient.lastName,
-                  })
-                }
+                className={cn(
+                  'flex-1 compact:flex-initial',
+                  phoneMenu && 'hidden compact:inline-flex',
+                )}
+                onClick={() => void patientCheckIn.checkIn(checkInPatient)}
                 disabled={loading || patientCheckIn.isBusy || !patientCheckIn.canSubmit}
               >
                 <Stethoscope className="h-4 w-4" />
@@ -716,21 +727,39 @@ function PatientChartWorkspace() {
             ) : null}
             {canCreateOpsCheckIn && patientCheckIn.canStart ? (
               <Button
-                onClick={() =>
-                  void patientCheckIn.checkIn(
-                    {
-                      id: patient.id,
-                      patientCode: patient.patientCode,
-                      firstName: patient.firstName,
-                      lastName: patient.lastName,
-                    },
-                    { startNow: true },
-                  )
-                }
+                className="flex-1 compact:flex-initial"
+                onClick={() => void patientCheckIn.checkIn(checkInPatient, { startNow: true })}
                 disabled={loading || patientCheckIn.isBusy || !patientCheckIn.canSubmit}
               >
                 Check in and start
               </Button>
+            ) : null}
+            {phoneMenu ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="More chart actions"
+                    className="shrink-0 compact:hidden"
+                  >
+                    <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    disabled={loading || patientCheckIn.isBusy || !patientCheckIn.canSubmit}
+                    onSelect={() => void patientCheckIn.checkIn(checkInPatient)}
+                  >
+                    <Stethoscope className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Check in patient
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={!isOnline} onSelect={() => setReferralOpen(true)}>
+                    <FileLock2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                    {isOnline ? 'Referral report' : 'Referral report needs a connection'}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
           </>
         }
@@ -809,6 +838,14 @@ function PatientChartWorkspace() {
                             <p className="mt-1 type-data text-foreground">
                               {patient.phoneE164 || 'No phone on file'}
                             </p>
+                            {patient.altPhoneE164 || patient.altContactName ? (
+                              <p className="mt-1 type-meta text-muted-foreground">
+                                Or{' '}
+                                {[patient.altContactName, patient.altPhoneE164]
+                                  .filter(Boolean)
+                                  .join(', ')}
+                              </p>
+                            ) : null}
                           </div>
                           <div className="border-b border-rule py-3">
                             <p className="type-label font-normal text-muted-foreground">
@@ -1013,7 +1050,6 @@ function PatientChartWorkspace() {
             case 'medical-history':
               return (
                 <MedicalHistoryPanel
-                  ruled
                   clinicId={clinicId}
                   patientId={patient.id}
                   userId={userId}

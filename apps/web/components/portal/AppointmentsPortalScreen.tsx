@@ -220,7 +220,7 @@ function AppointmentRow({
             type="button"
             variant="outline"
             size="sm"
-            className="cursor-pointer justify-start text-destructive hover:text-destructive"
+            className="cursor-pointer justify-start border-input bg-card text-destructive hover:bg-destructive-surface hover:text-destructive"
             disabled={!actionable}
             aria-describedby={heldBack ? hintId : undefined}
             onClick={() => onAction('cancel', appointment)}

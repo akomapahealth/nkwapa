@@ -27,7 +27,7 @@ import {
   type DataTableColumn,
 } from '@/components/ui/data-table';
 import { PatientIdentity } from '@/components/patients/PatientRegistryCard';
-import { FollowUpTierBadge } from '@/components/patients/follow-up/FollowUpTierBadge';
+import { TierExplainer } from '@/components/patients/follow-up/TierExplainer';
 import { FollowUpTierFilter } from '@/components/patients/follow-up/FollowUpTierFilter';
 import { canSeeFollowUpTier } from '@/lib/follow-up';
 import { FOLLOW_UP_TIER_LABELS, type FollowUpTier } from '@nkwapa/db/follow-up-stratification';
@@ -439,9 +439,9 @@ function QueueWorkspace({ clinicId, lanes }: { clinicId: string; lanes: Lane[] }
         helpText="Each lane holds the visits at that step, so you can go straight to the record."
         actions={
           <Button
-            variant="ghost"
+            variant="outline"
             // A lone ghost button stretched across a phone reads as a bar; keep it a control.
-            className="-ml-4 self-start sm:ml-0"
+            className="self-start sm:ml-0"
             onClick={refresh}
             disabled={
               !state.isOnline ||
@@ -742,9 +742,8 @@ function QueueEmpty({ lane, visible, active }: { lane: Lane; visible: boolean; a
 }
 
 function OpenEncounter({ row, className }: { row: QueueRow; className?: string }) {
-  // Quiet, like the registry's View: the row is the work, the button only opens it.
   return (
-    <Button asChild variant="ghost" size="sm" className={className}>
+    <Button asChild variant="outline" size="sm" className={className}>
       <Link href={`/encounters/${encodeURIComponent(row.encounterId)}`}>
         Open<span className="sr-only"> encounter for {row.patientName}</span>
         <ChevronRight aria-hidden="true" />
@@ -757,8 +756,7 @@ function QueueTime({ row }: { row: QueueRow }) {
 }
 /** BP stage and the glucose flag together. Nothing raised is "Nothing flagged", never "normal". */
 function QueueFlags({ row }: { row: QueueRow }) {
-  const tier =
-    row.followUpTier === undefined ? null : <FollowUpTierBadge tier={row.followUpTier} />;
+  const tier = row.followUpTier === undefined ? null : <TierExplainer tier={row.followUpTier} />;
   if (!row.bpStage && !row.glucoseFlag)
     return tier ?? <span className="text-muted-foreground">Nothing flagged</span>;
   return (

@@ -21,6 +21,8 @@ export const SYNC_PATIENT_SELECT = {
   dob: true,
   sex: true,
   phoneE164: true,
+  altPhoneE164: true,
+  altContactName: true,
   email: true,
   nationalIdType: true,
   // Shown when confirming a patient's identity. The ciphertext and hash are not sent.
@@ -193,6 +195,8 @@ export const SYNC_DIABETES_SCREENING_SELECT = {
   glucoseMgDl: true,
   glucoseType: true,
   hba1cPercent: true,
+  hoursSinceMeal: true,
+  glucoseLastChecked: true,
   symptoms: true,
   symptomsJson: true,
   legacySymptomsUnmapped: true,

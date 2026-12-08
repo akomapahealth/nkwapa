@@ -192,7 +192,7 @@ export function WorkspacePanel({
             }}
             style={{ top }}
             className={cn(
-              'fixed bottom-2 right-2 z-40 flex w-[30rem] flex-col overflow-hidden rounded-xl border bg-background shadow-lg',
+              'fixed bottom-2 right-2 z-40 flex w-[30rem] flex-col overflow-hidden rounded-xl border bg-card shadow-lg',
               'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-right-6',
               'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-right-6',
               'duration-sheet ease-drawer data-[state=closed]:duration-sheet-exit',

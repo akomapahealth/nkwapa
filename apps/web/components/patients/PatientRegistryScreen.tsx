@@ -376,13 +376,13 @@ export function PatientRegistryScreen({ clinicId }: { clinicId: string }) {
       enableSorting: false,
       meta: { align: 'right', className: checkIn.canStart ? 'w-[20rem]' : 'w-[11.5rem]' },
       /*
-        One quiet View and one outlined Check in (pilot). A filled button on every row made the
+        View is a link (it goes, it does not act) and Check in is soft; the outline marks the row's main move (pilot). A filled button on every row made the
         list a wall of teal; the row's action still reads as the action, in the brand colour.
         There is no row-click navigation: it fired for anything inside the row, including Check in.
       */
       cell: ({ row }) => (
         <DataTableActions>
-          <Button asChild variant="ghost" size="sm" className="w-16">
+          <Button asChild variant="link" size="sm" className="w-16">
             <Link href={patientHref(row.original.id)}>View</Link>
           </Button>
           {row.original.todayCheckIn ? (
@@ -390,8 +390,8 @@ export function PatientRegistryScreen({ clinicId }: { clinicId: string }) {
           ) : canCreateOpsCheckIn ? (
             <>
               <Button
-                // Quiet beside Check in and start, which is the desk's usual move (#414).
-                variant={checkIn.canStart ? 'ghost' : 'primaryOutline'}
+                // Softer beside Check in and start, which is the desk's usual move (#414).
+                variant={checkIn.canStart ? 'outline' : 'primaryOutline'}
                 size="sm"
                 className="w-24"
                 loading={checkIn.busyPatientId === row.original.id}

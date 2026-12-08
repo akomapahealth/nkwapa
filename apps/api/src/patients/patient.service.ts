@@ -248,6 +248,9 @@ export class PatientService {
     const phoneE164 = dto.phoneE164
       ? (normalizePhoneToE164(dto.phoneE164, 'GH') ?? dto.phoneE164)
       : null;
+    const altPhoneE164 = dto.altPhoneE164
+      ? (normalizePhoneToE164(dto.altPhoneE164, 'GH') ?? dto.altPhoneE164)
+      : null;
     const location = this.resolveResidentialLocation(dto);
 
     const year = new Date().getFullYear();
@@ -269,6 +272,8 @@ export class PatientService {
           dob: dto.dob,
           sex: dto.sex ?? 'UNKNOWN',
           phoneE164,
+          altPhoneE164,
+          altContactName: dto.altContactName || null,
           email: dto.email,
           nationalIdType: dto.nationalIdType,
           nationalIdCiphertext: encryptNationalId(nationalId),
@@ -611,6 +616,12 @@ export class PatientService {
         ? (normalizePhoneToE164(dto.phoneE164, 'GH') ?? dto.phoneE164)
         : null;
     }
+    if (dto.altPhoneE164 !== undefined) {
+      data.altPhoneE164 = dto.altPhoneE164
+        ? (normalizePhoneToE164(dto.altPhoneE164, 'GH') ?? dto.altPhoneE164)
+        : null;
+    }
+    if (dto.altContactName !== undefined) data.altContactName = dto.altContactName || null;
 
     // Residential location is resolved as a coherent block: when any location
     // field is supplied, re-apply the status invariant across all of them so a

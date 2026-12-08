@@ -101,24 +101,9 @@
     padding-right: 0;
   }
 
+  /* The chat launcher sits above the bar (data-lift-chat), so the saves share its full width. */
   .actions > button {
-    flex: 1 1 100%;
-  }
-
-  .actions > button:last-child {
-    margin-inline-end: var(--vitals-chat-clearance, 88px);
-  }
-
-  /* At enlarged text, reserve vertical room for chat instead of squeezing a
-     clinical action into a column narrower than its words. */
-  @container vitals (max-width: 20rem) {
-    .actions {
-      padding-bottom: calc(var(--vitals-chat-height, 0px) + 1rem);
-    }
-
-    .actions > button:last-child {
-      margin-inline-end: 0;
-    }
+    flex: 1 1 8.5rem;
   }
 }
 

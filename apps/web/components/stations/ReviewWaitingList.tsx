@@ -49,9 +49,9 @@ export function ReviewWaitingList({
     <section
       aria-labelledby="review-waiting-title"
       data-testid="review-waiting-list"
-      className={cn('min-w-0', className)}
+      className={cn('panel', className)}
     >
-      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-strong pb-2">
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
         <h2 id="review-waiting-title" className="text-lg font-semibold">
           Waiting for review
         </h2>

@@ -328,7 +328,7 @@ export function ClinicRegistryScreen() {
         meta: { align: 'right' },
         cell: ({ row: params }) => (
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => openEdit(params.original, headlineIssue(params.original)?.field)}
           >
@@ -516,7 +516,7 @@ export function ClinicRegistryScreen() {
             ) : (
               <>
                 {/* Hairline rows, not boxes: the ruled list the oversight screens share (R4.3). */}
-                <div className="-mx-4 divide-y divide-rule border-y border-rule compact:-mx-6 md:hidden">
+                <div className="panel-flush divide-y divide-rule overflow-hidden md:hidden">
                   {visibleRows.map((clinic) => (
                     <article key={clinic.id} className={`py-4 ${SHEET_GUTTER}`}>
                       <div className="flex items-start justify-between gap-3">

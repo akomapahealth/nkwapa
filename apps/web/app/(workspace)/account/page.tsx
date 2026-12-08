@@ -58,7 +58,7 @@ export default function AccountPage() {
         description="How you appear to colleagues, and how Nkwapa reaches you."
         hideDescriptionOnPhone
         actions={
-          <Button asChild variant="outline">
+          <Button asChild variant="link" className="px-2">
             <Link href="/settings">
               <Settings className="mr-2 h-4 w-4" aria-hidden="true" />
               Device settings
@@ -127,7 +127,7 @@ function IdentityCard({ bootstrap }: { bootstrap: WhoAmIResponse }) {
   const globalRoles = bootstrap.globalRoles ?? [];
   return (
     <RecordSection>
-      <RecordSectionContent className="space-y-5 pt-4">
+      <RecordSectionContent className="space-y-5">
         <div className="flex items-center gap-3">
           <Avatar className="h-12 w-12">
             <AvatarFallback

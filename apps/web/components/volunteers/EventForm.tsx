@@ -108,7 +108,7 @@ export function EventForm({
   };
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-4 border-t-2 border-rule-strong pt-5">
+    <form noValidate onSubmit={submit} className="space-y-4 panel">
       <RequiredLegend />
       <div className="space-y-1">
         <FieldLabel htmlFor="event-title" required>

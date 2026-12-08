@@ -1129,6 +1129,35 @@ describe('SyncService', () => {
       expect(older.update).not.toHaveProperty('middleName');
     });
 
+    it('stores an alternate contact when sent and leaves it alone when an older client omits it', async () => {
+      process.env.NATIONAL_ID_ENCRYPTION_KEY = 'a'.repeat(64);
+      (patientRepo.findById as jest.Mock).mockResolvedValue(null);
+      const base = {
+        nationalId: '9876543211',
+        primaryClinicId: 'clinic-1',
+        firstName: 'Ama',
+        lastName: 'Mensah',
+      };
+      await push([{ clinicId: 'clinic-1', role: 'VOLUNTEER' }], 'patient', {
+        ...base,
+        patientCode: 'NKP-2025-000903',
+        altPhoneE164: '0201234567',
+        altContactName: '  Kofi (brother) ',
+      });
+      expect((prisma.patient.upsert as jest.Mock).mock.calls.at(-1)[0].create).toMatchObject({
+        altPhoneE164: '+233201234567',
+        altContactName: 'Kofi (brother)',
+      });
+
+      await push([{ clinicId: 'clinic-1', role: 'VOLUNTEER' }], 'patient', {
+        ...base,
+        patientCode: 'NKP-2025-000904',
+      });
+      const older = (prisma.patient.upsert as jest.Mock).mock.calls.at(-1)[0];
+      expect(older.update).not.toHaveProperty('altPhoneE164');
+      expect(older.update).not.toHaveProperty('altContactName');
+    });
+
     it('lets a volunteer register a patient but not edit an existing chart', async () => {
       process.env.NATIONAL_ID_ENCRYPTION_KEY = 'a'.repeat(64);
       (patientRepo.findById as jest.Mock).mockResolvedValue(null);

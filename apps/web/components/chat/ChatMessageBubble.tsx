@@ -34,7 +34,7 @@ export function ChatMessageBubble({
     ? cn(!startsRun && 'rounded-tr-md', !showTime && 'rounded-br-md')
     : cn(!startsRun && 'rounded-tl-md', !showTime && 'rounded-bl-md');
   const bubbleClassName = isFailed
-    ? 'border border-destructive/40 bg-destructive/10 text-foreground'
+    ? 'border border-destructive/40 bg-destructive-surface text-foreground'
     : isMine
       ? 'bg-primary text-primary-foreground'
       : 'bg-muted text-foreground';

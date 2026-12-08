@@ -17,6 +17,10 @@ export type GlucoseReadingInput = {
   glucoseMgDl: number | null;
   glucoseType: GlucoseReadingType;
   collectedAt: string;
+  /** Hours since the last food or drink, for a random reading (research metrics). */
+  hoursSinceMeal?: number | null;
+  /** LastCheckedRecall, or null when not asked. */
+  glucoseLastChecked?: string | null;
 };
 
 /**
@@ -46,6 +50,8 @@ export async function saveGlucoseReadingOffline(params: {
     glucoseMgDl: params.reading.glucoseMgDl ?? undefined,
     glucoseType: params.reading.glucoseType,
     collectedAt: params.reading.collectedAt,
+    hoursSinceMeal: params.reading.hoursSinceMeal ?? undefined,
+    glucoseLastChecked: params.reading.glucoseLastChecked ?? undefined,
     // Cached so the station can show the consequence offline; the server recomputes it.
     derivedSuspicion: evaluateGlucoseSuspicion(
       params.reading.glucoseMgDl,
@@ -68,6 +74,8 @@ export async function saveGlucoseReadingOffline(params: {
         glucoseMgDl: params.reading.glucoseMgDl,
         glucoseType: params.reading.glucoseType,
         collectedAt: params.reading.collectedAt,
+        hoursSinceMeal: params.reading.hoursSinceMeal ?? null,
+        glucoseLastChecked: params.reading.glucoseLastChecked ?? null,
       },
     });
   });

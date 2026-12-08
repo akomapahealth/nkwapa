@@ -399,7 +399,7 @@ export function PortalAccessCard({
               {currentInvite ? 'Replace invitation' : 'Create portal invite'}
             </Button>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={onLinkExistingAccount}
               className="w-full cursor-pointer rounded-lg"
@@ -409,7 +409,7 @@ export function PortalAccessCard({
             </Button>
             {currentInvite && canResend ? (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 disabled={busy === 'resend' || !mutationContext}
                 onClick={() =>

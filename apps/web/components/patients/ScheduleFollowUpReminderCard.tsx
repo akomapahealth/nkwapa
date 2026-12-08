@@ -151,7 +151,12 @@ export function ScheduleFollowUpReminderCard({
               {...fieldErrorProps('follow-up-reminder-date', dateError)}
             />
           </div>
-          <Button type="button" onClick={() => void schedule()} disabled={busy || !isOnline}>
+          <Button
+            type="button"
+            className="h-auto max-w-full whitespace-normal"
+            onClick={() => void schedule()}
+            disabled={busy || !isOnline}
+          >
             {busy ? 'Scheduling…' : 'Schedule reminder'}
           </Button>
         </div>

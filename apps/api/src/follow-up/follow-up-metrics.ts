@@ -90,9 +90,9 @@ export interface MetricsPatient {
   /** Oldest first. */
   assessments: MetricsAssessment[];
   readings: FollowUpBpReading[];
-  /** When a contact was cancelled with DECEASED. */
-  deceasedReportedAt: Date[];
-  /** Every visit, for "seen again after the death was recorded". */
+  /** When a contact was cancelled as DECEASED or TRANSFERRED: the patient left this register. */
+  leftCareReportedAt: Date[];
+  /** Every visit, for "seen again after leaving was recorded". */
   visitAt: Date[];
 }
 
@@ -292,11 +292,13 @@ function latestBefore(assessments: readonly MetricsAssessment[], cut: Date) {
 }
 
 /**
- * Deceased on `cut`: the latest DECEASED cancellation is on or before it and no visit came after.
- * The rule #338 uses to stop contacts, so a visit after a mistaken report undoes it (#339).
+ * Off the register on `cut`: died or transferred out, the latest such cancellation is on or before
+ * it and no visit came after. A transferred patient is not lost to follow-up, so they leave the
+ * denominator as a death does. The rule #338 uses to stop contacts, so a visit after a mistaken
+ * report undoes it (#339).
  */
-export function deceasedOn(patient: MetricsPatient, cut: Date): boolean {
-  const reported = patient.deceasedReportedAt.filter((at) => at <= cut);
+export function leftCareOn(patient: MetricsPatient, cut: Date): boolean {
+  const reported = patient.leftCareReportedAt.filter((at) => at <= cut);
   if (reported.length === 0) return false;
   const latest = Math.max(...reported.map((at) => at.getTime()));
   return !patient.visitAt.some((at) => at.getTime() > latest && at <= cut);
@@ -320,7 +322,7 @@ export function patientSetsAt(
   const sets = emptySets();
   for (const patient of patients) {
     const assessment = latestBefore(patient.assessments, cut);
-    if (!assessment || deceasedOn(patient, cut)) continue;
+    if (!assessment || leftCareOn(patient, cut)) continue;
     sets[`tier:${assessment.tier}`].push(patient.id);
     if (!assessment.hypertensionDiagnosed) continue;
 

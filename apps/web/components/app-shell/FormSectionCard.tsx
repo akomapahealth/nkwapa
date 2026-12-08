@@ -25,7 +25,7 @@ export function FormSectionCard({
   contentClassName,
 }: FormSectionCardProps) {
   return (
-    <section className={cn('min-w-0 border-t border-rule py-5', className)}>
+    <section className={cn('panel', className)}>
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <Heading className="type-section-title">{title}</Heading>

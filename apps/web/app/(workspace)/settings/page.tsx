@@ -144,7 +144,7 @@ export default function SettingsPage() {
             {logout ? (
               <Button
                 variant="outline"
-                className="ml-auto text-destructive"
+                className="ml-auto border-input bg-card text-destructive hover:bg-destructive-surface"
                 onClick={() => void logout()}
               >
                 <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />

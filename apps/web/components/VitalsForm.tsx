@@ -29,6 +29,7 @@ import type { TobaccoScreeningRecord, VitalsRecord } from '@/lib/db';
 import {
   BP_SITES,
   CUFF_SIZES,
+  LAST_CHECKED_RECALLS,
   derivedBmi,
   generateClinicalId,
   PATIENT_POSITIONS,
@@ -84,6 +85,9 @@ const LABELS: Record<string, string> = {
   RECTAL: 'Rectal',
   NOT_ASSESSED: 'Not assessed',
   NEVER: 'Never',
+  UNKNOWN: "Doesn't know",
+  WITHIN_12_MONTHS: 'In the past 12 months',
+  OVER_12_MONTHS: 'More than 12 months ago',
   FORMER: 'Former',
   CURRENT: 'Current',
   NO: 'No',
@@ -132,6 +136,8 @@ function initialVitals(
     heightInches: height.inches,
     bodyUnit,
     stored: { weightKg: data?.weightKg ?? null, heightCm: data?.heightCm ?? null },
+    waist: data?.waistCm != null ? String(data.waistCm) : '',
+    bpLastChecked: data?.bpLastChecked ?? '',
     notes: data?.notes ?? '',
   };
 }
@@ -404,9 +410,9 @@ export function VitalsForm({
         '--vitals-actions-height',
         `${actions?.getBoundingClientRect().height ?? 0}px`,
       );
-      root.style.setProperty(
-        '--vitals-chat-height',
-        `${chat?.getBoundingClientRect().height ?? 0}px`,
+      document.documentElement.style.setProperty(
+        '--sticky-actions-height',
+        `${actions?.getBoundingClientRect().height ?? 0}px`,
       );
     };
     const observer = new ResizeObserver(measure);
@@ -559,7 +565,7 @@ export function VitalsForm({
           await confirmAction({
             acknowledgeOnly: true,
             title: 'This visit needs a clinician now',
-            description: `${key} mmHg is in the hypertensive crisis range (180/120 or higher). The reading is saved. Tell a clinician before the patient moves on.`,
+            description: `${key} mmHg is in the hypertensive crisis range (180/110 or higher). The reading is saved. Tell a clinician before the patient moves on.`,
             confirmLabel: "I've told a clinician",
           });
         }
@@ -634,7 +640,7 @@ export function VitalsForm({
         type="number"
         inputMode="decimal"
         step={options?.step}
-        value={vitals[id]}
+        value={vitals[id] ?? ''}
         onChange={(event) => updateVital(id, event.target.value)}
         className="h-11"
         {...fieldErrorProps(id, errors[id])}
@@ -695,7 +701,12 @@ export function VitalsForm({
                 {numberField('pulseBpm', 'Pulse (bpm)')}
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <Button type="button" variant="outline" onClick={() => setReadingsOpen(true)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-auto max-w-full whitespace-normal"
+                  onClick={() => setReadingsOpen(true)}
+                >
                   {vitals.bpReadings?.length ? 'Change readings' : 'Take several readings'}
                 </Button>
                 {vitals.bpReadings?.length ? (
@@ -800,6 +811,14 @@ export function VitalsForm({
                   options={CUFF_SIZES}
                   onChange={(value) => updateVital('cuffSize', value)}
                   error={errors.cuffSize}
+                  optional
+                />
+                <SelectField
+                  id="bpLastChecked"
+                  label="BP last checked before today"
+                  value={vitals.bpLastChecked ?? ''}
+                  options={LAST_CHECKED_RECALLS}
+                  onChange={(value) => updateVital('bpLastChecked', value)}
                   optional
                 />
                 {vitals.cuffSize === 'OTHER' ? (
@@ -941,6 +960,7 @@ export function VitalsForm({
                 ) : (
                   numberField('height', 'Height (cm)', { step: '0.1' })
                 )}
+                {numberField('waist', 'Waist (cm)', { step: '0.1' })}
                 <div className="flex min-w-0 flex-col gap-2">
                   <Label>BMI (kg/m²)</Label>
                   <div
@@ -1049,14 +1069,14 @@ export function VitalsForm({
               className={cn(
                 'rounded-lg border p-3 text-sm',
                 statusIsError
-                  ? 'border-destructive/30 bg-destructive/5 text-destructive-ink'
+                  ? 'border-destructive/30 bg-destructive-surface text-destructive-ink'
                   : 'border-primary/25 bg-primary/5 text-foreground',
               )}
             >
               {status}
             </p>
           ) : null}
-          <div className={styles.actions} data-vitals-actions data-sticky-actions>
+          <div className={styles.actions} data-vitals-actions data-sticky-actions data-lift-chat>
             {!sections ? (
               <Button
                 type="button"

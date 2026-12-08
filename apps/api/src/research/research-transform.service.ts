@@ -14,6 +14,7 @@ import {
   sha256Hex,
 } from './research-policy';
 import { createStoredZip } from './zip.util';
+import { derivePersonOutcomes, PERSON_OUTCOME_COLUMNS, type OutcomeVisit } from '@nkwapa/db';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -71,6 +72,17 @@ const VITALS_HEADERS = [
   'weight_kg',
   'height_cm',
   'bmi',
+  'waist_cm',
+  'bp_last_checked',
+];
+
+/** Tab 4 of the research metrics sheet: one derived row per subject (see research-outcomes.ts). */
+// transferred_out: 1 when follow-up stopped because the patient now gets care elsewhere and they
+// were not seen again, so retention can leave them out rather than count them lost.
+const PERSON_OUTCOME_HEADERS = [
+  'research_patient_key',
+  ...PERSON_OUTCOME_COLUMNS,
+  'transferred_out',
 ];
 
 const TOBACCO_HEADERS = [
@@ -107,6 +119,13 @@ const SCREENING_HEADERS = [
   'glucose_mg_dl',
   'glucose_type',
   'hba1c_percent',
+  'hours_since_meal',
+  'glucose_last_checked',
+  // The sheet's prior diagnosis for diabetes; the rest of the diabetes interview is not yet here.
+  'diabetes_status',
+  'diabetes_type',
+  'diabetes_year_diagnosed',
+  'diabetes_year_diagnosed_unknown',
   'hypertension_classification',
   'hypertension_derived_classification',
   'hypertension_classification_overridden',
@@ -308,6 +327,7 @@ export class ResearchTransformService {
       revokedConsents,
       medicalHistoryRevisions,
       medicationAdherence,
+      transfers,
     ] = await Promise.all([
       consentedPatientIds.length === 0
         ? Promise.resolve([])
@@ -524,6 +544,18 @@ export class ResearchTransformService {
             },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           }),
+      consentedPatientIds.length === 0
+        ? Promise.resolve([])
+        : this.prisma.followUpContact.findMany({
+            where: {
+              clinicId,
+              patientId: { in: consentedPatientIds },
+              status: 'CANCELLED',
+              cancelReason: 'TRANSFERRED',
+              cancelledAt: { lte: end },
+            },
+            select: { patientId: true, cancelledAt: true },
+          }),
     ]);
 
     const referencedPatientIds = new Set<string>();
@@ -652,6 +684,8 @@ export class ResearchTransformService {
         weight_kg: encounter.vitals?.weightKg ?? null,
         height_cm: encounter.vitals?.heightCm ?? null,
         bmi: encounter.vitals?.bmi ?? null,
+        waist_cm: encounter.vitals?.waistCm ?? null,
+        bp_last_checked: encounter.vitals?.bpLastChecked ?? null,
       }));
 
     const tobaccoRows = encounters
@@ -693,6 +727,14 @@ export class ResearchTransformService {
         glucose_mg_dl: encounter.diabetesScreening?.glucoseMgDl ?? null,
         glucose_type: encounter.diabetesScreening?.glucoseType ?? null,
         hba1c_percent: encounter.diabetesScreening?.hba1cPercent ?? null,
+        hours_since_meal: encounter.diabetesScreening?.hoursSinceMeal ?? null,
+        glucose_last_checked: encounter.diabetesScreening?.glucoseLastChecked ?? null,
+        diabetes_status: encounter.diabetesScreening?.diabetesStatus ?? null,
+        diabetes_type: encounter.diabetesScreening?.diabetesType ?? null,
+        diabetes_year_diagnosed: this.deIdService.yearBand(
+          encounter.diabetesScreening?.yearDiagnosed ?? null,
+        ),
+        diabetes_year_diagnosed_unknown: encounter.diabetesScreening?.yearDiagnosedUnknown ?? null,
         ...this.serializeHypertensionColumns(encounter.hypertensionAssessment),
       }));
 
@@ -812,6 +854,37 @@ export class ResearchTransformService {
       };
     });
 
+    const visitsByPatient = new Map<string, OutcomeVisit[]>();
+    for (const encounter of encounters) {
+      const visits = visitsByPatient.get(encounter.patientId) ?? [];
+      visits.push({
+        at: encounter.createdAt,
+        sbp: encounter.vitals?.systolicBp ?? null,
+        dbp: encounter.vitals?.diastolicBp ?? null,
+        glucoseMgDl: encounter.diabetesScreening?.glucoseMgDl ?? null,
+        hba1cPercent: encounter.diabetesScreening?.hba1cPercent ?? null,
+      });
+      visitsByPatient.set(encounter.patientId, visits);
+    }
+    const transferredAt = new Map<string, Date>();
+    for (const { patientId, cancelledAt } of transfers) {
+      const known = transferredAt.get(patientId);
+      if (cancelledAt && (!known || cancelledAt > known)) transferredAt.set(patientId, cancelledAt);
+    }
+    const outcomeRows = [...visitsByPatient].flatMap(([patientId, visits]) => {
+      const outcomes = derivePersonOutcomes(visits);
+      if (!outcomes) return [];
+      const transferred = transferredAt.get(patientId);
+      return [
+        {
+          research_patient_key: this.deIdService.patientKey(clinicId, patientId),
+          ...outcomes,
+          // Seen again after the transfer was recorded: back in care here.
+          transferred_out: transferred && !visits.some((visit) => visit.at > transferred) ? 1 : 0,
+        },
+      ];
+    });
+
     const csvFiles = [
       this.createCsvFile('research_subjects.csv', SUBJECT_HEADERS, subjectRows),
       this.createCsvFile('research_ops_checkins.csv', CHECKIN_HEADERS, checkInRows),
@@ -832,6 +905,7 @@ export class ResearchTransformService {
         medicalHistoryRows,
       ),
       this.createCsvFile('research_revocations.csv', REVOCATION_HEADERS, revocationRows),
+      this.createCsvFile('research_person_outcomes.csv', PERSON_OUTCOME_HEADERS, outcomeRows),
     ];
 
     const rowCounts: Record<string, number> = Object.fromEntries(

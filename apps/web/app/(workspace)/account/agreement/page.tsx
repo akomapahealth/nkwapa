@@ -27,7 +27,7 @@ const signedOn = (iso: string) =>
 
 function AgreementText() {
   return (
-    <ol className="border-y border-rule">
+    <ol className="panel">
       {STAFF_AGREEMENT.sections.map((section, index) => (
         <li key={section.title} className="flex gap-3 border-t border-rule py-3 first:border-t-0">
           <span

@@ -219,11 +219,7 @@ export function NeedsYouNow({
   const rows = workRows({ volunteer, doctor, review, clinic, urgent, worklistHref });
 
   return (
-    <section
-      aria-labelledby="needs-you-now"
-      data-tour="home-work"
-      className="border-t-2 border-rule-strong pt-4"
-    >
+    <section aria-labelledby="needs-you-now" data-tour="home-work" className="panel">
       <div className="flex items-baseline gap-2">
         <h2 id="needs-you-now" className="type-section-title text-foreground">
           {title}
@@ -281,7 +277,7 @@ export function NeedsYouNow({
 export function AlsoOnYourPlate({ rows }: { rows: Row[] }) {
   if (!rows.length) return null;
   return (
-    <section aria-labelledby="also-on-your-plate" className="border-t-2 border-rule-strong pt-4">
+    <section aria-labelledby="also-on-your-plate" className="panel">
       <h2 id="also-on-your-plate" className="type-section-title text-foreground">
         Also on your plate
       </h2>

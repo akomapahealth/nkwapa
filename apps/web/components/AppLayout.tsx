@@ -10,6 +10,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { PendingStaffInviteNotice } from '@/components/staff/PendingStaffInviteNotice';
 import { OfflineSessionBanner } from '@/components/offline-session/OfflineSessionBanner';
+import { HeldPatientBar } from '@/components/stations/HeldPatientBar';
 
 const SIDEBAR_STORAGE_KEY = 'nkwapa.sidebar.collapsed';
 
@@ -101,7 +102,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <NavBadgesProvider>
       <div
         data-app-shell=""
-        className="min-h-screen bg-background px-safe [--workspace-bottom-nav-height:3.75rem] compact:[--workspace-bottom-nav-height:0px] [:root[data-keyboard]_&]:[--workspace-bottom-nav-height:var(--keyboard-inset)]"
+        className="min-h-screen bg-sidebar px-safe [--workspace-bottom-nav-height:3.75rem] compact:[--workspace-bottom-nav-height:0px] [:root[data-keyboard]_&]:[--workspace-bottom-nav-height:var(--keyboard-inset)]"
       >
         <div className="contents print:hidden">
           <NavigationProgress />
@@ -130,7 +131,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               animate={animateSidebar}
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col bg-card compact:my-2 compact:mr-2 compact:rounded-xl compact:border compact:border-border print:m-0 print:border-0 print:bg-transparent">
+          <div className="flex min-w-0 flex-1 flex-col bg-background compact:my-2 compact:mr-2 compact:rounded-xl compact:border compact:border-border print:m-0 print:border-0 print:bg-transparent">
             <div className="contents print:hidden">
               <Header
                 sidebarCollapsed={sidebarCollapsed}
@@ -151,6 +152,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="mx-auto w-full max-w-[1440px] space-y-6">
                 <OfflineSessionBanner />
                 <PendingStaffInviteNotice />
+                <HeldPatientBar />
                 {children}
               </div>
             </main>

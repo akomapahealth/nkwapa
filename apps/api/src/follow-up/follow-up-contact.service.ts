@@ -93,7 +93,7 @@ const DUE_ORDER: Prisma.FollowUpContactOrderByWithRelationInput[] = [
 ];
 
 /** Cancelling for one of these stops new contacts until the patient is next seen in person. */
-const STOPPING_REASONS = new Set(['DECEASED', 'MOVED', 'OPTED_OUT']);
+const STOPPING_REASONS = new Set(['DECEASED', 'MOVED', 'TRANSFERRED', 'OPTED_OUT']);
 
 /** The roles that hold FOLLOW_UP.MANAGE, and so can own a contact. */
 const MANAGE_ROLES = (Object.entries(ROLE_PERMISSIONS) as Array<[string, readonly string[]]>)
@@ -118,6 +118,8 @@ const CONTACT_SELECT = {
       firstName: true,
       lastName: true,
       phoneE164: true,
+      altPhoneE164: true,
+      altContactName: true,
       currentRiskTier: true,
     },
   },
@@ -272,6 +274,8 @@ export class FollowUpContactService {
         patientCode: row.patient.patientCode,
         name: formatPersonName(row.patient, 'short'),
         phoneE164: row.patient.phoneE164,
+        altPhoneE164: row.patient.altPhoneE164,
+        altContactName: row.patient.altContactName,
         tier,
       },
     };

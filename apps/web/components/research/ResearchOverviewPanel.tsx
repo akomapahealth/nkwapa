@@ -188,7 +188,7 @@ export function ResearchOverviewPanel({
                   <div className="min-w-0 space-y-1.5">
                     <Badge
                       variant="outline"
-                      className="border-warning/25 bg-warning/10 text-warning-ink"
+                      className="border-warning/25 bg-warning-surface text-warning-ink"
                     >
                       {SCHEDULE_ATTENTION_LABELS[schedule.kind]}
                     </Badge>

@@ -128,7 +128,7 @@ export function SystemAdminDashboard({
         hint="Daily visit count across every clinic."
       />
 
-      <section className="space-y-3 border-t-2 border-rule-strong pt-3">
+      <section className="space-y-3 panel">
         <div className="space-y-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <h2 className="type-section-title pt-2.5 text-foreground">Clinic comparison</h2>

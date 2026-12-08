@@ -21,8 +21,8 @@ interface DashboardActionRowProps {
 export function DashboardActionRow({ actions, presentation = 'buttons' }: DashboardActionRowProps) {
   if (presentation === 'rows') {
     return (
-      <section aria-label="Needs you now">
-        <h2 className="type-section-title border-t-2 border-rule-strong pt-4">Needs you now</h2>
+      <section aria-label="Needs you now" className="panel">
+        <h2 className="type-section-title">Needs you now</h2>
         <ul>
           {actions.map(({ href, label, icon, title, detail }) => (
             <AppActionRow

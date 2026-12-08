@@ -61,7 +61,7 @@ export function PortalPanel({
 }) {
   return (
     <RecordSection className={className}>
-      <div className={cn('py-3', action && 'flex flex-wrap items-start justify-between gap-3')}>
+      <div className={cn('pb-3', action && 'flex flex-wrap items-start justify-between gap-3')}>
         <div className="space-y-1.5">
           <Heading className="type-section-title text-foreground">{title}</Heading>
           {description ? (

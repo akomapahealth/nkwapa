@@ -47,6 +47,19 @@ export class UpdatePatientBodyDto extends ResidentialLocationDto {
   @MaxLength(32)
   phoneE164?: string;
 
+  /** A relative or neighbour who can pass on a message. */
+  @IsOptional()
+  @ToSanitizedString({ maxLength: 32 })
+  @IsString()
+  @MaxLength(32)
+  altPhoneE164?: string;
+
+  @IsOptional()
+  @ToSanitizedString({ maxLength: 120 })
+  @IsString()
+  @MaxLength(120)
+  altContactName?: string;
+
   @IsOptional()
   @ToNormalizedEmail()
   @IsEmail()

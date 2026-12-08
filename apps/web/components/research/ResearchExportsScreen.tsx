@@ -67,6 +67,7 @@ const PACK_CONTENTS = [
   ['research_ops_assignments.csv', 'research_clinical_vitals.csv'],
   ['research_clinical_screenings.csv', 'research_measurements.csv'],
   ['research_appointments.csv', 'research_revocations.csv'],
+  ['research_person_outcomes.csv'],
 ];
 
 const POLL_INTERVAL_MS = 10_000;
@@ -439,7 +440,6 @@ export function ResearchExportsScreen({ clinicId }: { clinicId: string }) {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <FormSectionCard
-          className="border-t-2 border-rule-strong"
           title="Request export pack"
           description="Choose the date range, then submit the pack for approval or processing."
           hint="The exported format is a fixed v1 ZIP bundle of CSV tables plus manifest files."
@@ -525,7 +525,7 @@ export function ResearchExportsScreen({ clinicId }: { clinicId: string }) {
               <p
                 id="date-range-error"
                 role="alert"
-                className="rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive-ink"
+                className="rounded-lg border border-destructive/25 bg-destructive-surface px-4 py-3 text-sm text-destructive-ink"
               >
                 The end date must be on or after the start date.
               </p>
@@ -738,7 +738,7 @@ export function ResearchExportsScreen({ clinicId }: { clinicId: string }) {
                             ) : null}
 
                             {item.failureReason ? (
-                              <div className="rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive-ink">
+                              <div className="rounded-lg border border-destructive/25 bg-destructive-surface px-4 py-3 text-sm text-destructive-ink">
                                 <div className="mb-1 flex items-center gap-2 font-medium">
                                   <AlertTriangle aria-hidden="true" className="h-4 w-4" />
                                   Processing failed

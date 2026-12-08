@@ -13,17 +13,20 @@ const buttonVariants = cva(
         // Flat fills, as in the R0 pilot: hierarchy comes from fill against line, not shadow.
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/95',
-        // R0-AUDIT A4: secondary actions are a white fill with the 3:1 --input boundary, so
-        // they read as buttons on the sheet instead of as disabled text or a quiet outline.
-        outline: 'border border-input bg-card text-foreground hover:bg-muted',
+        // Soft teal (owner decision 2026-11-29): a white button on a white card only showed its
+        // outline. The fill separates it from the card and the page; solid teal stays the one
+        // main action.
+        outline:
+          'border border-button-soft-line bg-button-soft text-button-soft-ink hover:bg-button-soft-hover',
         // Same as outline. It used to be the logo gold, which is an accent, never a state; `gold`
         // keeps that fill for the few places that want it.
-        secondary: 'border border-input bg-card text-foreground hover:bg-muted',
+        secondary:
+          'border border-button-soft-line bg-button-soft text-button-soft-ink hover:bg-button-soft-hover',
         gold: 'bg-secondary text-secondary-foreground hover:bg-secondary/90',
         // Pilot `.btn-teal`: the row's action in a list where a filled button on every row
-        // would shout. Teal text carries the contrast; the 55% border only outlines it.
+        // would shout. The soft fill, with the full teal edge that marks it above its neighbours.
         primaryOutline:
-          'border border-[hsl(var(--primary)/0.55)] bg-transparent text-primary hover:border-primary hover:bg-selected',
+          'border border-primary bg-button-soft text-button-soft-ink hover:bg-button-soft-hover',
         ghost: 'hover:bg-muted',
         link: 'text-primary underline-offset-4 hover:underline',
       },
@@ -32,11 +35,14 @@ const buttonVariants = cva(
       // call site sets `h-auto` so a long label can wrap. On a mouse every size is below 44px, so a
       // centred pseudo-element keeps the hit area at 44px. Text buttons extend only vertically, so
       // the hit area cannot widen a row past its edge.
+      //
+      // `min-w-min`, not a pixel width: an explicit min-width replaces a flex item's own
+      // min-content floor, so a crowded row used to squeeze a button narrower than its label.
       size: {
         default:
-          "h-[var(--button-height)] min-h-[var(--button-height)] min-w-[var(--button-height)] px-4 py-2 [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:inset-x-0 [@media(pointer:fine)]:after:-inset-y-1.5 [@media(pointer:fine)]:after:content-['']",
-        sm: "h-[var(--button-height-sm)] min-h-[var(--button-height-sm)] min-w-11 px-3 text-xs [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:inset-x-0 [@media(pointer:fine)]:after:-inset-y-1.5 [@media(pointer:fine)]:after:content-['']",
-        lg: "h-[var(--button-height-lg)] min-h-[var(--button-height-lg)] min-w-[var(--button-height-lg)] px-6 [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:inset-x-0 [@media(pointer:fine)]:after:-inset-y-1 [@media(pointer:fine)]:after:content-['']",
+          "h-[var(--button-height)] min-h-[var(--button-height)] min-w-min px-4 py-2 [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:inset-x-0 [@media(pointer:fine)]:after:-inset-y-1.5 [@media(pointer:fine)]:after:content-['']",
+        sm: "h-[var(--button-height-sm)] min-h-[var(--button-height-sm)] min-w-min px-3 text-xs [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:inset-x-0 [@media(pointer:fine)]:after:-inset-y-1.5 [@media(pointer:fine)]:after:content-['']",
+        lg: "h-[var(--button-height-lg)] min-h-[var(--button-height-lg)] min-w-min px-6 [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:inset-x-0 [@media(pointer:fine)]:after:-inset-y-1 [@media(pointer:fine)]:after:content-['']",
         icon: "h-[var(--button-height)] w-[var(--button-height)] min-w-[var(--button-height)] [@media(pointer:fine)]:after:absolute [@media(pointer:fine)]:after:-inset-1.5 [@media(pointer:fine)]:after:content-['']",
       },
     },

@@ -64,7 +64,7 @@ function MetricsContent() {
             options={METRICS_WINDOWS}
             onChange={setWindow}
             // Wide enough for the three windows on one row; the grid wraps only on a phone.
-            className="sm:w-[24rem]"
+            className="w-full sm:w-[24rem]"
           />
         }
       />

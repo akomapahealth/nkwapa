@@ -28,6 +28,7 @@ import {
   patientName,
   releaseStationVisit,
   screenersByUser,
+  daySummaryHref,
   usePolling,
   withScreener,
   type OnShiftStaff,
@@ -136,9 +137,10 @@ function PatientBar({
     <li data-testid="patient-station-row" className="relative">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
+          {/* A full-length bar leaves no room beside it, so its flag goes on the next line. */}
           <button
             type="button"
-            className="flex min-h-11 items-center gap-1.5 rounded-sm text-left text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex min-h-11 max-w-[100cqw] flex-wrap items-center gap-1.5 rounded-sm text-left text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <span
               data-testid="patient-wait-bar"
@@ -385,7 +387,7 @@ export function StationLineBoard() {
     try {
       const result = await closeClinicDay(clinicId, date, getToken);
       // The manager lands on how the day went (#421); the count rides along for the notice.
-      router.push(`/stations/day/${result.date}?closed=${result.closed}`);
+      router.push(`${daySummaryHref(result.date)}?closed=${result.closed}`);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
       setBusy(false);
@@ -399,46 +401,49 @@ export function StationLineBoard() {
         title="Station line"
         description="Where every checked-in patient is, and who is seeing them."
         actions={
-          <div className="flex w-full items-end gap-2 compact:w-auto compact:gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2 compact:w-auto compact:justify-end compact:gap-3">
             {canManage ? (
-              <Button asChild variant="outline">
+              <Button asChild variant="link" className="-ml-2 px-2 compact:ml-0">
                 <Link href="/stations/setup">Set up stations</Link>
               </Button>
             ) : null}
             {canManage ? (
-              <Button asChild variant="outline">
-                <Link href={`/stations/day/${date}`}>Day summary</Link>
+              <Button asChild variant="link" className="px-2">
+                <Link href={daySummaryHref(date)}>Day summary</Link>
               </Button>
             ) : null}
             {canManage && visits.length > 0 ? (
               <Button
                 type="button"
                 variant="outline"
+                className="flex-1 compact:flex-none"
                 onClick={() => void endDay()}
                 disabled={!isOnline || busy}
               >
                 End clinic day
               </Button>
             ) : null}
-            <Input
-              type="date"
-              aria-label="Clinic day"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-              className="min-w-0 flex-1 compact:w-[180px] compact:flex-none"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              onClick={refresh}
-              disabled={!isOnline || view.isRefreshing}
-            >
-              <RefreshCw
-                aria-hidden="true"
-                className={view.isRefreshing ? 'animate-spin motion-reduce:animate-none' : ''}
+            <div className="flex basis-full items-center gap-2 compact:basis-auto compact:gap-3">
+              <Input
+                type="date"
+                aria-label="Clinic day"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className="min-w-0 flex-1 compact:w-[180px] compact:flex-none"
               />
-              <span className="sr-only compact:not-sr-only">Refresh</span>
-            </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={refresh}
+                disabled={!isOnline || view.isRefreshing}
+              >
+                <RefreshCw
+                  aria-hidden="true"
+                  className={view.isRefreshing ? 'animate-spin motion-reduce:animate-none' : ''}
+                />
+                <span className="sr-only compact:not-sr-only">Refresh</span>
+              </Button>
+            </div>
           </div>
         }
       />
@@ -476,7 +481,7 @@ export function StationLineBoard() {
               clinicName={getActiveBootstrapClinic(bootstrap)?.clinicName ?? 'Clinic'}
             />
           ) : null}
-          <section aria-labelledby="station-needs" className="border-t-2 border-rule-strong pt-4">
+          <section aria-labelledby="station-needs" className="panel">
             <h2 id="station-needs" className="type-section-title">
               Needs you now
             </h2>
@@ -580,7 +585,7 @@ export function StationLineBoard() {
           <section
             id="patient-station-line"
             aria-labelledby="patient-line-heading"
-            className="scroll-mt-24 border-t-2 border-rule-strong pt-4"
+            className="scroll-mt-24 panel"
           >
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h2 id="patient-line-heading" className="type-section-title">
@@ -827,11 +832,7 @@ export function StationLineBoard() {
             </div>
           </section>
 
-          <section
-            id="on-shift"
-            aria-labelledby="on-shift-title"
-            className="scroll-mt-24 border-t-2 border-rule-strong pt-4"
-          >
+          <section id="on-shift" aria-labelledby="on-shift-title" className="scroll-mt-24 panel">
             <h2 id="on-shift-title" className="type-section-title">
               On shift
             </h2>

@@ -112,7 +112,7 @@ export function NotificationBell({ active }: { active: boolean }) {
           <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
             <h2 className="text-sm font-semibold">Notifications</h2>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => feed.markRead()}
               disabled={feed.unread === 0}

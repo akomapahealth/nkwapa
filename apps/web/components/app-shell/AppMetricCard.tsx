@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 export type MetricTone = 'neutral' | 'calm' | 'attention' | 'danger' | 'info' | 'success';
 const TONES: Record<MetricTone, string> = {
-  neutral: 'bg-surface-2 text-foreground',
+  neutral: 'bg-card text-foreground',
   calm: 'bg-mint text-foreground',
   attention: 'bg-gold-surface text-gold-ink',
   danger: 'bg-destructive-surface text-destructive-ink',
@@ -88,7 +88,7 @@ export function AppMetricCard({
         'flex max-w-full shrink-0 snap-start items-center rounded-md',
         help ? 'pr-1.5' : 'pr-3',
         zero
-          ? 'text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]'
+          ? 'bg-card text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]'
           : ['shadow-[var(--elevation-raised)]', TONES[tone]],
         className,
       )}

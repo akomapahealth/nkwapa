@@ -128,7 +128,7 @@ export function DirectorDashboard({
       {children}
 
       {/* Pending HAP cosigns lead the page as a "Needs you now" row when there are any. */}
-      <section className="space-y-3 border-t-2 border-rule-strong pt-3">
+      <section className="space-y-3 panel">
         <h2 className="type-section-title pt-2.5 text-foreground">Staff activity summary</h2>
         {/* Everyone shown this section holds AUDIT.READ (director, manager), so the page opens. */}
         <DashboardActionRow

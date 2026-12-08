@@ -8,7 +8,9 @@ export const RESEARCH_POLICY_VERSION = 'research-export-v1';
 // research_clinical_screenings.csv, which carried three, and a new
 // research_medication_adherence.csv. Consumers pinned to v4 keep every column they had -- the
 // change is additive, and the new file is the only one that has to be read for the first time.
-export const RESEARCH_DATASET_VERSION = 5;
+// v6 (2026-12-07) adds waist, meal timing and first-time-check columns, and a derived
+// research_person_outcomes.csv for the research metrics sheet. Additive, like v5.
+export const RESEARCH_DATASET_VERSION = 6;
 export const RESEARCH_TIMESTAMP_ROUNDING_MINUTES = 15;
 export const RESEARCH_FILE_FORMAT = 'zip';
 export const RESEARCH_CSV_FORMULA_NOTE =
@@ -27,6 +29,7 @@ export const RESEARCH_TABLE_NAMES = [
   'research_appointments.csv',
   'research_medical_history.csv',
   'research_revocations.csv',
+  'research_person_outcomes.csv',
 ] as const;
 
 export type ResearchTableName = (typeof RESEARCH_TABLE_NAMES)[number];

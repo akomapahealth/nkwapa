@@ -433,7 +433,7 @@ export function InterviewFlow({
             </nav>
           )}
 
-          <div className="min-w-0 max-w-3xl">
+          <div className="panel max-w-3xl">
             {alert ? <div className="mb-5">{alert}</div> : null}
             {showAll ? null : (
               <h2
@@ -570,7 +570,7 @@ export function InterviewSection({
         data-interview-section={id}
         hidden={!showAll && active !== id}
         aria-label={showAll ? undefined : title}
-        className={cn('min-w-0', showAll && 'border-t border-rule py-5')}
+        className={cn('min-w-0', showAll && 'panel')}
       >
         {showAll ? <h2 className="type-section-title">{title}</h2> : null}
         {description ? (

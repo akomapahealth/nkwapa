@@ -10,6 +10,8 @@ export interface RegistrationForm {
   dob?: string;
   sex?: 'MALE' | 'FEMALE' | 'OTHER' | 'UNKNOWN';
   phoneE164?: string;
+  altContactName?: string;
+  altPhoneE164?: string;
   email?: string;
   nationalIdType: NationalIdType | '';
   nationalId: string;
@@ -36,6 +38,8 @@ export function registrationBody(
       dob: form.dob || undefined,
       sex: form.sex ?? 'UNKNOWN',
       phoneE164: form.phoneE164 || undefined,
+      altContactName: form.altContactName?.trim() || undefined,
+      altPhoneE164: form.altPhoneE164 || undefined,
       email: form.email || undefined,
     },
   };

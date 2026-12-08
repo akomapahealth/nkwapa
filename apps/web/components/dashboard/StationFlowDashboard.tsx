@@ -226,9 +226,9 @@ export function StationFlowDashboard({
           ) : null}
 
           {bottleneck ? (
-            // A ruled warning band, like encounter sign-off: the one place a manager should look.
+            // A warning band, like encounter sign-off: the one place a manager should look.
             <p
-              className="flex items-start gap-3 border-y-2 border-warning py-3 text-sm"
+              className="flex items-start gap-3 rounded-lg border border-warning bg-warning-surface px-4 py-3 text-sm"
               data-testid="station-flow-bottleneck"
             >
               <AlertTriangle
@@ -254,7 +254,7 @@ export function StationFlowDashboard({
               Time as length (MASTER 12): wait then service, side by side on one scale, values
               written beside each name so neither colour carries the reading alone (pilot).
             */}
-            <section aria-labelledby="station-times-heading" className="min-w-0">
+            <section aria-labelledby="station-times-heading" className="panel">
               <h3 id="station-times-heading" className="type-section-title text-foreground">
                 Wait and service time at each station
               </h3>
@@ -353,7 +353,7 @@ export function StationFlowDashboard({
             </ChartFrame>
           </div>
 
-          <section className="border-t-2 border-rule-strong pt-3">
+          <section className="panel">
             <h3 className="type-label pt-2.5 text-foreground">By station</h3>
             <div
               role="region"
