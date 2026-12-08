@@ -87,7 +87,11 @@ export function StationResultsSummary({
     const who = stop.completedBy
       ? performerLabel(stop.completedBy.displayName, stop.performedByName)
       : 'unknown';
-    return `Recorded by ${who}, ${stop.completedAt ? formatOpsDateTime(stop.completedAt, timezone) : ''}`;
+    // "Done", not "Recorded": a station can finish with no reading. The time never splits.
+    const at = stop.completedAt
+      ? formatOpsDateTime(stop.completedAt, timezone).replace(/ /g, '\u00a0')
+      : '';
+    return `Done by ${who}${at ? `, ${at}` : ''}`;
   };
   // A stop still under way has nothing to show yet; "Not recorded" means it finished empty.
   const empty = (kind: StationKind) =>
