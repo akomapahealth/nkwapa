@@ -89,7 +89,7 @@ export class FollowUpRiskService {
     @Optional() private readonly flags?: FollowUpFlagService,
   ) {}
 
-  /** Whether tiers are computed and shown. Off until the clinical sign-off in #334. */
+  /** Whether tiers are computed and shown. The criteria were signed off on 2026-12-07 (#334). */
   get enabled(): boolean {
     return isApiFeatureEnabled('followUpStratification');
   }

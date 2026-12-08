@@ -559,7 +559,7 @@ export function VitalsForm({
           await confirmAction({
             acknowledgeOnly: true,
             title: 'This visit needs a clinician now',
-            description: `${key} mmHg is in the hypertensive crisis range (180/120 or higher). The reading is saved. Tell a clinician before the patient moves on.`,
+            description: `${key} mmHg is in the hypertensive crisis range (180/110 or higher). The reading is saved. Tell a clinician before the patient moves on.`,
             confirmLabel: "I've told a clinician",
           });
         }

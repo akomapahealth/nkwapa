@@ -5,8 +5,8 @@
  * held by the programme team; the rules are reproduced in issues #333 and #335 and the open
  * decisions in #334. If this file and those issues disagree, the issues win.
  *
- * NOT SIGNED OFF. Nothing here may go live until a supervising clinician approves it (#334).
- * When they do, record the date here and in `DEFAULT_FOLLOW_UP_CONFIG.version`.
+ * Signed off 2026-12-07 by the Akomapa follow-up research team (#334), recorded in
+ * `DEFAULT_FOLLOW_UP_CONFIG.signedOff`. A later change to a rule is a new `version` and sign-off.
  *
  * Every patient passes three checks in order and stops at the first that catches them:
  *   1. Danger signs -> URGENT.
@@ -401,8 +401,12 @@ export interface FollowUpConfig {
  * means changing a value here (and `version`), never the functions below.
  */
 export const DEFAULT_FOLLOW_UP_CONFIG: FollowUpConfig = {
-  version: '2026-11-16-draft',
-  signedOff: null,
+  version: '2026-12-07',
+  signedOff: {
+    by: 'Akomapa follow-up research team',
+    role: 'Follow-up research',
+    date: '2026-12-07',
+  },
 
   bpTargetUnder65: { systolic: 140, diastolic: 90 },
   prediabetesFastingMmol: 5.6,
