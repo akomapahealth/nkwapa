@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { TobaccoScreeningRecord, VitalsRecord } from '@/lib/db';
+import { db, type TobaccoScreeningRecord, type VitalsRecord } from '@/lib/db';
 import {
   BP_SITES,
   CUFF_SIZES,
@@ -218,7 +218,7 @@ function SelectField({
     <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Select
-        value={value || NONE_VALUE}
+        value={value || (optional ? NONE_VALUE : '')}
         onValueChange={(next) => onChange(next === NONE_VALUE ? '' : next)}
         disabled={disabled}
       >
@@ -227,7 +227,7 @@ function SelectField({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
         >
-          <SelectValue />
+          <SelectValue placeholder="Choose one" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -362,7 +362,12 @@ const MEASUREMENT_FIELD_ORDER = [
   'systolicBp',
   'diastolicBp',
   'pulseBpm',
-  'bloodPressureContext',
+  'bpSite',
+  'bpSiteOther',
+  'patientPosition',
+  'patientPositionOther',
+  'cuffSize',
+  'cuffSizeOther',
   'respiratoryRate',
   'spo2',
   'temperature',
@@ -446,7 +451,7 @@ export function VitalsForm({
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [statusIsError, setStatusIsError] = useState(false);
-  const { isOnline, syncNow } = useSync();
+  const { isOnline, syncNow, syncStatus } = useSync();
   const bmi = useMemo(() => derivedBmi(vitals), [vitals]);
 
   useEffect(() => {
@@ -502,6 +507,32 @@ export function VitalsForm({
     setStatus(null);
     setStatusIsError(false);
   };
+
+  // A reading saved offline says "pending sync" until this reading itself has left the outbox:
+  // a finished sync pass alone proves nothing (it may have conflicted), so check its own rows.
+  useEffect(() => {
+    if (!status?.endsWith('pending sync.') || syncStatus === 'syncing') return;
+    let cancelled = false;
+    const ids = [vitalsId.current, tobaccoScreeningId.current].filter(Boolean);
+    void db.outbox
+      .where('clinicId')
+      .equals(clinicId)
+      .filter((row) => ids.includes(row.entityId))
+      .count()
+      .then((pending) => {
+        if (!cancelled && pending === 0) {
+          setStatus(
+            status.startsWith('Review')
+              ? 'Tobacco screening reviewed and synced.'
+              : 'Measurements saved and synced.',
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [status, syncStatus, clinicId]);
 
   const handleSave = useCallback(
     async (markTobaccoReviewed = false) => {
@@ -767,7 +798,9 @@ export function VitalsForm({
                   options={BP_SITES}
                   onChange={(value) => updateVital('bpSite', value)}
                   error={errors.bpSite}
-                  optional
+                  // Required once a reading is entered (lib/clinical-measurements), so the
+                  // "Not recorded" choice is only offered before then.
+                  optional={!vitals.systolicBp.trim()}
                 />
                 {vitals.bpSite === 'OTHER' ? (
                   <div className="flex min-w-0 flex-col gap-2">
