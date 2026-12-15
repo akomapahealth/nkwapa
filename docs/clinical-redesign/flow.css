@@ -1,10 +1,39 @@
-[data-app-shell]{--background:179 23% 95%}
-main [data-solo],main article{background:#06373f!important;color:white;padding:18px!important}
-main [data-solo] p,main article p,main [data-solo] h1{color:#e1f2f4!important}
-main [data-solo]>svg{display:none}
-main article>div:first-child{border-right:2px dashed #ffcd1a}
-main section.panel, main form{border-left:4px solid #00778a;padding:18px}
-main input{font-size:20px!important;border-bottom:3px solid #00778a!important}
-[data-testid=patient-wait-track] ul{display:grid}
-[data-testid=patient-station-lane] h3{font-weight:bold;color:#006070}
-[data-testid=figure-strip] li{border-bottom:3px solid #ffcd1a}
+[data-app-shell] {
+  --background: 179 23% 95%;
+}
+main [data-solo],
+main article {
+  background: #06373f !important;
+  color: white;
+  padding: 18px !important;
+}
+main [data-solo] p,
+main article p,
+main [data-solo] h1 {
+  color: #e1f2f4 !important;
+}
+main [data-solo] > svg {
+  display: none;
+}
+main article > div:first-child {
+  border-right: 2px dashed #ffcd1a;
+}
+main section.panel,
+main form {
+  border-left: 4px solid #00778a;
+  padding: 18px;
+}
+main input {
+  font-size: 20px !important;
+  border-bottom: 3px solid #00778a !important;
+}
+[data-testid='patient-wait-track'] ul {
+  display: grid;
+}
+[data-testid='patient-station-lane'] h3 {
+  font-weight: bold;
+  color: #006070;
+}
+[data-testid='figure-strip'] li {
+  border-bottom: 3px solid #ffcd1a;
+}

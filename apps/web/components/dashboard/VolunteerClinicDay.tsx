@@ -108,7 +108,7 @@ export function VolunteerClinicDay({
   );
 
   return (
-    <div className="space-y-6" data-main-role="VOLUNTEER" data-tour="home-work">
+    <div className="space-y-6" data-main-role="VOLUNTEER">
       {focused && shift && bootstrap?.userId ? (
         <StationFocusHome
           clinicId={clinicId}
@@ -211,7 +211,9 @@ export function VolunteerClinicDay({
           ) : null}
         </section>
       ) : null}
-      <section aria-labelledby="volunteer-clinic-day" className="panel">
+      {/* The tour's "Your clinic day" step rings this panel, not the whole page: the page runs past
+          a laptop screen and left the tour card no side to sit on. */}
+      <section aria-labelledby="volunteer-clinic-day" className="panel" data-tour="home-work">
         <h2 id="volunteer-clinic-day" className="type-section-title">
           Your clinic day
         </h2>
