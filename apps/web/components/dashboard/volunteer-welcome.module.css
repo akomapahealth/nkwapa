@@ -1,22 +1,41 @@
-.name {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
-
+/* The greeting band every staff home opens with: restored contour background and wave edge
+   (pre-redesign identity), the compact phase-one content, and a role motif. */
 .band {
+  --sea-accent: hsl(var(--secondary));
+  position: relative;
+  isolation: isolate;
   container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid hsl(var(--mint-line));
+  border-radius: var(--radius);
+  background: hsl(var(--mint));
+  padding: 1rem 1rem 2.25rem;
+}
+.band[data-phase='evening'] {
+  --sea-accent: hsl(var(--warning));
+}
+.band[data-phase='night'] {
+  --sea-accent: hsl(var(--brand));
 }
 .content {
+  position: relative;
+  z-index: 3;
   display: grid;
-  gap: 1rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+}
+.controls {
+  min-width: 0;
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+}
+/* Long names wrap rather than vanish into an ellipsis. */
+.name {
+  overflow-wrap: anywhere;
 }
 .heading {
-  font-size: clamp(1.375rem, 3cqi, 1.75rem);
+  font-size: clamp(1.375rem, calc(0.9rem + 2.4cqi), 1.875rem);
   line-height: 1.2;
 }
 .sky {
@@ -24,22 +43,156 @@
   width: 1.25rem;
   height: 1.25rem;
   margin-inline-start: 0.5rem;
+  vertical-align: -0.1em;
   color: hsl(var(--gold-ink));
 }
-.controls {
-  min-width: 0;
-  grid-column: 1/-1;
+.band[data-phase='evening'] .sky {
+  color: hsl(var(--warning-ink));
 }
-.illustration {
-  display: none;
+.art {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
 }
-@container (min-width:44rem) {
+.motif {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: hsl(var(--deep));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+:global(.dark) .motif {
+  color: hsl(var(--primary));
+}
+.motif .fill {
+  fill: hsl(var(--card));
+}
+.motif .accent {
+  fill: hsl(var(--secondary));
+  stroke: hsl(var(--deep));
+}
+:global(.dark) .motif .accent {
+  stroke: hsl(var(--secondary));
+}
+.motif .accentStroke {
+  stroke: hsl(var(--gold-ink));
+}
+.contours {
+  /* A strip along the bottom, under the actions, so no line crosses running text. */
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  width: 100%;
+  height: 4.5rem;
+  pointer-events: none;
+  animation: welcome-reveal 1400ms var(--ease-out) backwards 120ms;
+}
+.contours path {
+  fill: none;
+  stroke: hsl(var(--mint-line));
+  stroke-width: 1.5;
+}
+.contours path:nth-child(3) {
+  stroke: var(--sea-accent);
+  stroke-opacity: 0.7;
+}
+.wave {
+  position: absolute;
+  z-index: 2;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1.75rem;
+  pointer-events: none;
+}
+.back {
+  fill: color-mix(in srgb, hsl(var(--background)) 55%, hsl(var(--mint)));
+}
+.front {
+  fill: hsl(var(--background));
+}
+.edge {
+  fill: none;
+  stroke: hsl(var(--primary));
+  stroke-width: 1.5;
+}
+@keyframes welcome-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@container (min-width: 36rem) {
   .content {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
   }
-  .illustration {
-    display: block;
-    width: 6rem;
-    height: 5rem;
+  .art {
+    grid-row: 1 / 3;
+    align-self: center;
   }
+  .controls {
+    grid-column: 1;
+  }
+}
+@container (min-width: 60rem) {
+  .band {
+    padding: 1.25rem 1.5rem 2.25rem;
+  }
+  .content {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+  }
+}
+/* Enlarged text or a very narrow column: the greeting takes the whole line. */
+@container (max-width: 18rem) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contours {
+    animation: none;
+  }
+}
+@media print {
+  .contours,
+  .wave,
+  .art {
+    display: none;
+  }
+}
+
+/* Numbered next steps on the fallback home (restored; phase one dropped the rule). */
+.nextSteps {
+  counter-reset: next-step;
+  margin-top: 0.25rem;
+}
+.nextSteps > li {
+  position: relative;
+  padding-left: 2.5rem;
+}
+.nextSteps > li::before {
+  counter-increment: next-step;
+  content: counter(next-step);
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid hsl(var(--mint-line));
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+  background: hsl(var(--mint));
 }

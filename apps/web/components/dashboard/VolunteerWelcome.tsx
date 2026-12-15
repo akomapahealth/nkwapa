@@ -8,7 +8,8 @@ import { hasPermission } from '@/lib/ops';
 import { isWebFeatureEnabled } from '@/lib/feature-flags';
 import { displayTimeZone } from '@/lib/ops';
 import { DashboardShiftControls } from './DashboardShiftControls';
-import { DashboardIllustration } from './DashboardIllustration';
+import { GreetingBackground, GreetingMotif } from './GreetingArt';
+import type { MainRole } from '@/lib/main-role';
 import styles from './volunteer-welcome.module.css';
 
 /**
@@ -22,6 +23,7 @@ export function VolunteerWelcome({
   refresh,
   summary = 'Your work today. Continue intake work and move patients to the next step.',
   solo = false,
+  role = 'VOLUNTEER',
 }: {
   titleLevel?: 1 | 2;
   actions?: ReactNode;
@@ -29,6 +31,8 @@ export function VolunteerWelcome({
   refresh?: ReactNode;
   summary?: ReactNode;
   solo?: boolean;
+  /** Picks the band's motif; every role shares the background. */
+  role?: MainRole;
 }) {
   const bootstrap = useBootstrap()?.bootstrap ?? null;
   const clinicId = getBootstrapActiveClinicId(bootstrap);
@@ -85,7 +89,9 @@ export function VolunteerWelcome({
       data-phase={phase ?? undefined}
       data-solo={solo || undefined}
       data-testid="volunteer-welcome"
+      data-role={role}
     >
+      <GreetingBackground />
       <div className={styles.content}>
         <div className="min-w-0">
           <Heading
@@ -119,11 +125,9 @@ export function VolunteerWelcome({
           ) : null}
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">{summary}</p>
         </div>
-        {solo ? null : (
-          <div className={styles.illustration}>
-            <DashboardIllustration kind="hello" />
-          </div>
-        )}
+        <div className={styles.art}>
+          <GreetingMotif role={role} />
+        </div>
         {!solo && stationWorkflow && canReadShift ? (
           // Shift controls get their own row; Refresh sits on the date line above.
           <div
@@ -136,7 +140,7 @@ export function VolunteerWelcome({
             {actions ? <div className="relative flex shrink-0 gap-2">{actions}</div> : null}
           </div>
         ) : actions ? (
-          <div className="relative flex flex-wrap gap-2">{actions}</div>
+          <div className={`${styles.controls} relative flex flex-wrap gap-2`}>{actions}</div>
         ) : null}
       </div>
     </div>

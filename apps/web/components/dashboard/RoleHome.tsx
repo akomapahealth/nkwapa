@@ -485,6 +485,7 @@ export function RoleHome({
     <div className="space-y-5" data-main-role={role}>
       <VolunteerWelcome
         solo
+        role={role}
         summary={summary}
         refresh={refresh}
         actions={
