@@ -91,8 +91,10 @@ export function ReviewWaitingList({
                   {visit.dayNumber ? (
                     dayNumberLabel(visit.dayNumber)
                   ) : (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      Number on sync
+                    // A dash keeps the column aligned; the words did not fit its 5rem.
+                    <span className="font-normal text-muted-foreground">
+                      <span aria-hidden="true">–</span>
+                      <span className="sr-only">Number pending</span>
                     </span>
                   )}
                 </span>

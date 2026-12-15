@@ -80,7 +80,10 @@ export function RegisterPatientScreen({
     const root = workspace.current;
     if (!root) return;
     const navigation = document.querySelector<HTMLElement>('nav[aria-label="Primary"]');
-    const chat = document.querySelector<HTMLElement>('[data-testid="chat-toggle"]');
+    const chat = document.querySelector<HTMLElement>(
+      // Only a floating launcher can cover the sticky actions; one in the header cannot.
+      '[data-chat-launcher]:not([data-in-header]) [data-testid="chat-toggle"]',
+    );
     const actions = root.querySelector<HTMLElement>('[data-lift-chat]');
     const measure = () => {
       if (actions)

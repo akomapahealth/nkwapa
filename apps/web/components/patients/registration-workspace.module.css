@@ -110,3 +110,20 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.sections {
+  counter-reset: registration;
+}
+.sections > section {
+  counter-increment: registration;
+}
+.sections > section > header::before {
+  content: counter(registration, decimal-leading-zero);
+  display: block;
+  color: hsl(var(--primary));
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+}
+.form :is(input, button[role='combobox']) {
+  min-height: 2.875rem;
+}

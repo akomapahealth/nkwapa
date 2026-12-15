@@ -20,9 +20,9 @@ test.use({ storageState: storageStateFor('patient') });
 /** Every portal route, with something on it that proves the right screen rendered. */
 const PORTAL_ROUTES = [
   { path: '/portal', heading: /your care snapshot/i },
-  { path: '/portal/health', heading: /blood pressure trend/i },
+  { path: '/portal/health', heading: /past readings/i },
   // Deliberately the same screen as /portal/health; both route files render HealthPortalScreen.
-  { path: '/portal/self-reports', heading: /blood pressure trend/i },
+  { path: '/portal/self-reports', heading: /past readings/i },
   { path: '/portal/appointments', heading: /appointments and requests/i },
   { path: '/portal/appointments/request', heading: /visit request details/i },
   { path: '/portal/self-reports/new', heading: /measurement details/i },

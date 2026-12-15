@@ -71,7 +71,7 @@ export function BottomNav({
   const activeIndex = primary.findIndex(isActive);
   const indicatorIndex = moreActive || open ? primary.length : activeIndex;
   const tabClass =
-    'flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-[3px] px-1 py-1 text-center text-[0.71875rem] font-medium leading-tight text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring';
+    'flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-[3px] px-[2px] py-1 text-center text-[0.71875rem] font-medium leading-tight text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring';
   const utilityClass =
     'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -114,7 +114,7 @@ export function BottomNav({
                 ) : (
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
                 )}
-                <span className="w-full [overflow-wrap:anywhere] compact:hidden">
+                <span className="w-full text-[min(0.71875rem,max(11.5px,3.6vw))] [overflow-wrap:anywhere] compact:hidden">
                   {item.shortLabel ?? item.label}
                 </span>
                 <span className="hidden compact:inline">{item.label}</span>
@@ -150,7 +150,9 @@ export function BottomNav({
               className={cn(tabClass, (moreActive || open) && 'font-semibold text-primary')}
             >
               <MoreHorizontal aria-hidden="true" className="size-5 shrink-0" />
-              <span className="w-full [overflow-wrap:anywhere]">More</span>
+              <span className="w-full text-[min(0.71875rem,max(11.5px,3.6vw))] [overflow-wrap:anywhere]">
+                More
+              </span>
             </button>
           </SheetTrigger>
         </div>

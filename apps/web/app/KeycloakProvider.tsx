@@ -1,9 +1,10 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { resetBootstrapResolved, type GetToken } from '@/lib/api';
 import { setStoredActiveClinicId } from '@/lib/bootstrap-storage';
-import { PageSkeleton } from '@/components/feedback/AppState';
+import { PageSkeleton, WorkspaceShellSkeleton } from '@/components/feedback/AppState';
 import { OfflineLaunchScreen } from '@/components/pwa/OfflineLaunchScreen';
 import {
   OfflineSessionGate,
@@ -60,6 +61,7 @@ export function useKeycloak() {
 }
 
 export function KeycloakProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [isReady, setIsReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -263,7 +265,11 @@ export function KeycloakProvider({ children }: { children: React.ReactNode }) {
   if (!isReady) {
     return (
       <KeycloakContext.Provider value={value}>
-        <PageSkeleton title="Signing you in" description="Restoring your session." />
+        {/^\/(login|portal|accept-invite|claim-record)(\/|$)/.test(pathname ?? '') ? (
+          <PageSkeleton title="Signing you in" description="Restoring your session." />
+        ) : (
+          <WorkspaceShellSkeleton title="Signing you in" />
+        )}
       </KeycloakContext.Provider>
     );
   }

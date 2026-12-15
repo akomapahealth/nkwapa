@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch, readApiError } from '@/lib/api';
+import { hasPermission } from '@/lib/ops';
 import { useBootstrap } from '@/lib/bootstrap-context';
 import { db, type OfflineIdentityRecord } from '@/lib/db';
 import { isWebFeatureEnabled } from '@/lib/feature-flags';
@@ -81,7 +82,22 @@ export default function OfflineAccessPage() {
         </InlineNotice>
       ) : !canUseOfflineAccess(bootstrap) ? (
         <InlineNotice tone="info" live={false}>
-          Offline access is for clinic staff. Administrator and patient accounts work online only.
+          <span>
+            Offline access is for clinic staff. Administrator and patient accounts work online only.
+            {hasPermission(
+              bootstrap?.effectivePermissionsForActiveClinic ?? [],
+              'CLINIC.MANAGE',
+            ) ? (
+              <>
+                {' '}
+                For a lost or shared device, open the person in{' '}
+                <Link href="/admin/users" className="font-medium underline">
+                  Staff and access
+                </Link>{' '}
+                and choose Sign out of offline devices.
+              </>
+            ) : null}
+          </span>
         </InlineNotice>
       ) : (
         <>

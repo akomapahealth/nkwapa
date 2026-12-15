@@ -228,8 +228,8 @@ export function Header({
   return (
     <header
       className={cn(
-        'pt-safe sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur',
-        (onToggleSidebar || portal) && 'compact:rounded-t-xl',
+        'pt-safe sticky top-0 z-40 border-b border-border bg-card',
+        portal && 'compact:rounded-t-xl',
       )}
     >
       <div
@@ -359,14 +359,16 @@ export function Header({
 
         <div
           className={cn(
-            'flex min-w-0 flex-1 items-center',
-            (onToggleSidebar || portal) && 'min-w-[6rem] compact:min-w-0',
+            // A rem basis: at normal text it shares the row; enlarged, it takes its own row
+            // instead of shrinking to nothing beside the tools.
+            'flex min-w-0 flex-1 basis-[4.5rem] items-center',
+            portal && 'min-w-[6rem] compact:min-w-0',
           )}
         >
           {clinicSwitcher}
         </div>
 
-        <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-[4px] compact:gap-2">
+        <div className="header-tools ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-[4px] compact:gap-2">
           <SyncStatusBar clinicId={clinicId} canSync={canSync} recoveryAccess={recoveryAccess} />
           {/* Phones reach it from the More sheet; the header row is full there. */}
           {!portal ? (
@@ -441,6 +443,8 @@ export function Header({
             })}
           </TooltipProvider>
 
+          {/* Chat renders here (ChatWidget portal) so the profile menu is the last control. */}
+          {!portal ? <div id="header-chat-slot" className="contents" /> : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

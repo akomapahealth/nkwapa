@@ -92,7 +92,11 @@ export function getPostAuthPath(
     return safeNext && safeNext.split('?')[0] === defaultPath ? safeNext : defaultPath;
   }
 
-  return getSafeNextPath(next) ?? defaultPath;
+  const safeNext = getSafeNextPath(next);
+  // /dashboard is the generic landing (sign-in's default next), not a page a patient chose:
+  // following it showed them the staff shell saying they had no access.
+  if (defaultPath === '/portal' && safeNext?.split(/[?#]/)[0] === '/dashboard') return defaultPath;
+  return safeNext ?? defaultPath;
 }
 
 /**

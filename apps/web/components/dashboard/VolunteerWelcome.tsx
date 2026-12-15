@@ -8,7 +8,8 @@ import { hasPermission } from '@/lib/ops';
 import { isWebFeatureEnabled } from '@/lib/feature-flags';
 import { displayTimeZone } from '@/lib/ops';
 import { DashboardShiftControls } from './DashboardShiftControls';
-import { DashboardIllustration } from './DashboardIllustration';
+import { GreetingBackground, GreetingMotif } from './GreetingArt';
+import type { MainRole } from '@/lib/main-role';
 import styles from './volunteer-welcome.module.css';
 
 /**
@@ -22,6 +23,7 @@ export function VolunteerWelcome({
   refresh,
   summary = 'Your work today. Continue intake work and move patients to the next step.',
   solo = false,
+  role = 'VOLUNTEER',
 }: {
   titleLevel?: 1 | 2;
   actions?: ReactNode;
@@ -29,6 +31,8 @@ export function VolunteerWelcome({
   refresh?: ReactNode;
   summary?: ReactNode;
   solo?: boolean;
+  /** Picks the band's motif; every role shares the background. */
+  role?: MainRole;
 }) {
   const bootstrap = useBootstrap()?.bootstrap ?? null;
   const clinicId = getBootstrapActiveClinicId(bootstrap);
@@ -85,22 +89,9 @@ export function VolunteerWelcome({
       data-phase={phase ?? undefined}
       data-solo={solo || undefined}
       data-testid="volunteer-welcome"
+      data-role={role}
     >
-      <svg
-        className={styles.contours}
-        viewBox="0 0 1200 400"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {[0, 1, 2, 3, 4].map((line) => (
-          <path
-            key={line}
-            vectorEffect="non-scaling-stroke"
-            transform={`translate(0 ${line * 26})`}
-            d="M-40 230 C90 290 180 170 320 225 S530 285 660 225 S890 170 1020 225 S1180 280 1240 220"
-          />
-        ))}
-      </svg>
+      <GreetingBackground />
       <div className={styles.content}>
         <div className="min-w-0">
           <Heading
@@ -132,13 +123,11 @@ export function VolunteerWelcome({
               {refresh}
             </div>
           ) : null}
-          <p className="mb-4 mt-1 max-w-prose text-sm text-muted-foreground">{summary}</p>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">{summary}</p>
         </div>
-        {solo ? null : (
-          <div className={styles.illustration}>
-            <DashboardIllustration kind="hello" />
-          </div>
-        )}
+        <div className={styles.art}>
+          <GreetingMotif role={role} />
+        </div>
         {!solo && stationWorkflow && canReadShift ? (
           // Shift controls get their own row; Refresh sits on the date line above.
           <div
@@ -151,23 +140,9 @@ export function VolunteerWelcome({
             {actions ? <div className="relative flex shrink-0 gap-2">{actions}</div> : null}
           </div>
         ) : actions ? (
-          <div className="relative flex flex-wrap gap-2">{actions}</div>
+          <div className={`${styles.controls} relative flex flex-wrap gap-2`}>{actions}</div>
         ) : null}
       </div>
-      <svg
-        className={styles.wave}
-        viewBox="0 0 1200 64"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path className={styles.back} d="M0 20 Q160 65 350 28 T700 28 T1200 26 V64 H0Z" />
-        <path className={styles.front} d="M0 38 Q160 65 350 38 T700 38 T1200 38 V64 H0Z" />
-        <path
-          className={styles.edge}
-          vectorEffect="non-scaling-stroke"
-          d="M0 38 Q160 65 350 38 T700 38 T1200 38"
-        />
-      </svg>
     </div>
   );
 }

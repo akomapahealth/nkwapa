@@ -81,6 +81,17 @@ export function VolunteerClinicDay({
   );
   const shift = ownShift && !ownShift.pendingCheckOut ? ownShift : undefined;
   const stations = view.data?.board.stations.filter((station) => station.active) ?? [];
+  const assignment =
+    showLine &&
+    shift &&
+    !shift.pendingSync &&
+    view.isOnline &&
+    !view.savedCopyAt &&
+    !view.error &&
+    !view.refreshError &&
+    bootstrap?.userId
+      ? stations.find((station) => station.staff.some((member) => member.id === bootstrap.userId))
+      : undefined;
   // Station focus: a volunteer on shift sees their own station, not the whole line.
   const focused =
     showLine &&
@@ -97,7 +108,7 @@ export function VolunteerClinicDay({
   );
 
   return (
-    <div className="space-y-6" data-main-role="VOLUNTEER" data-tour="home-work">
+    <div className="space-y-6" data-main-role="VOLUNTEER">
       {focused && shift && bootstrap?.userId ? (
         <StationFocusHome
           clinicId={clinicId}
@@ -110,13 +121,31 @@ export function VolunteerClinicDay({
       ) : null}
       {showLine && !focused ? (
         <section aria-labelledby="volunteer-line-title" className="station-line panel">
+          {assignment ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+              <div className="min-w-0">
+                <p className="text-sm text-muted-foreground">Your station</p>
+                <h2 className="break-words text-xl font-semibold">{assignment.name}</h2>
+                <p className="mt-1 text-sm tabular-nums">
+                  {assignment.visits.filter((visit) => visit.status === 'QUEUED').length} waiting ·{' '}
+                  {assignment.visits.filter((visit) => visit.status === 'IN_PROGRESS').length} being
+                  seen
+                </p>
+              </div>
+              <Button asChild className="min-h-11">
+                <Link href="/stations">Open stations</Link>
+              </Button>
+            </div>
+          ) : null}
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="volunteer-line-title" className="type-section-title">
               The line
             </h2>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/stations">Open stations</Link>
-            </Button>
+            {!assignment ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/stations">Open stations</Link>
+              </Button>
+            ) : null}
           </div>
           {!view.isOnline || view.savedCopyAt ? (
             <StaleDataNotice isOnline={view.isOnline} savedAt={view.savedCopyAt} />
@@ -183,17 +212,22 @@ export function VolunteerClinicDay({
         </section>
       ) : null}
       <section aria-labelledby="volunteer-clinic-day" className="panel">
-        <h2 id="volunteer-clinic-day" className="type-section-title">
-          Your clinic day
-        </h2>
-        {volunteer ? (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Today you added {volunteer.patientsRegisteredToday}{' '}
-            {volunteer.patientsRegisteredToday === 1 ? 'patient' : 'patients'} and started{' '}
-            {volunteer.encountersCreatedToday}{' '}
-            {volunteer.encountersCreatedToday === 1 ? 'visit' : 'visits'}.
-          </p>
-        ) : null}
+        {/* The tour's "Your clinic day" step rings this heading and summary, not the page or the
+            panel: anything over 60% of the screen is scrolled to the top, leaving the card no
+            side to sit on. A short anchor always leaves room above or below it. */}
+        <div data-tour="home-work">
+          <h2 id="volunteer-clinic-day" className="type-section-title">
+            Your clinic day
+          </h2>
+          {volunteer ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Today you added {volunteer.patientsRegisteredToday}{' '}
+              {volunteer.patientsRegisteredToday === 1 ? 'patient' : 'patients'} and started{' '}
+              {volunteer.encountersCreatedToday}{' '}
+              {volunteer.encountersCreatedToday === 1 ? 'visit' : 'visits'}.
+            </p>
+          ) : null}
+        </div>
         <ul className="mt-2">
           {showLine ? (
             <AppActionRow

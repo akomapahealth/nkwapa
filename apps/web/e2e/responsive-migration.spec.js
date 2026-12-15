@@ -104,7 +104,7 @@ test.describe('the patient portal', () => {
 
   const PORTAL_ROUTES = [
     { path: '/portal', heading: /your care snapshot/i },
-    { path: '/portal/health', heading: /blood pressure trend/i },
+    { path: '/portal/health', heading: /past readings/i },
     { path: '/portal/appointments', heading: /appointments and requests/i },
     { path: '/portal/appointments/request', heading: /visit request details/i },
     { path: '/portal/self-reports/new', heading: /measurement details/i },

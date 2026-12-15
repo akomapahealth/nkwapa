@@ -142,12 +142,17 @@ export function focusField(id: string) {
  */
 export function focusFirstInvalid(errors: Record<string, string | undefined>, order?: string[]) {
   if (typeof document === 'undefined') return;
-  const ids = order ?? Object.keys(errors);
+  // The order sets priority; any error it does not list still gets focus after those.
+  const ids = [...(order ?? []), ...Object.keys(errors).filter((id) => !order?.includes(id))];
   for (const id of ids) {
     if (!errors[id]) continue;
     const element = document.getElementById(id);
     if (element) {
-      element.focus({ preventScroll: false });
+      // Centre it: a plain focus scrolls the least it can, which parks a field under a sticky
+      // save bar or the phone's bottom navigation, so a refused save looked like nothing happened.
+      element.focus({ preventScroll: true });
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      element.scrollIntoView?.({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       return;
     }
   }
