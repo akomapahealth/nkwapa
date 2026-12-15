@@ -16,11 +16,12 @@ const TONES: Record<MetricTone, string> = {
 };
 
 /**
- * Separate figures; wider screens wrap with generous gaps. A phone scrolls one row that bleeds to
- * the screen edge (the workspace gutter is 16px there), so a cut-off chip reads as "more this way".
+ * Separate figures; wider screens wrap with generous gaps. A phone lays them in a grid (two
+ * columns, one at enlarged text) so every figure is on screen: a sideways row hid most of them,
+ * four screens wide on the metrics page.
  */
 export const METRIC_ROW =
-  'flex min-w-0 snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto -mx-4 px-4 py-1 [scrollbar-width:none] compact:mx-0 compact:flex-wrap compact:gap-3 compact:px-1';
+  'grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2 py-1 compact:flex compact:flex-wrap compact:gap-3 compact:px-1';
 
 /** A bare count or rate reads number-first ("47 Needs review"); a reading reads label-first. */
 const isCount = (value: ReactNode) =>
@@ -80,12 +81,14 @@ export function AppMetricCard({
       )}
     </>
   );
+  // Wraps rather than squeezing: in a narrow grid cell the figure drops below its label instead
+  // of breaking the label one word per line or running into it.
   const bodyClass =
-    'flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md py-2 pl-3 text-left [@media(pointer:coarse)]:min-h-11';
+    'flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md py-2 pl-3 text-left [@media(pointer:coarse)]:min-h-11';
   return (
     <div
       className={cn(
-        'flex max-w-full shrink-0 snap-start items-center rounded-md',
+        'flex max-w-full shrink-0 items-center rounded-md',
         help ? 'pr-1.5' : 'pr-3',
         zero
           ? 'bg-card text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]'
@@ -131,7 +134,6 @@ export function AppMetricGroup({
       <div
         role={label ? 'region' : 'group'}
         aria-label={label ?? 'Summary figures'}
-        tabIndex={0}
         className={cn(
           METRIC_ROW,
           'rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',

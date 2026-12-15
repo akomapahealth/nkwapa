@@ -17,6 +17,7 @@ import {
   type StaffActivityPerson,
 } from '@/lib/staff-activity';
 import { RouteGuard } from '@/components/RouteGuard';
+import { cn } from '@/lib/utils';
 import { AppPageHeader } from '@/components/app-shell/AppPageHeader';
 import { ResourceState } from '@/components/feedback/ResourceState';
 import { SectionSkeleton } from '@/components/feedback/AppState';
@@ -50,7 +51,8 @@ function StaffActivityContent() {
   // Stable callback refs: focus once, when the element mounts, not on every render.
   const focusOnMount = useCallback((element: HTMLElement | null) => element?.focus(), []);
   const focusReturn = useCallback((element: HTMLElement | null) => {
-    if (!element) return;
+    // Phones show cards and wider screens the table: only the one on screen takes focus.
+    if (!element || !element.offsetParent) return;
     element.focus();
     setReturnTo(null);
   }, []);
@@ -276,11 +278,68 @@ function StaffActivityContent() {
                   records.
                 </RecordSectionDescription>
               </RecordSectionHeader>
+              {data.staff.length ? (
+                // Phones: one card per person with only what they recorded, not a table that
+                // scrolls sideways across columns that are mostly dashes.
+                <ul
+                  aria-label="Work recorded by each member of staff"
+                  className="divide-y divide-rule compact:hidden"
+                >
+                  {data.staff.map((row) => {
+                    const recorded = data.categories.filter((category) => row.counts[category.key]);
+                    return (
+                      <li key={row.userId} className="py-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <button
+                              ref={row.userId === returnTo ? focusReturn : undefined}
+                              type="button"
+                              className="inline-flex min-h-11 items-center text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              onClick={() => setSelected(row.userId)}
+                            >
+                              {row.displayName}
+                            </button>
+                            <span className="block text-xs text-muted-foreground">
+                              {formatRoles(row.roles)}
+                              {!row.active ? (
+                                <>
+                                  {' '}
+                                  <Badge variant="secondary">Deactivated</Badge>
+                                </>
+                              ) : null}
+                            </span>
+                          </div>
+                          <span className="shrink-0 pt-3 text-sm tabular-nums">
+                            {row.shifts ? `${row.shiftHours} h on shift` : 'No shifts'}
+                          </span>
+                        </div>
+                        {recorded.length ? (
+                          <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                            {recorded.map((category) => (
+                              <div key={category.key} className="flex gap-1.5">
+                                <dt className="text-muted-foreground">{category.label}</dt>
+                                <dd className="font-medium tabular-nums">
+                                  {row.counts[category.key]}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        ) : (
+                          <p className="mt-1 text-sm text-muted-foreground">Nothing recorded</p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
               <RecordSectionContent
                 role="region"
                 aria-label="Work recorded by each member of staff"
                 tabIndex={0}
-                className="scroll-region overflow-x-auto"
+                className={cn(
+                  'scroll-region overflow-x-auto',
+                  data.staff.length > 0 && 'hidden compact:block',
+                )}
               >
                 {data.staff.length === 0 ? (
                   <p className="text-sm text-muted-foreground">Nobody works at this clinic yet.</p>
