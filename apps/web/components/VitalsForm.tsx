@@ -711,12 +711,6 @@ export function VitalsForm({
           <h2 className="type-section-title">
             {sections ? 'Measurements' : 'Vitals and tobacco screening'}
           </h2>
-          {sections ? null : (
-            <p className="max-w-3xl text-sm text-muted-foreground">
-              Units are explicit, BMI is calculated from kilograms and centimeters, and every save
-              is available offline.
-            </p>
-          )}
         </CardHeader>
         <CardContent>
           {sections && Object.keys(errors).length ? (
