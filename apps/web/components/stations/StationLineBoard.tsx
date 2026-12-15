@@ -127,9 +127,6 @@ function PatientBar({
   const withStaff = visit.status === 'IN_PROGRESS';
   const held = heldTooLongMinutes(visit);
   const long = isLongWait(visit) || held !== null;
-  // Under 20 minutes the bar is at most half the lane, too short to hold the label on a phone.
-  // A held patient's label carries who has them, so it sits beside the bar, where it can wrap.
-  const labelInside = held === null && Math.min(minutes, SCALE_END) >= LONG_WAIT_MINUTES;
   // The day number leads, as staff call it out (#413).
   const number = visit.dayNumber ? `${visit.dayNumber} ` : '';
   const label = `${number}${shortName(visit.patient)} ${minutes} min`;
@@ -137,27 +134,43 @@ function PatientBar({
     <li data-testid="patient-station-row" className="relative">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          {/* A full-length bar leaves no room beside it, so its flag goes on the next line. */}
           <button
             type="button"
-            className="flex min-h-11 max-w-[100cqw] flex-wrap items-center gap-1.5 rounded-sm text-left text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex min-h-11 w-full flex-col items-start gap-1 rounded-md border border-border bg-card p-2 text-left text-sm tabular-nums hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span
-              data-testid="patient-wait-bar"
-              data-minutes={minutes}
-              className={cn(
-                'flex h-6 shrink-0 items-center whitespace-nowrap rounded-sm',
-                labelInside && 'px-2',
-                long
-                  ? 'border border-warning bg-warning-surface text-warning-ink'
-                  : withStaff
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-input bg-muted text-foreground',
-              )}
-              // cqw: a share of the lane's track, whichever row of the wrapped lane the bar sits on.
-              style={{ width: `${share(minutes)}cqw` }}
+              aria-hidden="true"
+              className={cn('break-words font-medium', long && 'text-warning-ink')}
             >
-              {labelInside ? <span aria-hidden="true">{label}</span> : null}
+              {label}
+            </span>
+            <span
+              aria-hidden="true"
+              data-testid="patient-wait-track"
+              data-scale={SCALE_END}
+              className="relative h-2 w-full rounded-sm bg-muted"
+            >
+              <span
+                data-testid="patient-wait-bar"
+                data-minutes={minutes}
+                className={cn(
+                  'block h-full rounded-sm',
+                  long ? 'bg-warning' : withStaff ? 'bg-primary' : 'bg-muted-foreground',
+                )}
+                style={{ width: at(minutes) }}
+              />
+              {TICKS.slice(1, -1).map((tick) => (
+                <span
+                  key={tick}
+                  className={cn(
+                    'absolute -inset-y-0.5 border-l',
+                    tick === LONG_WAIT_MINUTES
+                      ? 'border-dashed border-foreground'
+                      : 'border-border',
+                  )}
+                  style={{ left: at(tick) }}
+                />
+              ))}
             </span>
             {held !== null ? (
               <span
@@ -171,9 +184,12 @@ function PatientBar({
                   {shortName(visit.patient)} · {heldLabel(claimedByName ?? 'staff', held)}
                 </span>
               </span>
-            ) : labelInside ? null : (
-              <span aria-hidden="true" className="whitespace-nowrap pr-1 text-foreground">
-                {label}
+            ) : (
+              <span
+                aria-hidden="true"
+                className={cn('text-xs', long ? 'text-warning-ink' : 'text-muted-foreground')}
+              >
+                {visitStatus(visit)}
               </span>
             )}
             {/* aria-hidden: the bar's name below says it once, in words. */}
@@ -268,6 +284,7 @@ export function StationLineBoard() {
   const perms = bootstrap?.effectivePermissionsForActiveClinic ?? [];
   const canManage = perms.includes('*') || perms.includes('OPS.STATION.MANAGE');
   const canEndOthersShifts = perms.includes('*') || perms.includes('OPS.SHIFT.MANAGE');
+  const [focusId, setFocusId] = useState('');
   const [tableView, setTableView] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [date, setDate] = useState(getTodayInTimeZone());
@@ -295,6 +312,9 @@ export function StationLineBoard() {
     (station) => station.active || station.visits.length > 0,
   );
 
+  // Scope only the queue. Attention items and staffing remain clinic-wide.
+  const selected = stations.find((station) => station.id === focusId);
+  const visibleStations = selected ? [selected] : stations;
   const visits = stations.flatMap((station) => station.visits);
   const longWaits = visits.filter(isLongWait);
   const longestWaitExamples = [...longWaits]
@@ -428,7 +448,10 @@ export function StationLineBoard() {
                 type="date"
                 aria-label="Clinic day"
                 value={date}
-                onChange={(event) => setDate(event.target.value)}
+                onChange={(event) => {
+                  setFocusId('');
+                  setDate(event.target.value);
+                }}
                 className="min-w-0 flex-1 compact:w-[180px] compact:flex-none"
               />
               <Button
@@ -594,20 +617,31 @@ export function StationLineBoard() {
               <p className="text-sm text-muted-foreground">
                 Minutes since each patient joined the station queue
               </p>
+              <select
+                aria-label="Focus station"
+                className="min-h-11 min-w-0 max-w-full rounded-md border border-input bg-card px-2 text-sm sm:ml-auto"
+                value={selected?.id ?? ''}
+                onChange={(event) => setFocusId(event.target.value)}
+              >
+                <option value="">All stations</option>
+                {stations.map((station) => (
+                  <option key={station.id} value={station.id}>
+                    {station.name} ({station.visits.length})
+                  </option>
+                ))}
+              </select>
               <Button
                 type="button"
                 variant="outline"
-                className="ml-auto"
                 aria-pressed={tableView}
                 onClick={() => setTableView(!tableView)}
               >
                 {tableView ? 'Show station line' : 'Show data table'}
               </Button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Scale from 0 to {SCALE_END} minutes, with gridlines every 10 minutes. The dashed guide
-              marks {LONG_WAIT_MINUTES} minutes; longer waits carry a warning. A longer wait runs to
-              the end of the scale and its label shows the real minutes.
+            <p data-testid="station-minute-scale" className="mt-2 text-xs text-muted-foreground">
+              Each wait starts at zero and fills at {SCALE_END} minutes. The dashed guide marks{' '}
+              {LONG_WAIT_MINUTES} minutes. Labels show actual time.
             </p>
             {tableView ? (
               <div
@@ -630,7 +664,7 @@ export function StationLineBoard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {stations.flatMap((station) =>
+                    {visibleStations.flatMap((station) =>
                       station.visits.map((visit) => (
                         <tr key={visit.id} className="border-b border-rule">
                           <th scope="row" className="p-3 font-normal">
@@ -649,29 +683,8 @@ export function StationLineBoard() {
                 </table>
               </div>
             ) : null}
-            <div className="mt-4 border-t-2 border-foreground">
-              {!tableView ? (
-                <div
-                  aria-hidden="true"
-                  className="grid grid-cols-1 gap-x-4 border-b border-rule py-1.5 text-xs tabular-nums text-muted-foreground sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_7rem]"
-                >
-                  <span className="hidden sm:block">Station</span>
-                  <div data-testid="station-minute-scale" className="relative h-4">
-                    {TICKS.map((tick) => (
-                      <span
-                        key={tick}
-                        className="absolute -translate-x-1/2 whitespace-nowrap first:translate-x-0 last:-translate-x-full"
-                        style={{ left: at(tick) }}
-                      >
-                        {tick}
-                        <span className="hidden sm:inline"> min</span>
-                      </span>
-                    ))}
-                  </div>
-                  <span className="hidden text-right sm:block">Staffed</span>
-                </div>
-              ) : null}
-              {stations.map((station) => {
+            <div className="mt-4 border-t border-rule">
+              {visibleStations.map((station) => {
                 const stationLongWaits = station.visits.filter(isLongWait).length;
                 const stationHeld = station.visits.filter(
                   (visit) => heldTooLongMinutes(visit) !== null,
@@ -687,7 +700,11 @@ export function StationLineBoard() {
                     data-testid="patient-station-lane"
                   >
                     <div className="min-w-0">
-                      <h3 className="font-sans text-sm font-medium">{station.name}</h3>
+                      <h3 className="font-sans text-base font-semibold">{station.name}</h3>
+                      <p className="my-1 text-sm tabular-nums">
+                        {station.visits.filter((v) => v.status === 'QUEUED').length} waiting ·{' '}
+                        {station.visits.filter((v) => v.status === 'IN_PROGRESS').length} being seen
+                      </p>
                       <p
                         className={cn(
                           'text-xs',
@@ -739,27 +756,10 @@ export function StationLineBoard() {
                         {station.visits.length} patient{station.visits.length === 1 ? '' : 's'}
                       </p>
                     ) : (
-                      <div
-                        data-testid="patient-wait-track"
-                        data-scale={SCALE_END}
-                        className="relative col-span-2 [container-type:inline-size] sm:col-span-1"
-                      >
-                        {TICKS.map((tick) => (
-                          <div
-                            key={tick}
-                            aria-hidden="true"
-                            className={cn(
-                              'pointer-events-none absolute inset-y-0 border-l',
-                              tick === LONG_WAIT_MINUTES
-                                ? 'border-dashed border-warning'
-                                : 'border-rule',
-                            )}
-                            style={{ left: at(tick) }}
-                          />
-                        ))}
+                      <div className="col-span-2 min-w-0 sm:col-span-1">
                         <ul
                           aria-label={`Patients at ${station.name}`}
-                          className="relative flex min-h-11 flex-wrap items-center gap-x-1"
+                          className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2"
                         >
                           {(expanded.has(station.id)
                             ? station.visits
@@ -819,14 +819,11 @@ export function StationLineBoard() {
                 With staff
               </span>
               <span className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className="h-3 w-5 rounded border border-input bg-muted" />
+                <span aria-hidden="true" className="h-2 w-5 rounded bg-muted-foreground" />
                 Waiting
               </span>
               <span className="inline-flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="h-3 w-5 rounded border border-warning bg-warning-surface"
-                />
+                <span aria-hidden="true" className="h-2 w-5 rounded bg-warning" />
                 Waiting over {LONG_WAIT_MINUTES} min
               </span>
             </div>

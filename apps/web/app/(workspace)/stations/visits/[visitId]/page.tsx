@@ -494,6 +494,7 @@ export default function StationVisitPage() {
         ) : (
           <>
             <AppPageHeader
+              className="border-l-4 border-primary pl-4"
               context={visit.station.name}
               title={patientName(visit.patient)}
               description={`${visit.patient.patientCode}${visit.patient.dob ? ` · born ${formatOpsDay(`${visit.patient.dob.slice(0, 10)}T12:00:00Z`)}` : ''} · checked in ${formatOpsDateTime(visit.checkedInAt, timezone)}`}
@@ -677,74 +678,82 @@ export default function StationVisitPage() {
               </InlineNotice>
             ) : null}
 
-            <Timeline
-              timeline={visit.timeline}
-              currentId={visit.id}
-              timezone={timezone}
-              correction={
-                getToken
-                  ? {
-                      clinicId,
-                      viewer: { userId, canManage },
-                      isOnline,
-                      getToken,
-                      onCorrected: () => void load(),
-                    }
-                  : undefined
-              }
-            />
+            <div className="visit-workspace">
+              <Timeline
+                timeline={visit.timeline}
+                currentId={visit.id}
+                timezone={timezone}
+                correction={
+                  getToken
+                    ? {
+                        clinicId,
+                        viewer: { userId, canManage },
+                        isOnline,
+                        getToken,
+                        onCorrected: () => void load(),
+                      }
+                    : undefined
+                }
+              />
 
-            {mine && restoredAt ? (
-              <InlineNotice tone="info" live={false}>
-                Answers typed at {formatOpsDateTime(restoredAt, timezone)} were not saved. They are
-                back in the form: check them and save.
-              </InlineNotice>
-            ) : null}
-            {mine && visit.encounterId ? (
-              /*
+              {mine && restoredAt ? (
+                <InlineNotice tone="info" live={false}>
+                  Answers typed at {formatOpsDateTime(restoredAt, timezone)} were not saved. They
+                  are back in the form: check them and save.
+                </InlineNotice>
+              ) : null}
+              {mine && visit.encounterId ? (
+                /*
                 shortcut: edits are seen as native input/change events and checkbox or radio
                 clicks, so a dropdown pick (rendered in a portal) is missed, and only stations
                 whose form reports onSaved are guarded (not intake history or the review note).
                 At intake only the interviews count; with both open, saving one clears the flag.
                 Give each form a dirty flag if those need guarding too.
               */
-              <div
-                ref={formRef}
-                data-station-form
-                onInput={(event) => markUnsaved(event.target)}
-                onChange={(event) => markUnsaved(event.target)}
-                onClick={(event) => {
-                  if (
-                    (event.target as Element).closest(
-                      '[role="checkbox"],[role="radio"],[role="switch"]',
+                <div
+                  ref={formRef}
+                  data-station-form
+                  onInput={(event) => markUnsaved(event.target)}
+                  onChange={(event) => markUnsaved(event.target)}
+                  onClick={(event) => {
+                    if (
+                      (event.target as Element).closest(
+                        '[role="checkbox"],[role="radio"],[role="switch"]',
+                      )
                     )
-                  )
-                    markUnsaved(event.target);
-                }}
-              >
-                <StationForm
-                  visit={visit}
-                  clinicId={clinicId}
-                  userId={userId}
-                  isDoctor={isDoctor}
-                  readings={readings}
-                  timezone={timezone}
-                  addedAt={addedAt}
-                  onSaved={() => {
-                    setUnsavedForm(false);
-                    setRestoredAt(null);
-                    dropDraft();
-                    void loadReadings(visit.encounterId!);
+                      markUnsaved(event.target);
                   }}
-                />
-              </div>
-            ) : visit.status === 'IN_PROGRESS' && !mine ? (
-              <InlineNotice tone="info" live={false}>
-                {visit.claimedBy?.displayName ?? 'Someone'} is seeing this patient at{' '}
-                {visit.station.name}.
-              </InlineNotice>
-            ) : null}
-
+                >
+                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 break-words text-sm">
+                    <strong>{patientName(visit.patient)}</strong>
+                    <span className="font-mono text-muted-foreground" translate="no">
+                      {visit.patient.patientCode}
+                    </span>
+                    <span>{visit.station.name}</span>
+                  </div>
+                  <StationForm
+                    visit={visit}
+                    clinicId={clinicId}
+                    userId={userId}
+                    isDoctor={isDoctor}
+                    readings={readings}
+                    timezone={timezone}
+                    addedAt={addedAt}
+                    onSaved={() => {
+                      setUnsavedForm(false);
+                      setRestoredAt(null);
+                      dropDraft();
+                      void loadReadings(visit.encounterId!);
+                    }}
+                  />
+                </div>
+              ) : visit.status === 'IN_PROGRESS' && !mine ? (
+                <InlineNotice tone="info" live={false}>
+                  {visit.claimedBy?.displayName ?? 'Someone'} is seeing this patient at{' '}
+                  {visit.station.name}.
+                </InlineNotice>
+              ) : null}
+            </div>
             {mine ? (
               <HandOff
                 visit={visit}
@@ -939,7 +948,7 @@ function Timeline({
   const earlier = timeline.filter((stop) => stop.id !== currentId);
   if (!earlier.length) return null;
   return (
-    <Card>
+    <Card data-visit-history>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <History className="h-5 w-5 text-primary" aria-hidden="true" />

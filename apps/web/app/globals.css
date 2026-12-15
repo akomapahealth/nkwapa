@@ -1090,21 +1090,72 @@ html:has([data-landing]) {
     outline: 2px solid hsl(var(--ring));
     outline-offset: -2px;
   }
-  [data-testid='station-focus'] {border-top: 3px solid hsl(var(--primary))}
-  [data-testid='station-shift'] {background:hsl(var(--card))}
+  [data-testid='station-focus'] {
+    border-top: 3px solid hsl(var(--primary));
+  }
+  [data-testid='station-shift'] {
+    background: hsl(var(--card));
+  }
   [data-app-shell] [data-chat-launcher] {
     top: calc(env(safe-area-inset-top) + 6px);
     right: calc(env(safe-area-inset-right) + 10px);
-    bottom:auto;
+    bottom: auto;
   }
   [data-app-shell] [data-chat-launcher] [data-testid='chat-toggle'] {
-    width:44px;height:44px;border-radius:var(--radius);box-shadow:none;
-    background:hsl(var(--accent)); color:hsl(var(--primary));
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    box-shadow: none;
+    background: hsl(var(--accent));
+    color: hsl(var(--primary));
   }
   [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
-    top:calc(100% + .5rem);bottom:auto;
+    top: calc(100% + 0.5rem);
+    bottom: auto;
   }
   [data-app-shell]:has([data-chat-launcher]) header.sticky > div:first-child {
     padding-right: 64px;
   }
+}
+
+.visit-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+@media (min-width: 1100px) {
+  .visit-workspace:has(> [data-visit-history]):has(> [data-station-form]) {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
+  }
+  .visit-workspace:has(> [data-station-form]) > [data-visit-history] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+[data-visit-history] ol {
+  border-left: 2px solid hsl(var(--mint-line));
+  padding-left: 1rem;
+}
+[data-visit-history] li {
+  position: relative;
+}
+[data-visit-history] li::before {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  left: calc(-1.25rem - 1px);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+}
+[data-station-form]
+  :is(input[type='number'], input[inputmode='decimal'], input[inputmode='numeric']) {
+  min-height: 3.25rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+[data-station-form] :is(input, textarea):focus-visible {
+  background: hsl(var(--muted));
 }

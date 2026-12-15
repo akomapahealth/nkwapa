@@ -568,7 +568,7 @@ export function PatientRegistryScreen({ clinicId }: { clinicId: string }) {
         }
       />
 
-      <section aria-label="Search patients" className="space-y-3">
+      <section aria-label="Search patients" className="panel space-y-3 border-t-2 border-t-primary">
         <ListSearch
           id="patient-search"
           label="Name, patient code, phone or ID last 4"
