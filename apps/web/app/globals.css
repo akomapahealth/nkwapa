@@ -1158,3 +1158,56 @@ html:has([data-landing]) {
 [data-station-form] :is(input, textarea):focus-visible {
   background: hsl(var(--muted));
 }
+
+/* Phase two: the phone's floating Take control (components/stations/FloatingTake.tsx). It rides
+   above the bottom navigation and safe area, and steps aside for the keyboard, any open dialog or
+   sheet (Radix locks scroll), and an open chat panel, so it never covers what has focus. */
+.floating-take {
+  bottom: calc(var(--workspace-bottom-nav-height, 3.75rem) + env(safe-area-inset-bottom) + 0.75rem);
+  pointer-events: none;
+}
+.floating-take > * {
+  pointer-events: auto;
+}
+:root[data-keyboard] .floating-take,
+body[data-scroll-locked] .floating-take,
+body:has([data-testid='chat-panel']) .floating-take {
+  display: none;
+}
+[data-floating-take-space] {
+  padding-bottom: calc(var(--floating-take-height, 4rem) + 1.5rem);
+}
+@media (min-width: 600px) {
+  [data-floating-take-space] {
+    padding-bottom: 0;
+  }
+}
+.floating-take-button {
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+.floating-take-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.floating-take-button[data-switching] {
+  outline: 3px solid hsl(var(--secondary));
+  outline-offset: 2px;
+}
+.floating-take-button [class~='truncate']:first-child {
+  animation: take-label-in 220ms var(--ease-out);
+}
+@keyframes take-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-take-button,
+  .floating-take-button [class~='truncate']:first-child {
+    transition: none;
+    animation: none;
+  }
+}

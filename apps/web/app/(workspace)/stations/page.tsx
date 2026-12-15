@@ -48,6 +48,7 @@ import { ScreenerControl } from '@/components/stations/ScreenerControl';
 import { LineFlagChip } from '@/components/stations/LineFlags';
 import { DoctorRequestChip } from '@/components/stations/DoctorRequestChip';
 import { ReviewWaitingList } from '@/components/stations/ReviewWaitingList';
+import { FloatingTake } from '@/components/stations/FloatingTake';
 import {
   EmptyStateCard,
   InlineNotice,
@@ -260,6 +261,17 @@ export default function StationsPage() {
   const holding = focus ? myPatients.find((visit) => !handedOn.has(visit.id)) : undefined;
   const holdingNotice = holding ? `Finish with ${holding.patient.firstName} first.` : null;
   const canClaim = canUseStation && !holding;
+  // The floating control says why it cannot take, instead of only greying out.
+  const takeBlockedReason = !isOnline
+    ? 'Reconnect to take a patient'
+    : holdingNotice
+      ? holdingNotice
+      : currentShift?.pendingSync
+        ? 'Your shift is still syncing'
+        : currentShift?.pendingCheckOut
+          ? 'Your shift is ending'
+          : null;
+  const showFloatingTake = Boolean(currentShift && myStation && nextPatient && !atReview);
 
   const screeners = screenersByUser(view.data?.board?.onShift);
   const myScreener = screeners.get(userId) ?? null;
@@ -402,6 +414,7 @@ export default function StationsPage() {
       <div
         className="flex min-w-0 flex-col gap-4 [&_h1]:font-body [&_h2]:font-body [&_h3]:font-body"
         data-testid="station-workspace"
+        data-floating-take-space={showFloatingTake || undefined}
       >
         {/* The duty strip and the "Next at" eyebrow carry the page visually, as in the pilot. */}
         <h1 className="sr-only">Stations</h1>
@@ -598,6 +611,16 @@ export default function StationsPage() {
                 </section>
               </div>
             )}
+            {showFloatingTake && nextPatient ? (
+              <FloatingTake
+                visit={nextPatient}
+                canClaim={canClaim}
+                busy={busyId === nextPatient.id}
+                reason={takeBlockedReason}
+                error={actionError}
+                onTake={(visit) => void claim(visit)}
+              />
+            ) : null}
           </>
         ) : null}
         {view.data && currentShift ? (
@@ -768,7 +791,8 @@ function NextPatientTicket({
           <p className="text-sm text-muted-foreground">Returned to the queue: {visit.endReason}</p>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          <div data-testid="station-take-action" className="min-w-0">
+          {/* On a phone the floating control takes; the ticket keeps its chart link. */}
+          <div data-testid="station-take-action" className="hidden min-w-0 compact:block">
             <Button
               disabled={!canClaim}
               onClick={onClaim}
