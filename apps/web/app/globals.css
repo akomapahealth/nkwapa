@@ -1014,16 +1014,6 @@ html:has([data-landing]) {
   height: 2px;
 }
 
-/* On a phone a pinned save bar takes the full width, so the chat launcher moves above it. */
-@media (max-width: 599px) {
-  body:has([data-lift-chat]) [data-chat-launcher] {
-    bottom: calc(
-      0.75rem + var(--sticky-actions-height, 4.5rem) + var(--workspace-bottom-nav-height, 0px) +
-        env(safe-area-inset-bottom)
-    );
-  }
-}
-
 /* A docked workspace panel (WorkspacePanel, 30rem at 8px from the edge) takes room from the page
    rather than covering it. */
 @media (min-width: 1200px) {
@@ -1031,7 +1021,7 @@ html:has([data-landing]) {
     padding-right: calc(30rem + 1.5rem);
   }
   /* Chat steps left of the docked panel instead of covering its corner. */
-  body[data-workspace-open] [data-chat-launcher] {
+  body[data-workspace-open] [data-chat-launcher]:not([data-app-shell] *) {
     right: calc(30rem + 1.5rem);
   }
 }
@@ -1074,6 +1064,7 @@ html:has([data-landing]) {
     --border: 189 17% 86%;
     --elevation-card: none;
   }
+  [data-app-shell] main h1,
   [data-app-shell] .type-page-title,
   [data-app-shell] .type-record-title {
     @apply font-body font-semibold;
@@ -1095,6 +1086,14 @@ html:has([data-landing]) {
   }
   [data-testid='station-shift'] {
     background: hsl(var(--card));
+  }
+  @media (max-width: 429px) {
+    [data-app-shell]:has([data-chat-launcher]) header.sticky img[alt='Nkwapa'] {
+      display: none;
+    }
+    [data-app-shell] header.sticky > div:first-child {
+      padding-left: 8px;
+    }
   }
   [data-app-shell] [data-chat-launcher] {
     top: calc(env(safe-area-inset-top) + 6px);

@@ -20,8 +20,7 @@ export function FigureStrip({ label, figures }: { label: string; figures: Figure
     <ul
       aria-label={label}
       data-testid="figure-strip"
-      tabIndex={0}
-      className={`grid grid-cols-2 gap-px overflow-hidden border border-border bg-border sm:grid-cols-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`}
+      className={`grid grid-cols-2 gap-px overflow-hidden border border-border bg-border sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] rounded-lg`}
     >
       {ordered.map((figure) => (
         <li key={figure.label} className="min-w-0 bg-card">

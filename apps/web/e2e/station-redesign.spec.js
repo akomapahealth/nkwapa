@@ -384,3 +384,17 @@ test('station focus preserves clinic warnings and gives each patient an independ
     expect((await bar.boundingBox()).x).toBeCloseTo((await track.boundingBox()).x);
   }
 });
+
+test('a link to one station opens only that lane and keeps an all-stations escape', async ({
+  page,
+}) => {
+  await page.route('**/stations/board*', (route) =>
+    route.fulfill({ json: syntheticBoard(Date.now()) }),
+  );
+  await page.goto('/today?station=bp');
+  const focus = page.getByRole('combobox', { name: 'Focus station' });
+  await expect(focus).toHaveValue('bp');
+  await expect(page.getByTestId('patient-station-lane')).toHaveCount(1);
+  await focus.selectOption('');
+  await expect(page.getByTestId('patient-station-lane')).toHaveCount(3);
+});

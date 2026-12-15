@@ -360,7 +360,7 @@ export function Header({
         <div
           className={cn(
             'flex min-w-0 flex-1 items-center',
-            (onToggleSidebar || portal) && 'min-w-[6rem] compact:min-w-0',
+            portal && 'min-w-[6rem] compact:min-w-0',
           )}
         >
           {clinicSwitcher}

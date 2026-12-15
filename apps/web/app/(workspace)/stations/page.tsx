@@ -769,7 +769,11 @@ function NextPatientTicket({
         ) : null}
         <div className="flex flex-wrap gap-2">
           <div data-testid="station-take-action" className="min-w-0">
-            <Button disabled={!canClaim} onClick={onClaim} className="min-h-11 max-w-full">
+            <Button
+              disabled={!canClaim}
+              onClick={onClaim}
+              className="h-auto min-h-11 min-w-0 max-w-full whitespace-normal px-3"
+            >
               <span className="compact:hidden">
                 {busy ? (
                   'Taking…'

@@ -277,14 +277,14 @@ function staffOptionLabel(member: OnShiftStaff) {
  * patient to someone on shift, and unblocks the line by moving a patient, releasing a claim
  * someone left open, or recording that a patient left.
  */
-export function StationLineBoard() {
+export function StationLineBoard({ initialStation = '' }: { initialStation?: string }) {
   const getToken = useAuth();
   const bootstrap = useBootstrap()?.bootstrap ?? null;
   const clinicId = getBootstrapActiveClinicId(bootstrap);
   const perms = bootstrap?.effectivePermissionsForActiveClinic ?? [];
   const canManage = perms.includes('*') || perms.includes('OPS.STATION.MANAGE');
   const canEndOthersShifts = perms.includes('*') || perms.includes('OPS.SHIFT.MANAGE');
-  const [focusId, setFocusId] = useState('');
+  const [focusId, setFocusId] = useState(initialStation);
   const [tableView, setTableView] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [date, setDate] = useState(getTodayInTimeZone());

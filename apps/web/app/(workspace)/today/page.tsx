@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, ChevronRight, RefreshCw, Users } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useBootstrap } from '@/lib/bootstrap-context';
@@ -129,11 +130,18 @@ function countByRole(items: ActiveShift[], role: ShiftRole) {
  * In the station line (#167) nobody assigns patients; the board shows the line instead. The flag
  * is inlined at build time, so this choice never changes during a render.
  */
+function FocusedBoard() {
+  const station = useSearchParams().get('station') ?? '';
+  return <StationLineBoard key={station} initialStation={station} />;
+}
+
 export default function TodayPage() {
   if (isWebFeatureEnabled('stationWorkflow')) {
     return (
       <RouteGuard requiredPermission="OPS.STATION.READ" requiresClinic>
-        <StationLineBoard />
+        <Suspense fallback={<SectionSkeleton lines={6} />}>
+          <FocusedBoard />
+        </Suspense>
       </RouteGuard>
     );
   }

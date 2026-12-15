@@ -30,8 +30,9 @@ export function StationLineLanes({
   const open = stations.filter((station) => station.active);
   if (open.length === 0) return null;
 
-  const end = scaleEnd(Math.max(0, ...open.map((s) => s.longestCurrentWaitMinutes ?? 0)));
-  const step = Math.max(10, Math.ceil(end / 50) * 10);
+  const ceiling = scaleEnd(Math.max(0, ...open.map((s) => s.longestCurrentWaitMinutes ?? 0)));
+  const step = Math.max(10, Math.ceil(ceiling / 50) * 10);
+  const end = Math.ceil(ceiling / step) * step;
   const ticks = Array.from({ length: Math.floor(end / step) + 1 }, (_, index) => index * step);
   const at = (minutes: number) => `${(Math.min(minutes, end) / end) * 100}%`;
 
@@ -117,7 +118,7 @@ export function StationLineLanes({
               </div>
               {/* The words beside it carry the reading; the bar is the same figure drawn. */}
               <div aria-hidden="true" className="relative h-7 sm:h-auto sm:self-stretch">
-                {ticks.map((tick) => (
+                {Array.from(new Set([...ticks, LONG_WAIT_MINUTES])).map((tick) => (
                   <div
                     key={tick}
                     className={cn(
@@ -136,9 +137,7 @@ export function StationLineLanes({
                         : 'bg-primary text-primary-foreground',
                     )}
                     style={{ width: at(longest) }}
-                  >
-                    <span className="sr-only">{formatMinutes(longest)}</span>
-                  </div>
+                  ></div>
                 ) : null}
               </div>
               <p className="type-label font-normal tabular-nums text-muted-foreground sm:text-right">
