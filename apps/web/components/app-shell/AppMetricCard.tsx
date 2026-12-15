@@ -59,7 +59,14 @@ export function AppMetricCard({
   const zero = value === 0 || (typeof value === 'string' && /^0(?:[.,]0+)?%?$/.test(value.trim()));
   const help = [hint, detail].filter(Boolean).join(' ');
   const figure = (
-    <span id={valueId} className="whitespace-nowrap text-base font-semibold tabular-nums">
+    // Counts stay whole; text values ("Dec 16, 2026, 2:00 AM") wrap inside a phone's grid cell.
+    <span
+      id={valueId}
+      className={cn(
+        'text-base font-semibold tabular-nums',
+        isCount(value) ? 'whitespace-nowrap' : 'min-w-0 break-words',
+      )}
+    >
       {value}
       {unit ? <span className="ml-0.5 text-sm font-normal">{unit}</span> : null}
     </span>
@@ -88,7 +95,7 @@ export function AppMetricCard({
   return (
     <div
       className={cn(
-        'flex max-w-full shrink-0 items-center rounded-md',
+        'flex min-w-0 max-w-full shrink-0 items-center rounded-md',
         help ? 'pr-1.5' : 'pr-3',
         zero
           ? 'bg-card text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]'
