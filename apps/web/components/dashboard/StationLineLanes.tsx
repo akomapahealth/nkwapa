@@ -31,8 +31,8 @@ export function StationLineLanes({
   if (open.length === 0) return null;
 
   const end = scaleEnd(Math.max(0, ...open.map((s) => s.longestCurrentWaitMinutes ?? 0)));
-  const step = end <= 60 ? 10 : 30;
-  const ticks = Array.from({ length: end / step + 1 }, (_, index) => index * step);
+  const step = Math.max(10, Math.ceil(end / 50) * 10);
+  const ticks = Array.from({ length: Math.floor(end / step) + 1 }, (_, index) => index * step);
   const at = (minutes: number) => `${(Math.min(minutes, end) / end) * 100}%`;
 
   return (
@@ -71,9 +71,10 @@ export function StationLineLanes({
 
       <ul>
         {open.map((station) => {
-          const longest = station.longestCurrentWaitMinutes ?? 0;
-          const waiting = station.waitingNow ?? 0;
-          const long = waiting > 0 && longest > LONG_WAIT_MINUTES;
+          const longest = station.longestCurrentWaitMinutes;
+          const waiting = station.waitingNow;
+          const long =
+            waiting !== null && waiting > 0 && longest !== null && longest > LONG_WAIT_MINUTES;
           const unstaffed = station.staffNow === 0;
           const staffed =
             station.staffNow === null ? null : `${station.staffNow} of ${station.capacity ?? 1}`;
@@ -91,9 +92,11 @@ export function StationLineLanes({
                   {station.name}
                 </p>
                 <p className="type-label font-normal text-muted-foreground">
-                  {waiting === 0
-                    ? 'No one waiting'
-                    : `${waiting} waiting, longest ${formatMinutes(longest)}`}
+                  {waiting === null
+                    ? 'Waiting count unavailable'
+                    : waiting === 0
+                      ? 'No one waiting'
+                      : `${waiting} waiting, longest ${longest === null ? 'unavailable' : formatMinutes(longest)}`}
                 </p>
                 {long || unstaffed ? (
                   <p className="type-label mt-0.5 flex flex-wrap gap-x-3 font-normal text-warning-ink">
@@ -124,17 +127,17 @@ export function StationLineLanes({
                     style={{ left: at(tick) }}
                   />
                 ))}
-                {waiting ? (
+                {waiting && longest !== null ? (
                   <div
                     className={cn(
-                      'absolute left-0 top-1/2 flex h-6 -translate-y-1/2 items-center overflow-hidden whitespace-nowrap rounded-sm px-2 text-xs tabular-nums',
+                      'absolute left-0 top-1/2 flex h-6 -translate-y-1/2 items-center overflow-hidden whitespace-nowrap rounded-sm text-xs tabular-nums',
                       long
                         ? 'border border-warning bg-warning-surface text-warning-ink'
                         : 'bg-primary text-primary-foreground',
                     )}
-                    style={{ width: at(Math.max(longest, end / 15)) }}
+                    style={{ width: at(longest) }}
                   >
-                    {formatMinutes(longest)}
+                    <span className="sr-only">{formatMinutes(longest)}</span>
                   </div>
                 ) : null}
               </div>

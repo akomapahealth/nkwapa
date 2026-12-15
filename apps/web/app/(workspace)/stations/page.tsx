@@ -400,11 +400,7 @@ export default function StationsPage() {
   return (
     <RouteGuard requiredPermission="OPS.STATION.READ" requiresClinic>
       <div
-        className={cn(
-          'flex min-w-0 flex-col gap-6 [&_h1]:font-body [&_h2]:font-body [&_h3]:font-body',
-          // Room for the phone's fixed Take button, so the last row is never under it.
-          currentShift && myStation && nextPatient && 'pb-24 compact:pb-0',
-        )}
+        className="flex min-w-0 flex-col gap-4 [&_h1]:font-body [&_h2]:font-body [&_h3]:font-body"
         data-testid="station-workspace"
       >
         {/* The duty strip and the "Next at" eyebrow carry the page visually, as in the pilot. */}
@@ -538,12 +534,9 @@ export default function StationsPage() {
                 onTake={(visit) => void claim(visit)}
               />
             ) : (
-              <div className="grid min-w-0 gap-8 tablet:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                <section aria-labelledby="station-next" className="panel">
-                  <h2
-                    id="station-next"
-                    className="mb-3 break-words text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
-                  >
+              <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+                <section aria-labelledby="station-next" className="min-w-0">
+                  <h2 id="station-next" className="mb-2 break-words text-lg font-semibold">
                     Next at {myStation.name}
                   </h2>
                   {holdingNotice && nextPatient ? (
@@ -563,7 +556,7 @@ export default function StationsPage() {
                     />
                   )}
                   {myStation.capacity !== undefined ? (
-                    <p className="mt-3 text-sm text-muted-foreground">
+                    <p className="mt-2 text-sm text-muted-foreground">
                       {inUse} of {myStation.capacity} places in use.
                       {atCapacity ? ' This station is at capacity.' : ''}
                     </p>
@@ -605,31 +598,6 @@ export default function StationsPage() {
                 </section>
               </div>
             )}
-            {nextPatient ? (
-              <div
-                data-testid="station-take-action"
-                className="fixed bottom-[calc(var(--workspace-bottom-nav-height,3.75rem)+env(safe-area-inset-bottom)+1rem)] left-4 right-24 z-30 compact:hidden"
-              >
-                <Button
-                  disabled={!canClaim}
-                  onClick={() => void claim(nextPatient)}
-                  aria-label={
-                    busyId === nextPatient.id
-                      ? undefined
-                      : `Take ${patientName(nextPatient.patient)}`
-                  }
-                  className="h-auto min-h-12 w-full min-w-0 py-3 shadow-md"
-                >
-                  {/* One line, ellipsed: a long name must not grow the button over the page. */}
-                  <span className="min-w-0 truncate">
-                    {busyId === nextPatient.id
-                      ? 'Taking…'
-                      : `Take ${patientName(nextPatient.patient)}`}
-                  </span>
-                  <ArrowRight aria-hidden="true" />
-                </Button>
-              </div>
-            ) : null}
           </>
         ) : null}
         {view.data && currentShift ? (
@@ -738,29 +706,6 @@ function WholeLine({ collapsed, children }: { collapsed: boolean; children: Reac
   );
 }
 
-/** Minutes on the meter: the same 40-minute scale and 20-minute warning as the station line. */
-const METER_SCALE = 40;
-
-function WaitMeter({ minutes }: { minutes: number }) {
-  const long = minutes > LONG_WAIT_MINUTES;
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">Waiting</span>
-        <span className={cn('font-semibold tabular-nums', long && 'text-warning-ink')}>
-          {minutes} min{long ? ' · Waiting over 20 min' : ''}
-        </span>
-      </div>
-      <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn('h-full rounded-full', long ? 'bg-warning' : 'bg-primary')}
-          style={{ width: `${Math.min(100, (minutes / METER_SCALE) * 100)}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
 function NextPatientTicket({
   visit,
   canClaim,
@@ -773,31 +718,22 @@ function NextPatientTicket({
   onClaim: () => void;
 }) {
   const age = ageInYears(visit.patient.dob);
+  const wait = minutesSince(visit.queuedAt);
   const previous = visit.previous;
   return (
     <article
       aria-label="Next patient"
-      className="flex min-w-0 overflow-hidden rounded-lg border border-border bg-card"
+      className="overflow-hidden rounded-lg border border-mint-line bg-card"
     >
-      <div className="flex w-16 shrink-0 flex-col items-center justify-center gap-1 border-r-2 border-dashed border-mint-line bg-deep py-5 text-white compact:w-24">
-        {/* The patient's day number, called out instead of their name (#413). */}
-        <span className="text-[0.6875rem] uppercase tracking-[0.12em] text-white/80">No.</span>
-        <span
-          className="font-mono text-3xl tabular-nums text-secondary"
-          translate="no"
-          aria-label={dayNumberLabel(visit.dayNumber)}
-        >
-          {visit.dayNumber ?? '–'}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-deep px-4 py-3 text-white">
+        <span className="font-semibold text-secondary" translate="no">
+          {dayNumberLabel(visit.dayNumber)}
+        </span>
+        <span className="text-sm tabular-nums">
+          {wait > LONG_WAIT_MINUTES ? 'Long wait' : 'Waiting'} · {wait} min
         </span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 compact:p-5">
-        {previous ? (
-          <p>
-            <span className="inline-block break-words rounded bg-info-surface px-2 py-1 text-xs font-semibold text-info-ink">
-              {previous.station.name} {previous.status === 'SKIPPED' ? 'skipped' : 'done'}
-            </span>
-          </p>
-        ) : null}
+      <div className="flex min-w-0 flex-col gap-3 p-4 compact:p-5">
         <div className="min-w-0">
           <h3 className="break-words text-2xl font-semibold">{patientName(visit.patient)}</h3>
           <DemoBadge isDemo={visit.patient.isDemo} />
@@ -808,7 +744,13 @@ function NextPatientTicket({
             {age !== null ? ` · ${age} yrs` : ''}
           </p>
         </div>
-        <WaitMeter minutes={minutesSince(visit.queuedAt)} />
+        {previous ? (
+          <p>
+            <span className="inline-block break-words rounded bg-info-surface px-2 py-1 text-xs font-semibold text-info-ink">
+              {previous.station.name} {previous.status === 'SKIPPED' ? 'skipped' : 'done'}
+            </span>
+          </p>
+        ) : null}
         {previous?.completedBy || previous?.handoffNote ? (
           <div className="space-y-1 text-sm">
             {previous.completedBy ? (
@@ -826,10 +768,21 @@ function NextPatientTicket({
           <p className="text-sm text-muted-foreground">Returned to the queue: {visit.endReason}</p>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button disabled={!canClaim} onClick={onClaim} className="hidden compact:inline-flex">
-            {busy ? 'Taking…' : 'Take patient'}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          <div data-testid="station-take-action" className="min-w-0">
+            <Button disabled={!canClaim} onClick={onClaim} className="min-h-11 max-w-full">
+              <span className="compact:hidden">
+                {busy ? (
+                  'Taking…'
+                ) : (
+                  <>
+                    Take patient<span className="sr-only"> {patientName(visit.patient)}</span>
+                  </>
+                )}
+              </span>
+              <span className="hidden compact:inline">{busy ? 'Taking…' : 'Take patient'}</span>
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          </div>
           <Button asChild variant="outline">
             <Link href={`/patients/${visit.patient.id}`}>Open chart</Link>
           </Button>
@@ -869,13 +822,13 @@ function QueueRow({
   return (
     <li
       className={cn(
-        'grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-b border-border px-2 py-3',
+        'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 border-b border-border py-3 [&>div:last-child]:col-start-2 [&>div:last-child]:row-start-1 [&>div:last-child]:row-span-2',
         long && 'bg-warning-surface',
         taken && !mine && !long && 'bg-muted/40',
       )}
     >
       {/* The day number replaces the place in line: the list is already in order (#413). */}
-      <span className="font-mono text-base font-semibold tabular-nums" translate="no">
+      <span className="font-mono text-sm font-semibold tabular-nums" translate="no">
         {visit.dayNumber ? (
           `No. ${visit.dayNumber}`
         ) : (

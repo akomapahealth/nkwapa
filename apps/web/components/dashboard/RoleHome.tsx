@@ -319,7 +319,7 @@ export function RoleHome({
       ];
     }
     work = data ? (
-      <div className="space-y-10">
+      <div className="space-y-5">
         <NeedsYouNow
           clinic={clinic}
           urgent={data.urgent}
@@ -426,7 +426,7 @@ export function RoleHome({
       : undefined;
 
   return (
-    <div className="space-y-8" data-main-role={role}>
+    <div className="space-y-5" data-main-role={role}>
       <VolunteerWelcome
         solo
         summary={summary}

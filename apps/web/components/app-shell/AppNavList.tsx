@@ -65,8 +65,7 @@ export function AppNavList({
               const name = navItemLabel(item.label, badge);
 
               /*
-                Teal marks only what is selected (MASTER.md section 12): a quiet tint and a bold
-                label, with the icon in primary. The row is 44px tall in every state, collapsed
+                Deep teal and a gold icon mark the current destination. The row is 44px tall in every state, collapsed
                 included, so the rail never trades target size for density.
               */
               const itemClassName = cn(
@@ -75,7 +74,7 @@ export function AppNavList({
                 !showLabels && 'justify-center px-0',
                 rail && 'focus-visible:ring-inset',
                 active
-                  ? 'bg-selected font-semibold text-primary'
+                  ? 'bg-deep font-semibold text-white'
                   : 'text-muted-foreground hover:bg-surface-2 hover:text-foreground',
               );
 
@@ -84,7 +83,7 @@ export function AppNavList({
                   aria-hidden="true"
                   className={cn(
                     'h-[18px] w-[18px] shrink-0',
-                    active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground',
+                    active ? 'text-secondary' : 'text-muted-foreground group-hover:text-foreground',
                   )}
                 />
               );

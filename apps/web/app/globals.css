@@ -1065,3 +1065,46 @@ html:has([data-landing]) {
     border-color: #c9d6d8;
   }
 }
+
+/* Keep public pages and the patient portal independent of the staff workspace. */
+@media screen {
+  :root:not(.dark) [data-app-shell] {
+    --background: 180 14% 97%;
+    --sidebar: 0 0% 100%;
+    --border: 189 17% 86%;
+    --elevation-card: none;
+  }
+  [data-app-shell] .type-page-title,
+  [data-app-shell] .type-record-title {
+    @apply font-body font-semibold;
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    line-height: 1.22;
+  }
+  [data-app-shell] main :is(input, textarea) {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-app-shell] main table thead {
+    background-color: hsl(var(--muted));
+  }
+  [data-app-shell] main tbody tr:focus-within {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+  [data-testid='station-focus'] {border-top: 3px solid hsl(var(--primary))}
+  [data-testid='station-shift'] {background:hsl(var(--card))}
+  [data-app-shell] [data-chat-launcher] {
+    top: calc(env(safe-area-inset-top) + 6px);
+    right: calc(env(safe-area-inset-right) + 10px);
+    bottom:auto;
+  }
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-toggle'] {
+    width:44px;height:44px;border-radius:var(--radius);box-shadow:none;
+    background:hsl(var(--accent)); color:hsl(var(--primary));
+  }
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
+    top:calc(100% + .5rem);bottom:auto;
+  }
+  [data-app-shell]:has([data-chat-launcher]) header.sticky > div:first-child {
+    padding-right: 64px;
+  }
+}

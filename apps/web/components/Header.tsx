@@ -228,8 +228,8 @@ export function Header({
   return (
     <header
       className={cn(
-        'pt-safe sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur',
-        (onToggleSidebar || portal) && 'compact:rounded-t-xl',
+        'pt-safe sticky top-0 z-40 border-b border-border bg-card',
+        portal && 'compact:rounded-t-xl',
       )}
     >
       <div

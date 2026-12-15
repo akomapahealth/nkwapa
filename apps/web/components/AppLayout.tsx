@@ -131,7 +131,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               animate={animateSidebar}
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col bg-background compact:my-2 compact:mr-2 compact:rounded-xl compact:border compact:border-border print:m-0 print:border-0 print:bg-transparent">
+          <div className="flex min-w-0 flex-1 flex-col bg-background compact:border-l compact:border-border print:m-0 print:border-0 print:bg-transparent">
             <div className="contents print:hidden">
               <Header
                 sidebarCollapsed={sidebarCollapsed}
