@@ -107,7 +107,8 @@ test('offline, history pages keep their saved copy and writes wait for a connect
   context,
 }) => {
   await page.goto('/portal/health');
-  await expect(page.getByRole('heading', { name: /blood pressure trend/i })).toBeVisible({
+  // Rendered from the saved copy; the trend charts are hidden while the patient has no readings.
+  await expect(page.getByRole('heading', { name: 'Past readings' })).toBeVisible({
     timeout: 30_000,
   });
   await expectSavedCopy(page, 'health');

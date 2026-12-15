@@ -222,35 +222,49 @@ export function HealthPortalScreen() {
             const weightTrend = buildWeightTrendData(measurements, units.bodyUnit);
             const followUp = trends.followUp;
 
+            // With nothing logged yet, three 'No reading yet' figures and three empty charts
+            // only repeat Past readings' one empty state, which carries the action.
+            const nothingYet =
+              !latestBp &&
+              !latestGlucose &&
+              !latestWeight &&
+              !bpTrend.length &&
+              !glucoseTrend.length &&
+              !weightTrend.length &&
+              !history.length;
             return (
               <div className="space-y-6">
-                <AppMetricGroup>
-                  <AppMetricCard
-                    icon={HeartPulse}
-                    title="Blood pressure"
-                    value={latestBp ? `${latestBp.sys}/${latestBp.dia} mmHg` : 'No reading yet'}
-                    detail={latestBpLabel(latestBp)}
-                  />
-                  <AppMetricCard
-                    icon={Syringe}
-                    title="Glucose"
-                    value={
-                      formatGlucose(latestGlucose?.value, units.glucoseUnit) ?? 'No reading yet'
-                    }
-                    detail={latestGlucoseLabel(latestGlucose)}
-                  />
-                  <AppMetricCard
-                    icon={Scale}
-                    title="Weight"
-                    value={
-                      latestWeight
-                        ? (formatWeight(readTrendNumber(latestWeight.payload.kg), units.bodyUnit) ??
-                          '—')
-                        : 'No reading yet'
-                    }
-                    detail={latestWeightLabel(latestWeight)}
-                  />
-                </AppMetricGroup>
+                {nothingYet ? null : (
+                  <AppMetricGroup>
+                    <AppMetricCard
+                      icon={HeartPulse}
+                      title="Blood pressure"
+                      value={latestBp ? `${latestBp.sys}/${latestBp.dia} mmHg` : 'No reading yet'}
+                      detail={latestBpLabel(latestBp)}
+                    />
+                    <AppMetricCard
+                      icon={Syringe}
+                      title="Glucose"
+                      value={
+                        formatGlucose(latestGlucose?.value, units.glucoseUnit) ?? 'No reading yet'
+                      }
+                      detail={latestGlucoseLabel(latestGlucose)}
+                    />
+                    <AppMetricCard
+                      icon={Scale}
+                      title="Weight"
+                      value={
+                        latestWeight
+                          ? (formatWeight(
+                              readTrendNumber(latestWeight.payload.kg),
+                              units.bodyUnit,
+                            ) ?? '—')
+                          : 'No reading yet'
+                      }
+                      detail={latestWeightLabel(latestWeight)}
+                    />
+                  </AppMetricGroup>
+                )}
 
                 {me.recommendations && (
                   <PortalPanel
@@ -296,38 +310,40 @@ export function HealthPortalScreen() {
                   description={describeFollowUp(followUp, rangeDays)}
                 />
 
-                <section className="grid gap-4 lg:grid-cols-2">
-                  <h2 className="type-section-title lg:col-span-2">Reading trends</h2>
-                  <div className="lg:col-span-2">
+                {nothingYet ? null : (
+                  <section className="grid gap-4 lg:grid-cols-2">
+                    <h2 className="type-section-title lg:col-span-2">Reading trends</h2>
+                    <div className="lg:col-span-2">
+                      <MeasurementTrendChart
+                        title="Blood pressure trend"
+                        description="Blood pressure readings from your clinic and from home."
+                        emptyMessage="Add a blood pressure reading to start building your trend line."
+                        valueSuffix=" mmHg"
+                        lines={[
+                          { key: 'systolic', label: 'Systolic', color: 'hsl(var(--chart-1))' },
+                          { key: 'diastolic', label: 'Diastolic', color: 'hsl(var(--chart-2))' },
+                        ]}
+                        data={bpTrend}
+                      />
+                    </div>
                     <MeasurementTrendChart
-                      title="Blood pressure trend"
-                      description="Blood pressure readings from your clinic and from home."
-                      emptyMessage="Add a blood pressure reading to start building your trend line."
-                      valueSuffix=" mmHg"
-                      lines={[
-                        { key: 'systolic', label: 'Systolic', color: 'hsl(var(--chart-1))' },
-                        { key: 'diastolic', label: 'Diastolic', color: 'hsl(var(--chart-2))' },
-                      ]}
-                      data={bpTrend}
+                      title="Glucose trend"
+                      description="Blood sugar readings from your clinic and from home."
+                      emptyMessage="Log a glucose reading to see your trend."
+                      valueSuffix={` ${glucoseUnitLabel(units.glucoseUnit)}`}
+                      lines={[{ key: 'glucose', label: 'Glucose', color: 'hsl(var(--chart-2))' }]}
+                      data={glucoseTrend}
                     />
-                  </div>
-                  <MeasurementTrendChart
-                    title="Glucose trend"
-                    description="Blood sugar readings from your clinic and from home."
-                    emptyMessage="Log a glucose reading to see your trend."
-                    valueSuffix={` ${glucoseUnitLabel(units.glucoseUnit)}`}
-                    lines={[{ key: 'glucose', label: 'Glucose', color: 'hsl(var(--chart-2))' }]}
-                    data={glucoseTrend}
-                  />
-                  <MeasurementTrendChart
-                    title="Weight trend"
-                    description="Track steady changes in weight over time."
-                    emptyMessage="Log your weight to start a trend."
-                    valueSuffix={` ${weightUnitLabel(units.bodyUnit)}`}
-                    lines={[{ key: 'weight', label: 'Weight', color: 'hsl(var(--chart-3))' }]}
-                    data={weightTrend}
-                  />
-                </section>
+                    <MeasurementTrendChart
+                      title="Weight trend"
+                      description="Track steady changes in weight over time."
+                      emptyMessage="Log your weight to start a trend."
+                      valueSuffix={` ${weightUnitLabel(units.bodyUnit)}`}
+                      lines={[{ key: 'weight', label: 'Weight', color: 'hsl(var(--chart-3))' }]}
+                      data={weightTrend}
+                    />
+                  </section>
+                )}
 
                 <PortalPanel
                   title="Past readings"
