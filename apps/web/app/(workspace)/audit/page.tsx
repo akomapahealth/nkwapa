@@ -314,12 +314,21 @@ export default function AuditPage() {
                         {formatOpsDateTime(row.createdAt)}
                       </span>
                     </div>
-                    <p className="mt-3 break-all text-xs text-muted-foreground">
-                      Entity ID: {row.entityId}
-                    </p>
-                    <p className="mt-2 break-all text-xs text-muted-foreground">
-                      Request ID: {row.requestId}
-                    </p>
+                    {/* Shortened and copyable, as on desktop: two full UUIDs outweighed who did what. */}
+                    <dl className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1.5">
+                        <dt>Entity</dt>
+                        <dd>
+                          <Token value={row.entityId} label="entity ID" />
+                        </dd>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <dt>Request</dt>
+                        <dd>
+                          <Token value={row.requestId} label="request ID" />
+                        </dd>
+                      </div>
+                    </dl>
                   </article>
                 ))}
               </div>
