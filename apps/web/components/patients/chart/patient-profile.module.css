@@ -150,3 +150,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.identityRow {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-inline-start: 4px solid hsl(var(--primary));
+  border-radius: var(--radius);
+  padding: 1rem;
+}

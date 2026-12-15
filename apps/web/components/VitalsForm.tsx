@@ -25,7 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { TobaccoScreeningRecord, VitalsRecord } from '@/lib/db';
+import { db, type TobaccoScreeningRecord, type VitalsRecord } from '@/lib/db';
+import { readLastBpSite, writeLastBpSite } from '@/lib/last-bp-site';
 import {
   BP_SITES,
   CUFF_SIZES,
@@ -204,6 +205,7 @@ function SelectField({
   error,
   optional = false,
   disabled = false,
+  hint,
 }: {
   id: string;
   label: string;
@@ -213,21 +215,25 @@ function SelectField({
   error?: string;
   optional?: boolean;
   disabled?: boolean;
+  hint?: string;
 }) {
+  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Select
-        value={value || NONE_VALUE}
+        value={value || (optional ? NONE_VALUE : '')}
         onValueChange={(next) => onChange(next === NONE_VALUE ? '' : next)}
         disabled={disabled}
       >
         <SelectTrigger
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={describedBy || undefined}
         >
-          <SelectValue />
+          <SelectValue placeholder="Choose one" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -240,6 +246,11 @@ function SelectField({
           </SelectGroup>
         </SelectContent>
       </Select>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
       <FieldError id={id} message={error} />
     </div>
   );
@@ -362,7 +373,12 @@ const MEASUREMENT_FIELD_ORDER = [
   'systolicBp',
   'diastolicBp',
   'pulseBpm',
-  'bloodPressureContext',
+  'bpSite',
+  'bpSiteOther',
+  'patientPosition',
+  'patientPositionOther',
+  'cuffSize',
+  'cuffSizeOther',
   'respiratoryRate',
   'spo2',
   'temperature',
@@ -395,7 +411,10 @@ export function VitalsForm({
     const root = workspace.current;
     if (!root) return;
     const navigation = document.querySelector<HTMLElement>('nav[aria-label="Primary"]');
-    const chat = document.querySelector<HTMLElement>('[data-testid="chat-toggle"]');
+    const chat = document.querySelector<HTMLElement>(
+      // Only a floating launcher can cover the sticky actions; one in the header cannot.
+      '[data-chat-launcher]:not([data-in-header]) [data-testid="chat-toggle"]',
+    );
     const actions = root.querySelector<HTMLElement>('[data-vitals-actions]');
     const measure = () => {
       root.style.setProperty(
@@ -446,7 +465,7 @@ export function VitalsForm({
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [statusIsError, setStatusIsError] = useState(false);
-  const { isOnline, syncNow } = useSync();
+  const { isOnline, syncNow, syncStatus } = useSync();
   const bmi = useMemo(() => derivedBmi(vitals), [vitals]);
 
   useEffect(() => {
@@ -471,9 +490,17 @@ export function VitalsForm({
     tobaccoBaseline.current = incoming;
   }, [initialTobaccoData]);
 
+  // The site is nearly always the same at a station, so the first reading typed offers the one
+  // last saved on this device. Visible and labelled, never assumed: it fills only an empty site.
+  const [siteFromMemory, setSiteFromMemory] = useState(false);
   const updateVital = (field: VitalsTextField, value: string) => {
+    if (field === 'bpSite') setSiteFromMemory(false);
+    const remembered =
+      field === 'systolicBp' && value.trim() && !vitals.bpSite ? readLastBpSite() : null;
+    if (remembered) setSiteFromMemory(true);
     setVitals((current) => ({
       ...current,
+      ...(remembered && !current.bpSite ? { bpSite: remembered } : {}),
       [field]: value,
       // A BP typed over the average is a single reading again, so the readings no longer apply.
       ...(field === 'systolicBp' || field === 'diastolicBp' ? { bpReadings: [] } : {}),
@@ -502,6 +529,32 @@ export function VitalsForm({
     setStatus(null);
     setStatusIsError(false);
   };
+
+  // A reading saved offline says "pending sync" until this reading itself has left the outbox:
+  // a finished sync pass alone proves nothing (it may have conflicted), so check its own rows.
+  useEffect(() => {
+    if (!status?.endsWith('pending sync.') || syncStatus === 'syncing') return;
+    let cancelled = false;
+    const ids = [vitalsId.current, tobaccoScreeningId.current].filter(Boolean);
+    void db.outbox
+      .where('clinicId')
+      .equals(clinicId)
+      .filter((row) => ids.includes(row.entityId))
+      .count()
+      .then((pending) => {
+        if (!cancelled && pending === 0) {
+          setStatus(
+            status.startsWith('Review')
+              ? 'Tobacco screening reviewed and synced.'
+              : 'Measurements saved and synced.',
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [status, syncStatus, clinicId]);
 
   const handleSave = useCallback(
     async (markTobaccoReviewed = false) => {
@@ -534,6 +587,8 @@ export function VitalsForm({
         }
         setErrors({});
         vitalsBaseline.current = { ...vitals };
+        if (vitals.bpSite) writeLastBpSite(vitals.bpSite);
+        setSiteFromMemory(false);
         setLocalVitals(result.vitalsRecord ?? null);
         if (!sections) {
           tobaccoBaseline.current = { ...tobacco };
@@ -656,10 +711,6 @@ export function VitalsForm({
           <h2 className="type-section-title">
             {sections ? 'Measurements' : 'Vitals and tobacco screening'}
           </h2>
-          <p className="max-w-3xl text-sm text-muted-foreground">
-            Units are explicit, BMI is calculated from kilograms and centimeters, and every save is
-            available offline.
-          </p>
         </CardHeader>
         <CardContent>
           {sections && Object.keys(errors).length ? (
@@ -767,7 +818,14 @@ export function VitalsForm({
                   options={BP_SITES}
                   onChange={(value) => updateVital('bpSite', value)}
                   error={errors.bpSite}
-                  optional
+                  hint={
+                    siteFromMemory && vitals.bpSite
+                      ? 'Same as the last reading saved on this device. Change it if not.'
+                      : undefined
+                  }
+                  // Required once a reading is entered (lib/clinical-measurements), so the
+                  // "Not recorded" choice is only offered before then.
+                  optional={!vitals.systolicBp.trim()}
                 />
                 {vitals.bpSite === 'OTHER' ? (
                   <div className="flex min-w-0 flex-col gap-2">

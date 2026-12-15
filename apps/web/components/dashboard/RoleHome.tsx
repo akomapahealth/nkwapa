@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ArrowRight, UserX, Clock } from 'lucide-react';
+import { LONG_WAIT_MINUTES } from './StationLineLanes';
+import { formatMinutes } from '@/lib/stations';
 import { Button } from '@/components/ui/button';
 import { hasAnyPermission, hasPermission } from '@/lib/ops';
 import { isWebFeatureEnabled } from '@/lib/feature-flags';
@@ -210,7 +213,8 @@ export function RoleHome({
     isWebFeatureEnabled('stationWorkflow') &&
     hasPermission(perms, 'OPS.STATION.MANAGE');
   const flow = useStationFlow(showStationFlow ? clinicId : null);
-  const live = flow.metrics?.live ? flow.metrics : null;
+  const live =
+    showStationFlow && !flow.error && !flow.loading && flow.metrics?.live ? flow.metrics : null;
   // A manager's strip is the station line's when it is on and answering, else the clinic's counts.
   const flowStrip = showStationFlow && Boolean(flow.metrics || flow.loading);
 
@@ -280,6 +284,16 @@ export function RoleHome({
   }
 
   if (role === 'MANAGER') {
+    const issues = (live?.stations ?? [])
+      .filter(
+        (station) =>
+          station.active &&
+          (station.staffNow === 0 ||
+            ((station.waitingNow ?? 0) > 0 &&
+              (station.longestCurrentWaitMinutes ?? 0) > LONG_WAIT_MINUTES)),
+      )
+      .sort((a, b) => (b.longestCurrentWaitMinutes ?? 0) - (a.longestCurrentWaitMinutes ?? 0));
+    const showIssues = issues.length > 0 && hasPermission(perms, 'OPS.STATION.READ');
     summary = live
       ? `${plural(live.checkIns.total, 'patient', 'patients')} checked in so far, ${count.format(
           live.checkIns.inClinicNow,
@@ -319,13 +333,55 @@ export function RoleHome({
       ];
     }
     work = data ? (
-      <div className="space-y-10">
-        <NeedsYouNow
-          clinic={clinic}
-          urgent={data.urgent}
-          worklistHref={null}
-          title="Needs attention"
-        />
+      <div className="space-y-5">
+        <div className={showIssues ? 'grid gap-4 xl:grid-cols-2' : undefined}>
+          <NeedsYouNow
+            clinic={clinic}
+            urgent={data.urgent}
+            worklistHref={null}
+            title="Needs attention"
+          />
+          {showIssues ? (
+            <section className="panel" aria-labelledby="station-alerts">
+              <h2 className="type-section-title" id="station-alerts">
+                Station alerts
+              </h2>
+              <ul className="mt-2 divide-y divide-rule">
+                {issues.map((station) => {
+                  const Icon = station.staffNow === 0 ? UserX : Clock;
+                  return (
+                    <li key={station.stationId}>
+                      <Link
+                        href={`/today?station=${encodeURIComponent(station.stationId)}`}
+                        className="flex min-h-11 items-center gap-3 rounded-sm py-2 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Icon aria-hidden="true" className="size-4 shrink-0 text-warning-ink" />
+                        <span className="min-w-0 flex-1 break-words font-medium">
+                          {station.name}
+                          {station.staffNow === 0 ? (
+                            <span className="block text-xs text-warning-ink">No staff</span>
+                          ) : null}
+                        </span>
+                        <span className="text-right tabular-nums">
+                          {station.waitingNow === null
+                            ? 'Count unavailable'
+                            : `${station.waitingNow} waiting`}
+                          {station.longestCurrentWaitMinutes !== null &&
+                          (station.waitingNow ?? 0) > 0 ? (
+                            <span className="block text-xs text-muted-foreground">
+                              Longest {formatMinutes(station.longestCurrentWaitMinutes)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+        </div>
         {showStationFlow ? <StationFlowDashboard flow={flow} showFigures={false} /> : null}
       </div>
     ) : null;
@@ -426,9 +482,10 @@ export function RoleHome({
       : undefined;
 
   return (
-    <div className="space-y-8" data-main-role={role}>
+    <div className="space-y-5" data-main-role={role}>
       <VolunteerWelcome
         solo
+        role={role}
         summary={summary}
         refresh={refresh}
         actions={

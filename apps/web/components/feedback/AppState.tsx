@@ -48,6 +48,34 @@ export function PageSkeleton({
 }
 
 /**
+ * The staff shell's outline (header, side rail or bottom bar, page) while sign-in finishes, so a
+ * full page load does not show a bare page that then jumps into the app. Roles are not known yet,
+ * so it draws no links: only the bars, sized as the real ones.
+ */
+export function WorkspaceShellSkeleton({ title }: { title: string }) {
+  return (
+    <div role="status" aria-label={title} aria-busy="true" className="flex min-h-screen bg-sidebar">
+      <div
+        aria-hidden="true"
+        className="hidden w-[76px] shrink-0 compact:block desktop:w-[232px]"
+      />
+      <div className="flex min-w-0 flex-1 flex-col bg-background compact:border-l compact:border-border">
+        <div aria-hidden="true" className="pt-safe min-h-14 border-b border-border bg-card" />
+        <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 compact:px-6 desktop:px-8">
+          <p className="type-meta text-muted-foreground">{title}</p>
+          <SectionSkeleton lines={2} />
+          <SectionSkeleton lines={4} />
+        </div>
+      </div>
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 bottom-0 h-[calc(3.75rem+env(safe-area-inset-bottom))] border-t border-border bg-card compact:hidden"
+      />
+    </div>
+  );
+}
+
+/**
  * The dashboard's first load, drawn in the shape of what replaces it (#280): the ruled "Needs you
  * now" rows, then the five-figure metric group, so nothing jumps when the data lands. One named
  * status region carries the message; the shapes are hidden from assistive technology.

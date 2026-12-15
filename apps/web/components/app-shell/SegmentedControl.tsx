@@ -87,7 +87,14 @@ export function SegmentedControl<TValue extends string>({
         style={
           scrollable || options.length === 4
             ? undefined
-            : { gridTemplateColumns: 'repeat(auto-fit, minmax(7rem, 1fr))' }
+            : {
+                // Short labels need less than 7rem: "180 days" three across fits a phone card
+                // that 7rem cells split 2 + 1. About half a rem a character plus padding.
+                gridTemplateColumns: `repeat(auto-fit, minmax(${Math.min(
+                  7,
+                  Math.max(...options.map((option) => option.label.length)) * 0.5 + 1.5,
+                )}rem, 1fr))`,
+              }
         }
       >
         {options.map((option, index) => {

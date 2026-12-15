@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { MessageCircle, X } from 'lucide-react';
 import { useBootstrap } from '@/lib/bootstrap-context';
@@ -248,19 +249,30 @@ export function ChatWidget() {
     bootstrap?.effectivePermissionsForActiveClinic?.includes('CHAT.READ') ||
     bootstrap?.effectivePermissionsForActiveClinic?.includes('*');
 
-  if (!bootstrap || !activeClinicId || !hasChatPermission) {
+  // The staff header offers a slot before the profile menu, so the profile stays last. Resolved
+  // once after mount (undefined until then) so the chat connection mounts only once.
+  const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
+  useEffect(() => setSlot(document.getElementById('header-chat-slot')), []);
+
+  if (!bootstrap || !activeClinicId || !hasChatPermission || slot === undefined) {
     return null;
   }
 
-  return (
+  const launcher = (
     <div
       data-chat-widget=""
       data-chat-launcher
-      className="fixed bottom-[calc(1rem+var(--workspace-bottom-nav-height,0px)+env(safe-area-inset-bottom))] right-[calc(0.75rem+env(safe-area-inset-right))] z-50 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] sm:right-[calc(1.25rem+env(safe-area-inset-right))]"
+      data-in-header={slot ? '' : undefined}
+      className={
+        slot
+          ? 'relative flex'
+          : 'fixed bottom-[calc(1rem+var(--workspace-bottom-nav-height,0px)+env(safe-area-inset-bottom))] right-[calc(0.75rem+env(safe-area-inset-right))] z-50 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] sm:right-[calc(1.25rem+env(safe-area-inset-right))]'
+      }
     >
       <ChatProvider>
         <ChatPanel />
       </ChatProvider>
     </div>
   );
+  return slot ? createPortal(launcher, slot) : launcher;
 }

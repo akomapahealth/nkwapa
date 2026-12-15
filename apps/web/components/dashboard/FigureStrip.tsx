@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AppMetricCard, METRIC_ROW, type MetricTone } from '@/components/app-shell/AppMetricCard';
+import { AppMetricCard, type MetricTone } from '@/components/app-shell/AppMetricCard';
 
 export interface Figure {
   value: ReactNode;
@@ -20,12 +20,12 @@ export function FigureStrip({ label, figures }: { label: string; figures: Figure
     <ul
       aria-label={label}
       data-testid="figure-strip"
-      tabIndex={0}
-      className={`${METRIC_ROW} rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`}
+      className={`grid grid-cols-2 gap-px overflow-hidden border border-border bg-border sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] rounded-lg`}
     >
       {ordered.map((figure) => (
-        <li key={figure.label} className="min-w-0 max-w-full shrink-0">
+        <li key={figure.label} className="min-w-0 bg-card">
           <AppMetricCard
+            className="h-full rounded-none shadow-none [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div]:py-3 [&_span[id]]:order-first [&_span[id]]:text-2xl"
             title={figure.label}
             value={figure.value}
             unit={figure.unit}

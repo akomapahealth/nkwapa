@@ -108,6 +108,16 @@ describe('getPostAuthPath', () => {
     expect(getPostAuthPath(CLAIMANT, '/claim-record-evil?continue=1')).toBe('/claim-record');
   });
 
+  it('sends a patient-only account to the portal instead of the generic staff landing', () => {
+    const PATIENT_ONLY = {
+      effectiveRolesForActiveClinic: ['PATIENT'],
+      globalRoles: [],
+    } as unknown as Parameters<typeof getPostAuthPath>[0];
+    expect(getPostAuthPath(PATIENT_ONLY, '/dashboard')).toBe('/portal');
+    expect(getPostAuthPath(PATIENT_ONLY, '/portal/visits')).toBe('/portal/visits');
+    expect(getPostAuthPath(STAFF, '/dashboard')).toBe('/dashboard');
+  });
+
   it('leaves everyone without a pending claim exactly as they were', () => {
     expect(getPostAuthPath(STAFF, '/patients')).toBe('/patients');
     expect(getPostAuthPath(STAFF, null)).toBe('/dashboard');

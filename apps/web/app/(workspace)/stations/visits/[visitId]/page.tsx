@@ -86,6 +86,7 @@ import { DoctorRequestChip } from '@/components/stations/DoctorRequestChip';
 import { ScreenerControl } from '@/components/stations/ScreenerControl';
 import { StationGuidePanel } from '@/components/stations/StationGuide';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { DemoBadge } from '@/components/patients/DemoPatientField';
 import { Button } from '@/components/ui/button';
 import {
@@ -474,7 +475,8 @@ export default function StationVisitPage() {
 
   return (
     <RouteGuard requiredPermission="OPS.STATION.READ" requiresClinic>
-      <div className="space-y-6">
+      {/* Tighter on phones, where every 8px of chrome pushes the form further down. */}
+      <div className="space-y-4 compact:space-y-6">
         <Button asChild variant="ghost" size="sm">
           <Link href="/stations">
             <ArrowLeft aria-hidden="true" /> Stations
@@ -494,6 +496,7 @@ export default function StationVisitPage() {
         ) : (
           <>
             <AppPageHeader
+              className="border-l-4 border-primary pl-4"
               context={visit.station.name}
               title={patientName(visit.patient)}
               description={`${visit.patient.patientCode}${visit.patient.dob ? ` · born ${formatOpsDay(`${visit.patient.dob.slice(0, 10)}T12:00:00Z`)}` : ''} · checked in ${formatOpsDateTime(visit.checkedInAt, timezone)}`}
@@ -503,12 +506,17 @@ export default function StationVisitPage() {
                 <div className="flex w-full flex-col items-start gap-3 lg:w-auto lg:items-end">
                   <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                     {/* Large enough to read out to the patient across a table (#413). */}
-                    <span
-                      className="mr-1 font-mono text-2xl font-semibold tabular-nums"
-                      translate="no"
-                    >
-                      {dayNumberLabel(visit.dayNumber)}
-                    </span>
+                    {visit.dayNumber ? (
+                      <span
+                        className="mr-1 font-mono text-2xl font-semibold tabular-nums"
+                        translate="no"
+                      >
+                        {dayNumberLabel(visit.dayNumber)}
+                      </span>
+                    ) : (
+                      // No number to read out yet: a quiet label, not the page's largest text.
+                      <Badge variant="outline">{dayNumberLabel(visit.dayNumber)}</Badge>
+                    )}
                     <Badge variant={mine ? 'default' : 'secondary'}>
                       {STATUS_LABELS[visit.status]}
                       {visit.claimedBy && visit.status === 'IN_PROGRESS'
@@ -549,7 +557,11 @@ export default function StationVisitPage() {
               }
             />
 
-            <section aria-labelledby="visit-needs" className="panel">
+            {/* With the patient yours only the guide shows here, so it needs no card of its own. */}
+            <section
+              aria-labelledby="visit-needs"
+              className={mine && !practiceCleared ? '' : 'panel'}
+            >
               <StationGuidePanel
                 kind={visit.station.kind}
                 stationName={visit.station.name}
@@ -566,11 +578,21 @@ export default function StationVisitPage() {
                 glucoseUnit={glucoseUnit}
                 userId={userId}
               />
-              {/* Not "Needs you now": elsewhere that heading lists work to act on, here it explains. */}
-              <h2 id="visit-needs" className="type-section-title">
+              {/* Not "Needs you now": elsewhere that heading lists work to act on, here it explains.
+                  With the patient yours, the sentence only restates the form below, so it stays
+                  for screen readers and leaves the screen to the form. */}
+              <h2
+                id="visit-needs"
+                className={cn('type-section-title', mine && !practiceCleared && 'sr-only')}
+              >
                 At this station
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  'mt-2 text-sm text-muted-foreground',
+                  mine && !practiceCleared && 'sr-only',
+                )}
+              >
                 {practiceCleared
                   ? 'Practice is over.'
                   : mine
@@ -646,7 +668,8 @@ export default function StationVisitPage() {
             ) : null}
 
             {mine && myShift?.shiftId ? (
-              <InlineNotice tone="info" live={false}>
+              // One line of context, not a notice: nothing here needs action unless it is wrong.
+              <div className="text-sm text-muted-foreground">
                 <span>
                   Recording as <strong>{myShift.screenerName ?? myShift.user.displayName}</strong>
                   {myShift.screenerName ? ` on ${myShift.user.displayName}'s account` : ''} ·{' '}
@@ -655,7 +678,7 @@ export default function StationVisitPage() {
                   type="button"
                   variant="link"
                   size="sm"
-                  className="px-2 text-info-ink"
+                  className="px-2"
                   aria-label="Change who is screening"
                   aria-expanded={changingScreener}
                   onClick={() => setChangingScreener((open) => !open)}
@@ -674,77 +697,85 @@ export default function StationVisitPage() {
                     />
                   </div>
                 ) : null}
-              </InlineNotice>
+              </div>
             ) : null}
 
-            <Timeline
-              timeline={visit.timeline}
-              currentId={visit.id}
-              timezone={timezone}
-              correction={
-                getToken
-                  ? {
-                      clinicId,
-                      viewer: { userId, canManage },
-                      isOnline,
-                      getToken,
-                      onCorrected: () => void load(),
-                    }
-                  : undefined
-              }
-            />
+            <div className="visit-workspace">
+              <Timeline
+                timeline={visit.timeline}
+                currentId={visit.id}
+                timezone={timezone}
+                correction={
+                  getToken
+                    ? {
+                        clinicId,
+                        viewer: { userId, canManage },
+                        isOnline,
+                        getToken,
+                        onCorrected: () => void load(),
+                      }
+                    : undefined
+                }
+              />
 
-            {mine && restoredAt ? (
-              <InlineNotice tone="info" live={false}>
-                Answers typed at {formatOpsDateTime(restoredAt, timezone)} were not saved. They are
-                back in the form: check them and save.
-              </InlineNotice>
-            ) : null}
-            {mine && visit.encounterId ? (
-              /*
+              {mine && restoredAt ? (
+                <InlineNotice tone="info" live={false}>
+                  Answers typed at {formatOpsDateTime(restoredAt, timezone)} were not saved. They
+                  are back in the form: check them and save.
+                </InlineNotice>
+              ) : null}
+              {mine && visit.encounterId ? (
+                /*
                 shortcut: edits are seen as native input/change events and checkbox or radio
                 clicks, so a dropdown pick (rendered in a portal) is missed, and only stations
                 whose form reports onSaved are guarded (not intake history or the review note).
                 At intake only the interviews count; with both open, saving one clears the flag.
                 Give each form a dirty flag if those need guarding too.
               */
-              <div
-                ref={formRef}
-                data-station-form
-                onInput={(event) => markUnsaved(event.target)}
-                onChange={(event) => markUnsaved(event.target)}
-                onClick={(event) => {
-                  if (
-                    (event.target as Element).closest(
-                      '[role="checkbox"],[role="radio"],[role="switch"]',
+                <div
+                  ref={formRef}
+                  data-station-form
+                  onInput={(event) => markUnsaved(event.target)}
+                  onChange={(event) => markUnsaved(event.target)}
+                  onClick={(event) => {
+                    if (
+                      (event.target as Element).closest(
+                        '[role="checkbox"],[role="radio"],[role="switch"]',
+                      )
                     )
-                  )
-                    markUnsaved(event.target);
-                }}
-              >
-                <StationForm
-                  visit={visit}
-                  clinicId={clinicId}
-                  userId={userId}
-                  isDoctor={isDoctor}
-                  readings={readings}
-                  timezone={timezone}
-                  addedAt={addedAt}
-                  onSaved={() => {
-                    setUnsavedForm(false);
-                    setRestoredAt(null);
-                    dropDraft();
-                    void loadReadings(visit.encounterId!);
+                      markUnsaved(event.target);
                   }}
-                />
-              </div>
-            ) : visit.status === 'IN_PROGRESS' && !mine ? (
-              <InlineNotice tone="info" live={false}>
-                {visit.claimedBy?.displayName ?? 'Someone'} is seeing this patient at{' '}
-                {visit.station.name}.
-              </InlineNotice>
-            ) : null}
-
+                >
+                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 break-words text-sm">
+                    <strong>{patientName(visit.patient)}</strong>
+                    <span className="font-mono text-muted-foreground" translate="no">
+                      {visit.patient.patientCode}
+                    </span>
+                    <span>{visit.station.name}</span>
+                  </div>
+                  <StationForm
+                    visit={visit}
+                    clinicId={clinicId}
+                    userId={userId}
+                    isDoctor={isDoctor}
+                    readings={readings}
+                    timezone={timezone}
+                    addedAt={addedAt}
+                    onSaved={() => {
+                      setUnsavedForm(false);
+                      setRestoredAt(null);
+                      dropDraft();
+                      void loadReadings(visit.encounterId!);
+                    }}
+                  />
+                </div>
+              ) : visit.status === 'IN_PROGRESS' && !mine ? (
+                <InlineNotice tone="info" live={false}>
+                  {visit.claimedBy?.displayName ?? 'Someone'} is seeing this patient at{' '}
+                  {visit.station.name}.
+                </InlineNotice>
+              ) : null}
+            </div>
             {mine ? (
               <HandOff
                 visit={visit}
@@ -874,7 +905,7 @@ export default function StationVisitPage() {
                       if (stayed) return void load();
                       forgetVisitCopy();
                       router.push(
-                        `/stations?sent=${encodeURIComponent(handedTo)}${visit.dayNumber ? `&no=${visit.dayNumber}` : ''}${queued ? '&queued=1' : ''}${doctorNotified ? '&doctor=1' : ''}`,
+                        `/stations?sent=${encodeURIComponent(handedTo)}&left=${visit.id}${visit.dayNumber ? `&no=${visit.dayNumber}` : ''}${queued ? '&queued=1' : ''}${doctorNotified ? '&doctor=1' : ''}`,
                       );
                     },
                   );
@@ -893,7 +924,7 @@ export default function StationVisitPage() {
                     () => cancelCheckIn(clinicId, visit.checkInId, reason, getToken!),
                     () => {
                       forgetVisitCopy();
-                      router.push('/stations');
+                      router.push(`/stations?left=${visit.id}`);
                     },
                   )
                 }
@@ -939,7 +970,7 @@ function Timeline({
   const earlier = timeline.filter((stop) => stop.id !== currentId);
   if (!earlier.length) return null;
   return (
-    <Card>
+    <Card data-visit-history>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <History className="h-5 w-5 text-primary" aria-hidden="true" />

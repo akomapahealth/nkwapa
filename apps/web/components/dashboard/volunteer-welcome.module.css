@@ -1,3 +1,5 @@
+/* The greeting band every staff home opens with: restored contour background and wave edge
+   (pre-redesign identity), the compact phase-one content, and a role motif. */
 .band {
   --sea-accent: hsl(var(--secondary));
   position: relative;
@@ -6,9 +8,8 @@
   overflow: hidden;
   border: 1px solid hsl(var(--mint-line));
   border-radius: var(--radius);
-  box-shadow: var(--elevation-card);
   background: hsl(var(--mint));
-  padding: 1.25rem 1rem 3rem;
+  padding: 1rem 1rem 2.25rem;
 }
 .band[data-phase='evening'] {
   --sea-accent: hsl(var(--warning));
@@ -18,39 +19,78 @@
 }
 .content {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(20%, 5rem);
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  gap: 0.25rem 0.75rem;
   min-width: 0;
 }
 .controls {
+  min-width: 0;
   grid-column: 1 / -1;
+  margin-top: 0.75rem;
 }
-/* Role homes: no artwork column, the greeting and actions take the measure (pilot `band-in solo`). */
-.band[data-solo] .content {
-  grid-template-columns: minmax(0, 1fr);
-}
+/* Long names wrap rather than vanish into an ellipsis. */
 .name {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
+  overflow-wrap: anywhere;
 }
 .heading {
-  /* About 34px on a phone (three lines at 8cqi), the full 44px from a laptop. */
-  font-size: clamp(1.75rem, calc(1rem + 5cqi), 2.75rem);
-  line-height: 1.1;
+  font-size: clamp(1.375rem, calc(0.9rem + 2.4cqi), 1.875rem);
+  line-height: 1.2;
+}
+.sky {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: 0.5rem;
+  vertical-align: -0.1em;
+  color: hsl(var(--gold-ink));
+}
+.band[data-phase='evening'] .sky {
+  color: hsl(var(--warning-ink));
+}
+.art {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+.motif {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: hsl(var(--deep));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+:global(.dark) .motif {
+  color: hsl(var(--primary));
+}
+.motif .fill {
+  fill: hsl(var(--card));
+}
+.motif .accent {
+  fill: hsl(var(--secondary));
+  stroke: hsl(var(--deep));
+}
+:global(.dark) .motif .accent {
+  stroke: hsl(var(--secondary));
+}
+.motif .accentStroke {
+  stroke: hsl(var(--gold-ink));
 }
 .contours {
+  /* A strip along the bottom, under the actions, so no line crosses running text. */
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
+  z-index: 0;
   width: 100%;
-  height: 100%;
+  height: 4.5rem;
   pointer-events: none;
-  animation: welcome-reveal 1600ms var(--ease-out) backwards 120ms;
+  animation: welcome-reveal 1400ms var(--ease-out) backwards 120ms;
 }
 .contours path {
   fill: none;
@@ -59,17 +99,7 @@
 }
 .contours path:nth-child(3) {
   stroke: var(--sea-accent);
-}
-.sky {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-left: 0.25em;
-  vertical-align: -0.1em;
-  color: hsl(var(--gold-ink));
-}
-.band[data-phase='evening'] .sky {
-  color: hsl(var(--warning-ink));
+  stroke-opacity: 0.7;
 }
 .wave {
   position: absolute;
@@ -77,24 +107,71 @@
   bottom: -1px;
   left: 0;
   width: 100%;
-  height: 2.5rem;
+  height: 1.75rem;
   pointer-events: none;
 }
 .back {
-  fill: color-mix(in srgb, hsl(var(--card)) 55%, hsl(var(--mint)));
+  fill: color-mix(in srgb, hsl(var(--background)) 55%, hsl(var(--mint)));
 }
 .front {
-  fill: hsl(var(--card));
+  fill: hsl(var(--background));
 }
 .edge {
   fill: none;
-  stroke: var(--sea-accent);
-  stroke-width: 2;
+  stroke: hsl(var(--primary));
+  stroke-width: 1.5;
 }
-.illustration {
-  align-self: end;
-  height: 9rem;
+@keyframes welcome-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
+@container (min-width: 36rem) {
+  .content {
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+  }
+  .art {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .controls {
+    grid-column: 1;
+  }
+}
+@container (min-width: 60rem) {
+  .band {
+    padding: 1.25rem 1.5rem 2.25rem;
+  }
+  .content {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+  }
+}
+/* Enlarged text or a very narrow column: the greeting takes the whole line. */
+@container (max-width: 18rem) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contours {
+    animation: none;
+  }
+}
+@media print {
+  .contours,
+  .wave,
+  .art {
+    display: none;
+  }
+}
+
+/* Numbered next steps on the fallback home (restored; phase one dropped the rule). */
 .nextSteps {
   counter-reset: next-step;
   margin-top: 0.25rem;
@@ -118,56 +195,4 @@
   font-variant-numeric: tabular-nums;
   color: hsl(var(--foreground));
   background: hsl(var(--mint));
-}
-@keyframes welcome-reveal {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@media (min-width: 600px) {
-  .band {
-    padding: 1.5rem 1.5rem 3rem;
-  }
-  .content {
-    grid-template-columns: minmax(0, 1fr) 8rem;
-  }
-  .illustration {
-    display: block;
-    align-self: end;
-    height: 14rem;
-  }
-  .controls {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .illustration {
-    grid-column: 2;
-    grid-row: 1 / 3;
-  }
-}
-@media (min-width: 1200px) {
-  .content {
-    grid-template-columns: minmax(0, 1fr) 12rem;
-  }
-  .illustration {
-    height: 16rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .contours {
-    animation: none;
-  }
-}
-/* At narrow available measures, including enlarged text, give the greeting the full line.
-   Only decorative artwork is omitted; the controls and status keep the same mounted tree. */
-@container (max-width: 15rem) {
-  .content {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .illustration {
-    display: none;
-  }
 }

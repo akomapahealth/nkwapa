@@ -1014,16 +1014,6 @@ html:has([data-landing]) {
   height: 2px;
 }
 
-/* On a phone a pinned save bar takes the full width, so the chat launcher moves above it. */
-@media (max-width: 599px) {
-  body:has([data-lift-chat]) [data-chat-launcher] {
-    bottom: calc(
-      0.75rem + var(--sticky-actions-height, 4.5rem) + var(--workspace-bottom-nav-height, 0px) +
-        env(safe-area-inset-bottom)
-    );
-  }
-}
-
 /* A docked workspace panel (WorkspacePanel, 30rem at 8px from the edge) takes room from the page
    rather than covering it. */
 @media (min-width: 1200px) {
@@ -1031,7 +1021,7 @@ html:has([data-landing]) {
     padding-right: calc(30rem + 1.5rem);
   }
   /* Chat steps left of the docked panel instead of covering its corner. */
-  body[data-workspace-open] [data-chat-launcher] {
+  body[data-workspace-open] [data-chat-launcher]:not([data-app-shell] *) {
     right: calc(30rem + 1.5rem);
   }
 }
@@ -1063,5 +1053,227 @@ html:has([data-landing]) {
   }
   .station-guide-card .border-rule {
     border-color: #c9d6d8;
+  }
+}
+
+/* Keep public pages and the patient portal independent of the staff workspace. */
+@media screen {
+  :root:not(.dark) [data-app-shell] {
+    --background: 180 14% 97%;
+    --sidebar: 0 0% 100%;
+    --border: 189 17% 86%;
+    --elevation-card: none;
+  }
+  [data-app-shell] main h1,
+  [data-app-shell] .type-page-title,
+  [data-app-shell] .type-record-title {
+    @apply font-body font-semibold;
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    line-height: 1.22;
+  }
+  [data-app-shell] main :is(input, textarea) {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-app-shell] main table thead {
+    background-color: hsl(var(--muted));
+  }
+  [data-app-shell] main tbody tr:focus-within {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+  [data-testid='station-focus'] {
+    border-top: 3px solid hsl(var(--primary));
+  }
+  [data-testid='station-shift'] {
+    background: hsl(var(--card));
+  }
+  @media (max-width: 429px) {
+    [data-app-shell]:has([data-chat-launcher]) header.sticky img[alt='Nkwapa'] {
+      display: none;
+    }
+    [data-app-shell] header.sticky > div:first-child {
+      padding-left: 8px;
+    }
+  }
+  [data-app-shell] [data-chat-launcher]:not([data-in-header]) {
+    top: calc(env(safe-area-inset-top) + 6px);
+    right: calc(env(safe-area-inset-right) + 10px);
+    bottom: auto;
+  }
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-toggle'] {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    box-shadow: none;
+    background: hsl(var(--accent));
+    color: hsl(var(--primary));
+  }
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
+  [data-app-shell]:has([data-chat-launcher]:not([data-in-header])) header.sticky > div:first-child {
+    padding-right: 64px;
+  }
+}
+
+.visit-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+@media (min-width: 1100px) {
+  .visit-workspace:has(> [data-visit-history]):has(> [data-station-form]) {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
+  }
+  .visit-workspace:has(> [data-station-form]) > [data-visit-history] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+[data-visit-history] ol {
+  border-left: 2px solid hsl(var(--mint-line));
+  padding-left: 1rem;
+}
+[data-visit-history] li {
+  position: relative;
+}
+[data-visit-history] li::before {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  left: calc(-1.25rem - 1px);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+}
+[data-station-form]
+  :is(input[type='number'], input[inputmode='decimal'], input[inputmode='numeric']) {
+  min-height: 3.25rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+[data-station-form] :is(input, textarea):focus-visible {
+  background: hsl(var(--muted));
+}
+
+/* Phase two: the phone's floating Take control (components/stations/FloatingTake.tsx). It rides
+   above the bottom navigation and safe area, and steps aside for the keyboard, any open dialog or
+   sheet (Radix locks scroll), and an open chat panel, so it never covers what has focus. */
+.floating-take {
+  bottom: calc(var(--workspace-bottom-nav-height, 3.75rem) + env(safe-area-inset-bottom) + 0.75rem);
+  pointer-events: none;
+}
+.floating-take > * {
+  pointer-events: auto;
+}
+:root[data-keyboard] .floating-take,
+body[data-scroll-locked] .floating-take,
+body:has([data-testid='chat-panel']) .floating-take {
+  display: none;
+}
+[data-floating-take-space] {
+  padding-bottom: calc(var(--floating-take-height, 4rem) + 1.5rem);
+}
+@media (min-width: 600px) {
+  [data-floating-take-space] {
+    padding-bottom: 0;
+  }
+}
+.floating-take-button {
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+.floating-take-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.floating-take-button[data-switching] {
+  outline: 3px solid hsl(var(--secondary));
+  outline-offset: 2px;
+}
+.floating-take-button [class~='truncate']:first-child {
+  animation: take-label-in 220ms var(--ease-out);
+}
+@keyframes take-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-take-button,
+  .floating-take-button [class~='truncate']:first-child {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Phase two: on wide screens chat docks as a full-height side panel and the workspace narrows
+   beside it, so the patient or board stays readable while a thread is open. Narrower screens keep
+   the header popover; phones keep the full-screen sheet. */
+@media screen and (min-width: 1280px) {
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 57px);
+    right: 0;
+    bottom: 0;
+    width: 400px;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+    animation: chat-dock-in 200ms var(--ease-out);
+  }
+  [data-app-shell]:has([data-testid='chat-panel']) #main-content {
+    margin-right: 400px;
+  }
+}
+/* Fade only: sliding in from the right put the docked panel past the window edge mid-way. */
+@keyframes chat-dock-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
+    animation: none;
+  }
+}
+/* Chat headings follow the workspace's body face, like the rest of the redesigned shell. */
+[data-testid='chat-panel'] :is(h2, h3) {
+  font-family: var(--font-body, inherit);
+}
+[data-chat-thread] {
+  background: hsl(var(--muted) / 0.45);
+}
+
+/* Header icon controls carry no text, so enlarged text should not grow them: at 200% four
+   88px controls stacked the phone header into three rows (40% of the screen). A 44px box keeps
+   the touch target. Text inside them (the sync label) still scales. */
+@media (pointer: coarse) {
+  .header-tools {
+    --button-height: 44px;
+  }
+  .header-tools :is(.min-h-11, .h-11) {
+    min-height: 44px;
+    height: auto;
+  }
+  .header-tools :is(.min-w-11, .w-11) {
+    min-width: 44px;
+  }
+  .header-tools .w-11 {
+    width: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .header-tools .size-9 {
+    width: 36px;
+    height: 36px;
   }
 }

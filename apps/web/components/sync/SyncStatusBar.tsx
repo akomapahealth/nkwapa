@@ -124,11 +124,12 @@ export function SyncStatusBar({
   return (
     <>
       <div className="flex shrink-0 items-center text-sm">
-        {/* The slot is reserved (108px, 192px from 600px) and the pill sits at its right edge, beside
+        {/* The slot is reserved (108px; 152px from 600px, where the rail and chat leave the header
+            least room; 192px from 840px) and the pill sits at its right edge, beside
             Sync now and the header icons: a changing state never moves the controls, and the quiet
             synced check is never stranded mid-header. Under 360px the bell needs the room, so the
             pill keeps its icon and count and the full status stays in its accessible name. */}
-        <div className="flex w-[min(6.75rem,180px)] justify-end max-[359px]:w-16 compact:w-[192px]">
+        <div className="flex w-[min(6.75rem,180px)] justify-end max-[359px]:w-16 compact:w-[152px] tablet:w-[192px]">
           <TooltipProvider delayDuration={300}>
             <Tooltip>
               <TooltipTrigger asChild>

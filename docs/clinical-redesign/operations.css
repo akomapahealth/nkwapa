@@ -1,0 +1,72 @@
+[data-app-shell] {
+  --background: 210 20% 99%;
+  --sidebar: 210 16% 94%;
+}
+main .panel,
+main article,
+main [data-solo] {
+  border: 0 !important;
+  border-top: 1px solid #abbac2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 10px 0 !important;
+}
+main [data-solo] > svg {
+  display: none;
+}
+main h1 {
+  font: 600 22px system-ui !important;
+}
+main [data-solo] > div {
+  display: flex;
+  justify-content: space-between;
+}
+main [data-solo] p {
+  margin-bottom: 0;
+}
+main article > div:first-child {
+  width: 44px;
+  background: #344956;
+}
+main article > div:last-child {
+  gap: 8px;
+  padding: 12px;
+}
+main input {
+  border-radius: 3px !important;
+  background: #f0f5fa !important;
+}
+@media (min-width: 1100px) {
+  main:has(#station-needs) > div > div:has(> #station-needs) {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+  }
+  #station-needs {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #patient-station-line {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+@media (min-width: 1100px) {
+  main div:has(> section[aria-labelledby='station-needs']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+  }
+  main div:has(> section[aria-labelledby='station-needs']) > * {
+    grid-column: 1/-1;
+  }
+  main section[aria-labelledby='station-needs'] {
+    grid-column: 2 !important;
+    grid-row: 3;
+  }
+  main #patient-station-line {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}

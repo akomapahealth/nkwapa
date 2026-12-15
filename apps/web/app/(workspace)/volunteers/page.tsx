@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CalendarCheck, MoreHorizontal, UserPlus } from 'lucide-react';
 import { useBootstrap } from '@/lib/bootstrap-context';
+import { hasPermission } from '@/lib/ops';
 import { getBootstrapActiveClinicId } from '@/lib/bootstrap-clinics';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch, readApiError, ApiError } from '@/lib/api';
@@ -69,6 +70,10 @@ function validate(form: FormState): FormErrors {
 
 function VolunteersContent() {
   const bootstrap = useBootstrap()?.bootstrap ?? null;
+  const canManageAccess = hasPermission(
+    bootstrap?.effectivePermissionsForActiveClinic ?? [],
+    'CLINIC.MANAGE',
+  );
   const clinicId = getBootstrapActiveClinicId(bootstrap) ?? '';
   const getToken = useAuth();
 
@@ -326,7 +331,22 @@ function VolunteersContent() {
         className="border-b-0 pb-0 md:pb-0"
         title="Volunteers"
         count={directory.data?.items.length}
-        description="Who volunteers at this clinic."
+        description={
+          // Staff and access lists sign-in accounts, so the two counts rarely match: say why.
+          <>
+            People to schedule and email for screening days. This is not the list of sign-in
+            accounts
+            {canManageAccess ? (
+              <>
+                {', which is in '}
+                <Link href="/admin/users" className="font-medium text-primary underline">
+                  Staff and access
+                </Link>
+              </>
+            ) : null}
+            .
+          </>
+        }
         hint="Volunteers don't need a Nkwapa account to be scheduled and emailed."
         actions={
           <div className="flex flex-wrap gap-2">
@@ -358,7 +378,8 @@ function VolunteersContent() {
         empty={{
           title: 'No volunteers yet',
           titleAs: 'h2',
-          description: "Add their name and email; they don't need a Nkwapa account.",
+          description:
+            "Add their name and email; they don't need a Nkwapa account. Staff who sign in are listed separately and don't appear here until you add them.",
           action: (
             <Button onClick={() => open('new')} disabled={!writable}>
               Add volunteer

@@ -359,3 +359,42 @@ test('a wait past the scale fills its lane and keeps its real minutes', async ({
   expect(ratio).toBeCloseTo(1, 2);
   await expect(page.getByTestId('patient-wait-track').first()).toHaveAttribute('data-scale', '40');
 });
+
+test('station focus preserves clinic warnings and gives each patient an independent time origin', async ({
+  page,
+}) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(now);
+  await page.route('**/stations/board*', (route) => route.fulfill({ json: syntheticBoard(now) }));
+  await page.goto('/today');
+  const focus = page.getByRole('combobox', { name: 'Focus station' });
+  await focus.selectOption('review');
+  await expect(page.getByTestId('patient-station-row')).toHaveCount(1);
+  await expect(page.getByText('1 patient waiting over 20 minutes')).toBeVisible();
+  await page.getByRole('button', { name: 'Show data table' }).click();
+  await expect(page.getByRole('table', { name: /exact patient/ }).locator('tbody tr')).toHaveCount(
+    1,
+  );
+  await page.getByRole('button', { name: 'Show station line' }).click();
+  await focus.selectOption('bp');
+  const tracks = page.getByTestId('patient-wait-track');
+  await expect(tracks).toHaveCount(4);
+  for (const track of await tracks.all()) {
+    const bar = track.getByTestId('patient-wait-bar');
+    expect((await bar.boundingBox()).x).toBeCloseTo((await track.boundingBox()).x);
+  }
+});
+
+test('a link to one station opens only that lane and keeps an all-stations escape', async ({
+  page,
+}) => {
+  await page.route('**/stations/board*', (route) =>
+    route.fulfill({ json: syntheticBoard(Date.now()) }),
+  );
+  await page.goto('/today?station=bp');
+  const focus = page.getByRole('combobox', { name: 'Focus station' });
+  await expect(focus).toHaveValue('bp');
+  await expect(page.getByTestId('patient-station-lane')).toHaveCount(1);
+  await focus.selectOption('');
+  await expect(page.getByTestId('patient-station-lane')).toHaveCount(3);
+});

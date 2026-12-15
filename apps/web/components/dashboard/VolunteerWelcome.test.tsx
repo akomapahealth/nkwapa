@@ -19,7 +19,6 @@ jest.mock('@/lib/bootstrap-context', () => ({
     },
   }),
 }));
-jest.mock('./DashboardIllustration', () => ({ DashboardIllustration: () => null }));
 const mountShift = jest.fn(() => null);
 jest.mock('./DashboardShiftControls', () => ({ DashboardShiftControls: () => mountShift() }));
 import { VolunteerWelcome } from './VolunteerWelcome';

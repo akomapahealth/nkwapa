@@ -1075,7 +1075,7 @@ export default function AdminUsersPage() {
           description="Manage clinic access and roster status."
           hideDescriptionOnPhone
           helpTitle="How access changes work"
-          helpText="Use Active clinic for day-to-day roster changes, switch to All users when you need cross-clinic or global account checks, and remember that deactivating an account blocks access without removing audit history."
+          helpText="Use Active clinic for day-to-day roster changes, switch to All users when you need cross-clinic or global account checks, and remember that deactivating an account blocks access without removing audit history. Volunteers who are only scheduled and emailed for screening days, without signing in, are kept in Volunteers instead."
           actions={
             <div className="flex w-full flex-wrap items-center gap-2 compact:w-auto compact:gap-3">
               {isSystemAdmin ? (

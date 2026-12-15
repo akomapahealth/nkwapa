@@ -5,6 +5,9 @@ const AxeBuilder = require('@axe-core/playwright').default;
 const { storageStateFor } = require('../playwright/roles');
 const { fillNationalId } = require('../playwright/register-patient');
 
+const overlaps = (a, b) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
 // /stations only exists with the station workflow on, which the smoke build leaves off; CI runs
 // this file in its station step.
 test.skip(
@@ -219,12 +222,15 @@ test.describe('Stations workspace refresh', () => {
           true,
         );
         if (width < 600) {
-          const action = page.getByTestId('station-take-action').getByRole('button');
+          // The phone takes from the floating control, bound to the next patient by name.
+          const action = page.getByTestId('station-floating-take').getByRole('button');
           await expect(action).toBeVisible();
+          await expect(action).toHaveAccessibleName(/Synthetic Next/);
+          await expect(page.getByTestId('station-take-action')).toBeHidden();
           const bounds = await action.boundingBox();
           const chat = await page.getByTestId('chat-toggle').boundingBox();
           expect(bounds.height).toBeGreaterThanOrEqual(44);
-          expect(bounds.x + bounds.width).toBeLessThanOrEqual(chat.x);
+          expect(overlaps(bounds, chat)).toBe(false);
         }
         await picker(page).click();
         await expect(sheet(page)).toBeVisible();
@@ -245,11 +251,11 @@ test.describe('Stations workspace refresh', () => {
       await page.evaluate(() => window.scrollTo(0, 0));
       state.visits[0].patient.lastName = 'LongSyntheticPatientName'.repeat(4);
       await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-      const action = page.getByTestId('station-take-action').getByRole('button');
+      const action = page.getByTestId('station-floating-take').getByRole('button');
       await expect(action).toHaveAccessibleName(/LongSyntheticPatientName/);
       const a = await action.boundingBox(),
         chat = await page.getByTestId('chat-toggle').boundingBox();
-      expect(a.x + a.width).toBeLessThanOrEqual(chat.x);
+      expect(overlaps(a, chat)).toBe(false);
       expect(a.height).toBeLessThan(160);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
@@ -260,7 +266,7 @@ test.describe('Stations workspace refresh', () => {
         page.getByText('Synthetic patient was already taken', { exact: true }),
       ).toBeVisible();
       await page.evaluate(() => (document.documentElement.style.fontSize = ''));
-      await page.getByRole('button', { name: 'Take patient', exact: true }).last().click();
+      await action.click();
       expect(state.claims).toBe(2);
       const result = await new AxeBuilder({ page }).analyze();
       expect(result.violations).toEqual([]);
