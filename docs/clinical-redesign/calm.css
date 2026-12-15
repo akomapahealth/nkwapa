@@ -1,0 +1,8 @@
+[data-app-shell]{--background:40 30% 97%;--sidebar:40 24% 94%}
+main>div{max-width:980px!important}
+main .panel,main article,main [data-solo]{border:none!important;background:white!important;padding:24px!important;border-radius:20px!important;box-shadow:none!important}
+main [data-solo] svg,article>div:first-child,[data-testid=patient-wait-track]>div{display:none}
+main article>div:last-child{padding:0}
+main input{font-size:22px!important;height:56px!important}
+[data-testid=patient-wait-track] ul{display:grid}
+[data-testid=patient-wait-bar]{border-radius:20px;background:#c3e4de;color:#123932}
