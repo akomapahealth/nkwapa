@@ -1234,10 +1234,10 @@ body:has([data-testid='chat-panel']) .floating-take {
     margin-right: 400px;
   }
 }
+/* Fade only: sliding in from the right put the docked panel past the window edge mid-way. */
 @keyframes chat-dock-in {
   from {
     opacity: 0;
-    transform: translateX(16px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

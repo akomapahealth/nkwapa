@@ -124,7 +124,8 @@ test.describe('volunteer refresh', () => {
         await capture(page, `volunteer-${width}-${theme}`);
       }
       expect(state.posts).toBe(0);
-      await expect(page.getByTestId('illustration-hello')).toHaveAttribute('data-playing', 'false');
+      // The greeting art is a static, decorative motif per role (phase two); it has no player.
+      await expect(page.locator('[data-greeting-motif="VOLUNTEER"]')).toBeVisible();
       expect(
         await page
           .getByTestId('volunteer-welcome')
@@ -163,10 +164,7 @@ test.describe('volunteer refresh', () => {
         await page.setViewportSize({ width, height: 900 });
         await capture(page, `volunteer-normal-${width}-${theme}`);
       }
-      await expect(page.getByTestId('illustration-hello').locator('[data-frame="60"]')).toHaveCount(
-        1,
-        { timeout: 15000 },
-      );
+      await expect(page.locator('[data-greeting-motif="VOLUNTEER"]')).toHaveCount(1);
       await start.focus();
       await page.keyboard.press('Enter');
       await expect(panel(page).getByTestId('ops-feedback')).toHaveText(
@@ -352,9 +350,8 @@ test.describe('volunteer refresh', () => {
     await expect(
       panel(page).getByRole('button', { name: 'Start shift', exact: true }),
     ).toBeEnabled();
-    const art = page.getByTestId('illustration-hello');
-    await expect(art).toHaveAttribute('data-playing', 'false');
-    await expect(art.locator('svg')).toBeVisible();
+    // The greeting no longer loads an animation asset, so a failed load cannot blank it.
+    await expect(page.locator('[data-greeting-motif="VOLUNTEER"]')).toBeVisible();
   });
   test('real offline start and end stay pending, replay once and reconcile', async ({
     page,
