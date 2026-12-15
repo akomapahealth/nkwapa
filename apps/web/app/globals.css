@@ -1211,3 +1211,44 @@ body:has([data-testid='chat-panel']) .floating-take {
     animation: none;
   }
 }
+
+/* Phase two: on wide screens chat docks as a full-height side panel and the workspace narrows
+   beside it, so the patient or board stays readable while a thread is open. Narrower screens keep
+   the header popover; phones keep the full-screen sheet. */
+@media screen and (min-width: 1280px) {
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 57px);
+    right: 0;
+    bottom: 0;
+    width: 400px;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+    animation: chat-dock-in 200ms var(--ease-out);
+  }
+  [data-app-shell]:has([data-testid='chat-panel']) #main-content {
+    margin-right: 400px;
+  }
+}
+@keyframes chat-dock-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app-shell] [data-chat-launcher] [data-testid='chat-panel'] {
+    animation: none;
+  }
+}
+/* Chat headings follow the workspace's body face, like the rest of the redesigned shell. */
+[data-testid='chat-panel'] :is(h2, h3) {
+  font-family: var(--font-body, inherit);
+}
+[data-chat-thread] {
+  background: hsl(var(--muted) / 0.45);
+}

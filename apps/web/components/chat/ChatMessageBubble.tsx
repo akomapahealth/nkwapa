@@ -16,6 +16,7 @@ export function ChatMessageBubble({
   showSender = !isMine,
   showTime = true,
   startsRun = true,
+  waiting = false,
 }: {
   message: ChatMessageView;
   isMine: boolean;
@@ -26,6 +27,8 @@ export function ChatMessageBubble({
   showTime?: boolean;
   /** First message of a run, so its top corner stays round. */
   startsRun?: boolean;
+  /** The chat connection is down, so a pending message is held until it returns. */
+  waiting?: boolean;
 }) {
   const isPending = isMine && message.deliveryState === 'pending';
   const isFailed = isMine && message.deliveryState === 'failed';
@@ -37,7 +40,7 @@ export function ChatMessageBubble({
     ? 'border border-destructive/40 bg-destructive-surface text-foreground'
     : isMine
       ? 'bg-primary text-primary-foreground'
-      : 'bg-muted text-foreground';
+      : 'border border-border/70 bg-card text-foreground';
 
   return (
     <div
@@ -74,7 +77,11 @@ export function ChatMessageBubble({
               isMine ? 'text-primary-foreground/70' : 'text-muted-foreground',
             )}
           >
-            {isPending ? 'Sending…' : formatOpsTime(message.createdAt)}
+            {isPending
+              ? waiting
+                ? 'Waiting for connection'
+                : 'Sending…'
+              : formatOpsTime(message.createdAt)}
           </p>
         ) : null}
       </div>

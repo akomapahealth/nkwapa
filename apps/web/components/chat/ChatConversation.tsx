@@ -1,7 +1,7 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUp, LogOut, Pencil, UserPlus, Users } from 'lucide-react';
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, LogOut, Pencil, UserPlus, Users } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useBootstrap } from '@/lib/bootstrap-context';
 import {
@@ -108,6 +108,16 @@ function TypingDots() {
       <span className="h-1 w-1 animate-pulse rounded-full bg-muted-foreground" />
     </span>
   );
+}
+
+/** The browser's own signal: it changes at once, while the socket takes ~20 s to notice. */
+function subscribeOnline(onChange: () => void) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
 }
 
 export function ChatConversation({
@@ -234,10 +244,38 @@ export function ChatConversation({
     };
   }, [conversation.id, chat, currentUserId]);
 
-  // Scroll to bottom on new messages
+  // Follow the conversation only when the reader is already at the newest message or just sent
+  // one; otherwise count what arrived and offer a jump, so reading history is never interrupted.
+  // Loading older messages changes the length too, but never the newest message, so it stays put.
+  const threadRef = useRef<HTMLDivElement>(null);
+  const atNewest = useRef(true);
+  const newestId = useRef<string | null>(null);
+  const [unseen, setUnseen] = useState(0);
+  const jumpToNewest = useCallback((smooth = true) => {
+    messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'end' });
+    setUnseen(0);
+  }, []);
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+    const newest = messages[0];
+    if (!newest || newest.id === newestId.current) return;
+    const first = newestId.current === null;
+    newestId.current = newest.id;
+    if (first || atNewest.current || newest.senderUserId === currentUserId) jumpToNewest(!first);
+    else setUnseen((count) => count + 1);
+  }, [messages, currentUserId, jumpToNewest]);
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
+  const disconnected = !online || chat?.isConnected === false;
+  const onThreadScroll = useCallback(() => {
+    const thread = threadRef.current;
+    if (!thread) return;
+    // The column is reversed: the newest message sits at scrollTop 0 and history is negative.
+    atNewest.current = Math.abs(thread.scrollTop) < 48;
+    if (atNewest.current) setUnseen(0);
+  }, []);
 
   const queueMessage = useCallback(
     (content: string) => {
@@ -528,54 +566,82 @@ export function ChatConversation({
       ) : null}
 
       {/* Messages */}
-      <div className="flex flex-1 flex-col-reverse overflow-y-auto px-3 py-2">
-        <div ref={messagesEndRef} />
-        {/* Newest first in the DOM (the column is reversed), so a day's label follows its oldest message. */}
-        {messages.length === 0 && !loading && !hasMore ? (
-          <p className="m-auto max-w-[16rem] text-center text-sm text-muted-foreground">
-            No messages yet. Write the first one below.
-          </p>
-        ) : null}
-        {messages.map((msg, index) => {
-          const older = messages[index + 1];
-          const newer = messages[index - 1];
-          const firstOfDay =
-            !older || formatOpsDay(older.createdAt) !== formatOpsDay(msg.createdAt);
-          // A run: same sender, same day, each message within five minutes of the last.
-          const sameRun = (a?: ChatMessageView, b?: ChatMessageView) =>
-            !!a &&
-            !!b &&
-            a.senderUserId === b.senderUserId &&
-            formatOpsDay(a.createdAt) === formatOpsDay(b.createdAt) &&
-            Math.abs(new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) <
-              5 * 60_000;
-          return (
-            <Fragment key={msg.id}>
-              <ChatMessageBubble
-                message={msg}
-                isMine={msg.senderUserId === currentUserId}
-                onRetry={handleRetry}
-                showSender={group && !sameRun(older, msg)}
-                showTime={!sameRun(msg, newer)}
-                startsRun={!sameRun(older, msg)}
-              />
-              {firstOfDay ? <ChatDayLabel value={msg.createdAt} /> : null}
-            </Fragment>
-          );
-        })}
-        {hasMore && (
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div
+          ref={threadRef}
+          onScroll={onThreadScroll}
+          data-chat-thread
+          className="flex flex-1 flex-col-reverse overflow-y-auto px-3 py-2"
+        >
+          <div ref={messagesEndRef} />
+          {/* Newest first in the DOM (the column is reversed), so a day's label follows its oldest message. */}
+          {messages.length === 0 && !loading && !hasMore ? (
+            <p className="m-auto max-w-[16rem] text-center text-sm text-muted-foreground">
+              No messages yet. Write the first one below.
+            </p>
+          ) : null}
+          {messages.map((msg, index) => {
+            const older = messages[index + 1];
+            const newer = messages[index - 1];
+            const firstOfDay =
+              !older || formatOpsDay(older.createdAt) !== formatOpsDay(msg.createdAt);
+            // A run: same sender, same day, each message within five minutes of the last.
+            const sameRun = (a?: ChatMessageView, b?: ChatMessageView) =>
+              !!a &&
+              !!b &&
+              a.senderUserId === b.senderUserId &&
+              formatOpsDay(a.createdAt) === formatOpsDay(b.createdAt) &&
+              Math.abs(new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) <
+                5 * 60_000;
+            return (
+              <Fragment key={msg.id}>
+                <ChatMessageBubble
+                  message={msg}
+                  isMine={msg.senderUserId === currentUserId}
+                  onRetry={handleRetry}
+                  showSender={group && !sameRun(older, msg)}
+                  showTime={!sameRun(msg, newer)}
+                  startsRun={!sameRun(older, msg)}
+                  waiting={disconnected}
+                />
+                {firstOfDay ? <ChatDayLabel value={msg.createdAt} /> : null}
+              </Fragment>
+            );
+          })}
+          {hasMore && (
+            <button
+              onClick={() => fetchMessages(cursor)}
+              disabled={loading}
+              className="cursor-pointer self-center py-2 text-xs text-muted-foreground hover:underline"
+            >
+              Load older messages
+              <span aria-live="polite" className="sr-only">
+                {loading ? 'Loading older messages' : ''}
+              </span>
+            </button>
+          )}
+        </div>
+        {unseen > 0 ? (
           <button
-            onClick={() => fetchMessages(cursor)}
-            disabled={loading}
-            className="cursor-pointer self-center py-2 text-xs text-muted-foreground hover:underline"
+            type="button"
+            onClick={() => jumpToNewest()}
+            data-testid="chat-jump-newest"
+            className="absolute bottom-3 left-1/2 inline-flex min-h-9 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-primary shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Load older messages
-            <span aria-live="polite" className="sr-only">
-              {loading ? 'Loading older messages' : ''}
-            </span>
+            <ArrowDown aria-hidden="true" className="size-3.5" />
+            {unseen === 1 ? '1 new message' : `${unseen} new messages`}
           </button>
-        )}
+        ) : null}
       </div>
+
+      {disconnected ? (
+        <p
+          className="border-t border-warning/40 bg-warning-surface px-3 py-1.5 text-xs text-warning-ink"
+          data-testid="chat-offline-note"
+        >
+          Not connected. Messages you write wait here and send when the connection returns.
+        </p>
+      ) : null}
 
       {/* Typing indicator */}
       {typingList.length > 0 && (
