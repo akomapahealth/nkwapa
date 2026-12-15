@@ -49,6 +49,7 @@ import { LineFlagChip } from '@/components/stations/LineFlags';
 import { DoctorRequestChip } from '@/components/stations/DoctorRequestChip';
 import { ReviewWaitingList } from '@/components/stations/ReviewWaitingList';
 import { FloatingTake } from '@/components/stations/FloatingTake';
+import { JourneyPath } from '@/components/stations/JourneyPath';
 import {
   EmptyStateCard,
   InlineNotice,
@@ -558,6 +559,7 @@ export default function StationsPage() {
                   {nextPatient ? (
                     <NextPatientTicket
                       visit={nextPatient}
+                      stations={stations}
                       canClaim={canClaim}
                       busy={busyId === nextPatient.id}
                       onClaim={() => void claim(nextPatient)}
@@ -731,11 +733,13 @@ function WholeLine({ collapsed, children }: { collapsed: boolean; children: Reac
 
 function NextPatientTicket({
   visit,
+  stations,
   canClaim,
   busy,
   onClaim,
 }: {
   visit: StationVisit;
+  stations: StationBoard['stations'];
   canClaim: boolean;
   busy: boolean;
   onClaim: () => void;
@@ -767,13 +771,7 @@ function NextPatientTicket({
             {age !== null ? ` · ${age} yrs` : ''}
           </p>
         </div>
-        {previous ? (
-          <p>
-            <span className="inline-block break-words rounded bg-info-surface px-2 py-1 text-xs font-semibold text-info-ink">
-              {previous.station.name} {previous.status === 'SKIPPED' ? 'skipped' : 'done'}
-            </span>
-          </p>
-        ) : null}
+        <JourneyPath visit={visit} stations={stations} />
         {previous?.completedBy || previous?.handoffNote ? (
           <div className="space-y-1 text-sm">
             {previous.completedBy ? (
