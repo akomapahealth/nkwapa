@@ -19,6 +19,7 @@ import {
   SectionSkeleton,
   SelectClinicState,
 } from '@/components/feedback/AppState';
+import { auditActionLabel } from '@/lib/audit-labels';
 import { RouteGuard } from '@/components/RouteGuard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -155,7 +156,12 @@ export default function AuditPage() {
       header: 'Actor',
       cell: ({ row }) => <ActorButton row={row.original} onSelect={filterToActor} />,
     },
-    { id: 'action', accessorKey: 'action', header: 'Action' },
+    {
+      id: 'action',
+      accessorKey: 'action',
+      header: 'Action',
+      cell: ({ getValue }) => <ActionLabel code={getValue() as string} />,
+    },
     { id: 'entityType', accessorKey: 'entityType', header: 'Entity' },
     {
       id: 'entityId',
@@ -304,7 +310,7 @@ export default function AuditPage() {
                         */}
                       <div className="min-w-0">
                         <h2 className="break-words font-body text-sm font-semibold text-foreground">
-                          {row.action}
+                          <ActionLabel code={row.action} />
                         </h2>
                         <p className="mt-1 break-words text-sm text-muted-foreground">
                           {row.entityType} • <ActorButton row={row} onSelect={filterToActor} />
@@ -373,6 +379,16 @@ export default function AuditPage() {
  * A long id: mono and quiet, the first 8 characters shown. Investigators paste these into
  * tickets and log searches, so a press copies the whole value and says so.
  */
+/** What happened in words, with the code under it for filters and support. */
+function ActionLabel({ code }: { code: string }) {
+  return (
+    <span className="flex min-w-0 flex-col">
+      <span>{auditActionLabel(code)}</span>
+      <span className="break-all font-mono text-xs font-normal text-muted-foreground">{code}</span>
+    </span>
+  );
+}
+
 function Token({ value, label }: { value: string | null | undefined; label: string }) {
   const { state, copy } = useCopyToClipboard();
   if (!value) return null;
