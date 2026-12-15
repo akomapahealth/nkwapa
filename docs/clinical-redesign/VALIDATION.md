@@ -21,3 +21,56 @@ Local Next.js, Nest, PostgreSQL, Redis and Keycloak. The web and API station fla
 The gallery includes 32 baseline screens, 33 redesigned screens, five sets of three CSS explorations and 13 interaction states. The offline screen was captured with the browser disconnected. The loading and service error use an intercepted delayed board request. Validation, confirmed sync and handover use actual application controls. The synthetic database was seeded using packages/db/prisma/seed-screening-day.ts. Clinical form comparisons opened authorized claims with test helpers. The mobile walkthrough claimed and saved through the UI. No screenshot contains intended production data.
 
 Use node docs/clinical-redesign/gallery.cjs to regenerate the index and ten paired PNGs from captured files. The generator uses the existing local Sharp dependency. The gallery runs from disk and requires no network.
+
+## Phase two (2026-12-14)
+
+### Environment
+
+- **Isolation.**
+  - Two disposable databases: `clinical_v3_shots` (screening-day seed) for captures and walkthroughs, and `clinical_v3_e2e` (local seed with sample fixtures) for end-to-end runs.
+  - Each had its own Redis logical database (7 and 8).
+  - APP_DATABASE_URL, DATABASE_URL and DIRECT_URL were pinned together and checked before every start, failing closed; `pg_stat_activity` showed only the application role on the disposable database.
+  - The default local database was read only for the [incident investigation](INCIDENT.md), inside read-only transactions.
+- **E2E handle.** NEXT_PUBLIC_E2E_DB_HANDLE was set only for the e2e web server. The final production build ran without it: the variable was absent from the environment, and the one remaining reference is a runtime comparison against an unset variable, so no handle is installed.
+- **Feature flags.** CI runs the station group with station workflow on and station focus **off**, and runs station-focus on its own with focus on. Station results below use CI's split. My first run had focus on for everything, which caused a cascade of NOT_YOUR_STATION refusals that were not product failures.
+
+### Results
+
+- **Web unit tests, lint and typecheck.** Typecheck and lint pass, and Jest passes 1,382 of 1,382 across 143 suites (2 workers).
+  - New suites: GreetingArt, FloatingTake (4), JourneyPath (3) and field-focus (2).
+- **CI station group with CI flags.** This covers station-workflow (excluding #197), patient-registry-screened, station-redesign, stations-workspace-refresh, patient-registry-workspace, volunteer-dashboard-refresh and vitals-workspace. **97 passed, 3 failed**:
+  - #227 is refused by the API's email-domain check. CI disables that check through its environment; this is a known local-only failure.
+  - Both vitals-workspace trend tests also fail on phase-one source (7c0d2e07) in this environment, so they predate phase two.
+- **With station focus on.** staff-chat, bottom-navigation, device-matrix (overlays, forms, homes), workspace-smoke, the dashboard specs and station-focus passed.
+  - "Continue access" fails only with focus on. It also fails on phase-one source; the logic is unchanged.
+- **Failures this work caused, and fixed.**
+  - The docked chat measured 2 px past a 1440 px window while sliding in. It now fades in.
+  - The dashboard spec asserted phase one's Lottie greeting. It now asserts the motif with the same intent.
+- **Production build.** 57 pages built. The existing ambiguous `duration-[220ms]` warning remains.
+- **Cross-browser.** WebKit and Firefox rendered the volunteer home and stations at 390 px, the audit log at 390 px, and the manager and doctor homes at 1440 px. WebKit needed its own sign-in, because Chromium session cookies do not carry over on plain-HTTP localhost. These were render checks, not full workflows.
+- **Enlarged text (200%).**
+  - At 360 px the header went from three rows (271 px) to two (179 px).
+  - Tab labels no longer break mid-word at 320, 360 or 390 px.
+  - Normal text is unchanged: one 57 px header row from 320 to 430 px.
+  - There is no horizontal overflow at any of these sizes.
+- **Live checks against the server.**
+  - A refused BP save (no site) now centres and focuses the error.
+  - A reading saved offline changed from "pending sync" to "saved and synced" within 2 s of reconnecting, and the reading was confirmed in the database.
+
+### Evidence
+
+- **Gallery.** The [gallery](index.html) has a Phase two tab:
+  - 10 original, phase-one and phase-two home comparisons.
+  - 53 other captures: journey alternatives, greetings, mobile Take, chat, save feedback, admin, enlarged text and cross-browser.
+- **Intercepted states.** File names marked "intercepted" or "simulated" came from answering a request in the browser, not from the live API. All other captures are live.
+- **Walkthroughs.** Two recordings, both real UI actions on synthetic data with no interception:
+  - [phone](walkthroughs/phase-two-mobile.mp4): greeting, floating Take, refused then confirmed save, handover with a note, a genuine "Next patient changed" on return, and chat.
+  - [desktop administrator](walkthroughs/phase-two-desktop.mp4): docked chat, staff search, audit with copy, staff activity, notifications and settings.
+
+### Not verified
+
+- **Devices.** Physical phones and operating-system keyboards; VoiceOver and TalkBack.
+- **Concurrency.** Two people taking the same patient on two real devices. Only the API concurrency test and an intercepted refusal were checked.
+- **Admin writes end to end.** Invitation, CSV import, research exports, duplicate merges and clinic edits were captured but not run.
+- **Coverage.** The whole repository e2e suite, and API suites beyond the station-focused ones.
+- **Timing.** Performance on low-end devices.

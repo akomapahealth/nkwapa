@@ -1,5 +1,7 @@
 # Clinical experience review
 
+> **Phase two (2026-12-14).** Read [INCIDENT.md](INCIDENT.md) first: a phase-one test run closed 30 check-ins on the default local database. I recommend not restoring them. Then read the [phase two rationale](PHASE-TWO-RATIONALE.md), [validation](VALIDATION.md#phase-two-2026-12-14) and the [supervised evaluation kit](EVALUATION-KIT.md). The gallery's Phase two tab and two new walkthroughs show the work. **Recommendation:** ready for a supervised evaluation on synthetic records. Not ready for release: physical devices, screen readers and admin write flows are unverified.
+
 **Recommendation — proceed to supervised evaluation with synthetic records. Hold release.**
 
 Open [the local gallery](index.html) and select a screen to inspect it at full resolution. The [manager walkthrough](walkthroughs/desktop.mp4) follows a station alert to a patient menu and exact times. The [phone walkthrough](walkthroughs/mobile.mp4) follows a volunteer from taking a patient through BP entry, confirmed sync, handover and return to queue. Both are browser recordings with synthetic data.
