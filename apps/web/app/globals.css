@@ -1252,3 +1252,28 @@ body:has([data-testid='chat-panel']) .floating-take {
 [data-chat-thread] {
   background: hsl(var(--muted) / 0.45);
 }
+
+/* Header icon controls carry no text, so enlarged text should not grow them: at 200% four
+   88px controls stacked the phone header into three rows (40% of the screen). A 44px box keeps
+   the touch target. Text inside them (the sync label) still scales. */
+@media (pointer: coarse) {
+  .header-tools {
+    --button-height: 44px;
+  }
+  .header-tools :is(.min-h-11, .h-11) {
+    min-height: 44px;
+    height: auto;
+  }
+  .header-tools :is(.min-w-11, .w-11) {
+    min-width: 44px;
+  }
+  .header-tools .w-11 {
+    width: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .header-tools .size-9 {
+    width: 36px;
+    height: 36px;
+  }
+}
