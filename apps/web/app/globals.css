@@ -1095,7 +1095,7 @@ html:has([data-landing]) {
       padding-left: 8px;
     }
   }
-  [data-app-shell] [data-chat-launcher] {
+  [data-app-shell] [data-chat-launcher]:not([data-in-header]) {
     top: calc(env(safe-area-inset-top) + 6px);
     right: calc(env(safe-area-inset-right) + 10px);
     bottom: auto;
@@ -1112,7 +1112,7 @@ html:has([data-landing]) {
     top: calc(100% + 0.5rem);
     bottom: auto;
   }
-  [data-app-shell]:has([data-chat-launcher]) header.sticky > div:first-child {
+  [data-app-shell]:has([data-chat-launcher]:not([data-in-header])) header.sticky > div:first-child {
     padding-right: 64px;
   }
 }

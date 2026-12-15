@@ -443,6 +443,8 @@ export function Header({
             })}
           </TooltipProvider>
 
+          {/* Chat renders here (ChatWidget portal) so the profile menu is the last control. */}
+          {!portal ? <div id="header-chat-slot" className="contents" /> : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
