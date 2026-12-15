@@ -40,7 +40,7 @@ Use node docs/clinical-redesign/gallery.cjs to regenerate the index and ten pair
   - New suites: GreetingArt, FloatingTake (4), JourneyPath (3) and field-focus (2).
 - **CI station group with CI flags.** This covers station-workflow (excluding #197), patient-registry-screened, station-redesign, stations-workspace-refresh, patient-registry-workspace, volunteer-dashboard-refresh and vitals-workspace. **97 passed, 3 failed**:
   - #227 is refused by the API's email-domain check. CI disables that check through its environment; this is a known local-only failure.
-  - Both vitals-workspace trend tests also fail on phase-one source (7c0d2e07) in this environment, so they predate phase two.
+  - Both vitals-workspace trend tests fail identically on release/dev (53add554) and on this branch, each run on a freshly reset database (13 passed, 2 failed on both; the trend selection returns an extra null). They predate this work.
 - **With station focus on.** staff-chat, bottom-navigation, device-matrix (overlays, forms, homes), workspace-smoke, the dashboard specs and station-focus passed.
   - "Continue access" fails only with focus on. It also fails on phase-one source; the logic is unchanged.
 - **Failures this work caused, and fixed.**
@@ -67,10 +67,14 @@ Use node docs/clinical-redesign/gallery.cjs to regenerate the index and ten pair
   - [phone](walkthroughs/phase-two-mobile.mp4): greeting, floating Take, refused then confirmed save, handover with a note, a genuine "Next patient changed" on return, and chat.
   - [desktop administrator](walkthroughs/phase-two-desktop.mp4): docked chat, staff search, audit with copy, staff activity, notifications and settings.
 
-### Not verified
+### Not verified (owner decision 2026-12-14: checked in real use, not a release blocker)
 
 - **Devices.** Physical phones and operating-system keyboards; VoiceOver and TalkBack.
 - **Concurrency.** Two people taking the same patient on two real devices. Only the API concurrency test and an intercepted refusal were checked.
 - **Admin writes end to end.** Invitation, CSV import, research exports, duplicate merges and clinic edits were captured but not run.
 - **Coverage.** The whole repository e2e suite, and API suites beyond the station-focused ones.
 - **Timing.** Performance on low-end devices.
+
+### Header order (2026-12-14)
+
+Chat now sits before the profile menu, so the profile is the last control both visually and in keyboard order. Checked at 360 (200% text), 390, 768 and 1440 px: no overflow; the panel is full-screen on phones, drops below the button on tablets and docks on desktop. bottom-navigation, workspace-smoke, staff-chat, stations-workspace-refresh, device-matrix (overlays, forms), patient-registry-workspace and vitals passed: 58 of 58.
