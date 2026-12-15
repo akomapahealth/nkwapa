@@ -211,20 +211,23 @@ export function VolunteerClinicDay({
           ) : null}
         </section>
       ) : null}
-      {/* The tour's "Your clinic day" step rings this panel, not the whole page: the page runs past
-          a laptop screen and left the tour card no side to sit on. */}
-      <section aria-labelledby="volunteer-clinic-day" className="panel" data-tour="home-work">
-        <h2 id="volunteer-clinic-day" className="type-section-title">
-          Your clinic day
-        </h2>
-        {volunteer ? (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Today you added {volunteer.patientsRegisteredToday}{' '}
-            {volunteer.patientsRegisteredToday === 1 ? 'patient' : 'patients'} and started{' '}
-            {volunteer.encountersCreatedToday}{' '}
-            {volunteer.encountersCreatedToday === 1 ? 'visit' : 'visits'}.
-          </p>
-        ) : null}
+      <section aria-labelledby="volunteer-clinic-day" className="panel">
+        {/* The tour's "Your clinic day" step rings this heading and summary, not the page or the
+            panel: anything over 60% of the screen is scrolled to the top, leaving the card no
+            side to sit on. A short anchor always leaves room above or below it. */}
+        <div data-tour="home-work">
+          <h2 id="volunteer-clinic-day" className="type-section-title">
+            Your clinic day
+          </h2>
+          {volunteer ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Today you added {volunteer.patientsRegisteredToday}{' '}
+              {volunteer.patientsRegisteredToday === 1 ? 'patient' : 'patients'} and started{' '}
+              {volunteer.encountersCreatedToday}{' '}
+              {volunteer.encountersCreatedToday === 1 ? 'visit' : 'visits'}.
+            </p>
+          ) : null}
+        </div>
         <ul className="mt-2">
           {showLine ? (
             <AppActionRow
