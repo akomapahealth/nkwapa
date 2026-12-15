@@ -86,6 +86,7 @@ import { DoctorRequestChip } from '@/components/stations/DoctorRequestChip';
 import { ScreenerControl } from '@/components/stations/ScreenerControl';
 import { StationGuidePanel } from '@/components/stations/StationGuide';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { DemoBadge } from '@/components/patients/DemoPatientField';
 import { Button } from '@/components/ui/button';
 import {
@@ -474,7 +475,8 @@ export default function StationVisitPage() {
 
   return (
     <RouteGuard requiredPermission="OPS.STATION.READ" requiresClinic>
-      <div className="space-y-6">
+      {/* Tighter on phones, where every 8px of chrome pushes the form further down. */}
+      <div className="space-y-4 compact:space-y-6">
         <Button asChild variant="ghost" size="sm">
           <Link href="/stations">
             <ArrowLeft aria-hidden="true" /> Stations
@@ -504,12 +506,17 @@ export default function StationVisitPage() {
                 <div className="flex w-full flex-col items-start gap-3 lg:w-auto lg:items-end">
                   <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                     {/* Large enough to read out to the patient across a table (#413). */}
-                    <span
-                      className="mr-1 font-mono text-2xl font-semibold tabular-nums"
-                      translate="no"
-                    >
-                      {dayNumberLabel(visit.dayNumber)}
-                    </span>
+                    {visit.dayNumber ? (
+                      <span
+                        className="mr-1 font-mono text-2xl font-semibold tabular-nums"
+                        translate="no"
+                      >
+                        {dayNumberLabel(visit.dayNumber)}
+                      </span>
+                    ) : (
+                      // No number to read out yet: a quiet label, not the page's largest text.
+                      <Badge variant="outline">{dayNumberLabel(visit.dayNumber)}</Badge>
+                    )}
                     <Badge variant={mine ? 'default' : 'secondary'}>
                       {STATUS_LABELS[visit.status]}
                       {visit.claimedBy && visit.status === 'IN_PROGRESS'
@@ -550,7 +557,11 @@ export default function StationVisitPage() {
               }
             />
 
-            <section aria-labelledby="visit-needs" className="panel">
+            {/* With the patient yours only the guide shows here, so it needs no card of its own. */}
+            <section
+              aria-labelledby="visit-needs"
+              className={mine && !practiceCleared ? '' : 'panel'}
+            >
               <StationGuidePanel
                 kind={visit.station.kind}
                 stationName={visit.station.name}
@@ -567,11 +578,21 @@ export default function StationVisitPage() {
                 glucoseUnit={glucoseUnit}
                 userId={userId}
               />
-              {/* Not "Needs you now": elsewhere that heading lists work to act on, here it explains. */}
-              <h2 id="visit-needs" className="type-section-title">
+              {/* Not "Needs you now": elsewhere that heading lists work to act on, here it explains.
+                  With the patient yours, the sentence only restates the form below, so it stays
+                  for screen readers and leaves the screen to the form. */}
+              <h2
+                id="visit-needs"
+                className={cn('type-section-title', mine && !practiceCleared && 'sr-only')}
+              >
                 At this station
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  'mt-2 text-sm text-muted-foreground',
+                  mine && !practiceCleared && 'sr-only',
+                )}
+              >
                 {practiceCleared
                   ? 'Practice is over.'
                   : mine
@@ -647,7 +668,8 @@ export default function StationVisitPage() {
             ) : null}
 
             {mine && myShift?.shiftId ? (
-              <InlineNotice tone="info" live={false}>
+              // One line of context, not a notice: nothing here needs action unless it is wrong.
+              <div className="text-sm text-muted-foreground">
                 <span>
                   Recording as <strong>{myShift.screenerName ?? myShift.user.displayName}</strong>
                   {myShift.screenerName ? ` on ${myShift.user.displayName}'s account` : ''} ·{' '}
@@ -656,7 +678,7 @@ export default function StationVisitPage() {
                   type="button"
                   variant="link"
                   size="sm"
-                  className="px-2 text-info-ink"
+                  className="px-2"
                   aria-label="Change who is screening"
                   aria-expanded={changingScreener}
                   onClick={() => setChangingScreener((open) => !open)}
@@ -675,7 +697,7 @@ export default function StationVisitPage() {
                     />
                   </div>
                 ) : null}
-              </InlineNotice>
+              </div>
             ) : null}
 
             <div className="visit-workspace">
@@ -883,7 +905,7 @@ export default function StationVisitPage() {
                       if (stayed) return void load();
                       forgetVisitCopy();
                       router.push(
-                        `/stations?sent=${encodeURIComponent(handedTo)}${visit.dayNumber ? `&no=${visit.dayNumber}` : ''}${queued ? '&queued=1' : ''}${doctorNotified ? '&doctor=1' : ''}`,
+                        `/stations?sent=${encodeURIComponent(handedTo)}&left=${visit.id}${visit.dayNumber ? `&no=${visit.dayNumber}` : ''}${queued ? '&queued=1' : ''}${doctorNotified ? '&doctor=1' : ''}`,
                       );
                     },
                   );
@@ -902,7 +924,7 @@ export default function StationVisitPage() {
                     () => cancelCheckIn(clinicId, visit.checkInId, reason, getToken!),
                     () => {
                       forgetVisitCopy();
-                      router.push('/stations');
+                      router.push(`/stations?left=${visit.id}`);
                     },
                   )
                 }

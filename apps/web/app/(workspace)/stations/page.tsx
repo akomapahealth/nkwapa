@@ -130,7 +130,8 @@ export default function StationsPage() {
     registered: boolean;
     queued: boolean;
     doctor: boolean;
-  }>({ to: null, no: null, registered: false, queued: false, doctor: false });
+    left: string | null;
+  }>({ to: null, no: null, registered: false, queued: false, doctor: false, left: null });
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setSent({
@@ -139,6 +140,7 @@ export default function StationsPage() {
       registered: params.has('registered'),
       queued: params.has('queued'),
       doctor: params.has('doctor'),
+      left: params.get('left'),
     });
   }, []);
   // The number is read out to the patient with the station (#413): "No. 14, go to Blood pressure".
@@ -249,7 +251,10 @@ export default function StationsPage() {
       (visit) => visit.status === 'IN_PROGRESS' && visit.claimedBy?.id === userId,
     ),
   );
-  const queue = myStation?.visits ?? [];
+  // The visit just handed on (`left=<id>`) is still QUEUED in a copy saved before it was taken.
+  // Hide it only while that copy shows, so it never flashes back as next; live data decides.
+  const staleLeft = view.savedCopyAt ? sent.left : null;
+  const queue = (myStation?.visits ?? []).filter((visit) => visit.id !== staleLeft);
   // At review the most urgent goes first, not the oldest (#419).
   const atReview = myStation?.kind === 'REVIEW';
   const nextPatient =
@@ -858,7 +863,7 @@ function QueueRow({
         {visit.dayNumber ? (
           `No. ${visit.dayNumber}`
         ) : (
-          <span className="text-xs font-normal text-muted-foreground">Number on sync</span>
+          <span className="text-xs font-normal text-muted-foreground">Number pending</span>
         )}
       </span>
       <div className="min-w-0 space-y-0.5">

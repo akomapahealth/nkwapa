@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { db, type TobaccoScreeningRecord, type VitalsRecord } from '@/lib/db';
+import { readLastBpSite, writeLastBpSite } from '@/lib/last-bp-site';
 import {
   BP_SITES,
   CUFF_SIZES,
@@ -204,6 +205,7 @@ function SelectField({
   error,
   optional = false,
   disabled = false,
+  hint,
 }: {
   id: string;
   label: string;
@@ -213,7 +215,11 @@ function SelectField({
   error?: string;
   optional?: boolean;
   disabled?: boolean;
+  hint?: string;
 }) {
+  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
@@ -225,7 +231,7 @@ function SelectField({
         <SelectTrigger
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={describedBy || undefined}
         >
           <SelectValue placeholder="Choose one" />
         </SelectTrigger>
@@ -240,6 +246,11 @@ function SelectField({
           </SelectGroup>
         </SelectContent>
       </Select>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
       <FieldError id={id} message={error} />
     </div>
   );
@@ -479,9 +490,17 @@ export function VitalsForm({
     tobaccoBaseline.current = incoming;
   }, [initialTobaccoData]);
 
+  // The site is nearly always the same at a station, so the first reading typed offers the one
+  // last saved on this device. Visible and labelled, never assumed: it fills only an empty site.
+  const [siteFromMemory, setSiteFromMemory] = useState(false);
   const updateVital = (field: VitalsTextField, value: string) => {
+    if (field === 'bpSite') setSiteFromMemory(false);
+    const remembered =
+      field === 'systolicBp' && value.trim() && !vitals.bpSite ? readLastBpSite() : null;
+    if (remembered) setSiteFromMemory(true);
     setVitals((current) => ({
       ...current,
+      ...(remembered && !current.bpSite ? { bpSite: remembered } : {}),
       [field]: value,
       // A BP typed over the average is a single reading again, so the readings no longer apply.
       ...(field === 'systolicBp' || field === 'diastolicBp' ? { bpReadings: [] } : {}),
@@ -568,6 +587,8 @@ export function VitalsForm({
         }
         setErrors({});
         vitalsBaseline.current = { ...vitals };
+        if (vitals.bpSite) writeLastBpSite(vitals.bpSite);
+        setSiteFromMemory(false);
         setLocalVitals(result.vitalsRecord ?? null);
         if (!sections) {
           tobaccoBaseline.current = { ...tobacco };
@@ -690,10 +711,12 @@ export function VitalsForm({
           <h2 className="type-section-title">
             {sections ? 'Measurements' : 'Vitals and tobacco screening'}
           </h2>
-          <p className="max-w-3xl text-sm text-muted-foreground">
-            Units are explicit, BMI is calculated from kilograms and centimeters, and every save is
-            available offline.
-          </p>
+          {sections ? null : (
+            <p className="max-w-3xl text-sm text-muted-foreground">
+              Units are explicit, BMI is calculated from kilograms and centimeters, and every save
+              is available offline.
+            </p>
+          )}
         </CardHeader>
         <CardContent>
           {sections && Object.keys(errors).length ? (
@@ -801,6 +824,11 @@ export function VitalsForm({
                   options={BP_SITES}
                   onChange={(value) => updateVital('bpSite', value)}
                   error={errors.bpSite}
+                  hint={
+                    siteFromMemory && vitals.bpSite
+                      ? 'Same as the last reading saved on this device. Change it if not.'
+                      : undefined
+                  }
                   // Required once a reading is entered (lib/clinical-measurements), so the
                   // "Not recorded" choice is only offered before then.
                   optional={!vitals.systolicBp.trim()}

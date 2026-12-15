@@ -92,7 +92,7 @@ export function ReviewWaitingList({
                     dayNumberLabel(visit.dayNumber)
                   ) : (
                     <span className="text-xs font-normal text-muted-foreground">
-                      Number on sync
+                      Number pending
                     </span>
                   )}
                 </span>
