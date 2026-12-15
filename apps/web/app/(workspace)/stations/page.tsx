@@ -504,9 +504,11 @@ export default function StationsPage() {
               >
                 <div className="min-w-0">
                   <p className="break-words font-semibold">
-                    <span className="mr-2 font-mono tabular-nums" translate="no">
-                      {dayNumberLabel(visit.dayNumber)}
-                    </span>
+                    {visit.dayNumber ? (
+                      <span className="mr-2 font-mono tabular-nums" translate="no">
+                        {dayNumberLabel(visit.dayNumber)}
+                      </span>
+                    ) : null}
                     {patientName(visit.patient)}
                   </p>
                   <p className="break-words text-sm text-muted-foreground">
