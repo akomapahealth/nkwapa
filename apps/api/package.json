@@ -24,7 +24,7 @@
     "@nestjs/common": "^11.1.28",
     "@nestjs/core": "^11.1.28",
     "@nestjs/passport": "^11.0.5",
-    "@nestjs/platform-express": "^11.1.28",
+    "@nestjs/platform-express": "^12.8.0",
     "@nestjs/platform-socket.io": "^11.1.28",
     "@nestjs/websockets": "^11.1.28",
     "@nkwapa/db": "*",
