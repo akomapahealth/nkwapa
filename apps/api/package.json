@@ -19,7 +19,7 @@
     "lint:fix": "eslint \"src/**/*.ts\" --fix"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/client-s3": "^3.1198.0",
     "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.1.28",
     "@nestjs/core": "^11.1.28",
@@ -29,7 +29,7 @@
     "@nestjs/websockets": "^11.1.28",
     "@nkwapa/db": "*",
     "@opentelemetry/context-async-hooks": "^1.30.1",
-    "@opentelemetry/sdk-trace-base": "^2.12.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@sentry/nestjs": "^10.55.0",
@@ -44,7 +44,7 @@
     "nodemailer": "^10.6.3",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
-    "pdfkit": "^0.20.2",
+    "pdfkit": "^0.21.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "7.8.2",
     "socket.io": "^4.8.4",
@@ -66,7 +66,7 @@
     "@types/web-push": "^3.6.4",
     "jest": "^30.5.2",
     "supertest": "^7.3.2",
-    "ts-jest": "^29.4.15",
+    "ts-jest": "^29.4.16",
     "typescript": "^5.3.3"
   }
 }
